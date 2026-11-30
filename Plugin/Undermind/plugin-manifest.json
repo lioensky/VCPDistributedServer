@@ -1,0 +1,59 @@
+{
+  "manifestVersion": "1.0.0",
+  "name": "Undermind",
+  "displayName": "Undermind 学术文献研究 (MCP)",
+  "version": "1.0.0",
+  "description": "让 VCP Agent 在你的 Undermind 工作区中检索学术论文、追踪引文、精读可访问的 PDF，并发起异步文献综述。安装者使用自己的账号授权；插件不附带账号、密钥或订阅。",
+  "author": "Undermind VCP plugin contributors",
+  "category": "information-retrieval",
+  "pluginType": "synchronous",
+  "entryPoint": {
+    "type": "nodejs",
+    "command": "node Undermind.js"
+  },
+  "communication": {
+    "protocol": "stdio",
+    "timeout": 300000
+  },
+  "configSchema": {
+    "UNDERMIND_CLIENT_ID": {
+      "type": "string",
+      "description": "Undermind OAuth Client ID（公开托管的 CIMD HTTPS URL 或官方预注册 client_id）"
+    },
+    "UNDERMIND_REDIRECT_URI": {
+      "type": "string",
+      "description": "本地 OAuth 回调地址（默认 http://127.0.0.1:8787/callback）"
+    },
+    "UNDERMIND_MCP_ENDPOINT": {
+      "type": "string",
+      "description": "Undermind MCP 端点 URL（默认 https://mcp.undermind.ai/mcp）"
+    },
+    "UNDERMIND_TOKEN_FILE": {
+      "type": "string",
+      "description": "OAuth 令牌文件存储路径（默认 Plugin/Undermind/state/oauth-token.json）"
+    },
+    "UNDERMIND_TIMEOUT_MS": {
+      "type": "integer",
+      "description": "单次 MCP 调用超时时间（毫秒，默认 180000，即 3 分钟；若需更长请同步调大 plugin-manifest.json 中的 communication.timeout）"
+    }
+  },
+  "capabilities": {
+    "invocationCommands": [
+      {
+        "commandIdentifier": "auth_status",
+        "description": "command=auth_status：仅返回本地是否已授权、访问令牌是否已过期（不适用或未知时为 null），不访问远端接口。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」Undermind「末」,\ncommand:「始」auth_status「末」\n<<<[END_TOOL_REQUEST]>>>"
+      },
+      {
+        "commandIdentifier": "list_tools",
+        "description": "command=list_tools：连接 Undermind MCP 服务并列出当前账号可用的所有研究工具及其参数 schema。首次使用或不确定具体工具名和参数结构时应先调用本命令。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」Undermind「末」,\ncommand:「始」list_tools「末」\n<<<[END_TOOL_REQUEST]>>>"
+      },
+      {
+        "commandIdentifier": "call_tool",
+        "description": "command=call_tool：调用 Undermind MCP 提供的任意工具。必填 mcp_tool（来自 list_tools 返回的远端工具名）；可选 arguments（JSON 对象字符串，字段遵循该工具的 inputSchema）。令牌临期或返回 401 时会自动使用 refresh_token 刷新。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」Undermind「末」,\ncommand:「始」call_tool「末」,\nmcp_tool:「始」list_workspaces「末」,\narguments:「始」{}「末」\n<<<[END_TOOL_REQUEST]>>>"
+      }
+    ]
+  }
+}
