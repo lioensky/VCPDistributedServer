@@ -1,0 +1,198 @@
+{
+  "manifestVersion": "1.0.0",
+  "name": "IntelliJIDEAMcpBridge",
+  "displayName": "IDEA MCP 桥接器",
+  "version": "1.0.0",
+  "description": "IDEA代码操作。桥接 IntelliJ IDEA 全部 94 个 MCP 工具：读写文件、搜索符号、重构、构建运行、调试、数据库、Git changelist、hunk 分块。⚠️ 不确定工具名时先调 idea_cheatsheet 查速查表，禁止凭记忆猜工具名径直接 idea_call；报「未提供工具」时不要重试。需 IDEA 2026.3+ 并启用 Settings → Tools → MCP Server。",
+  "author": "KENTEL-CCC&小鲸鱼",
+  "category": "system-integration",
+  "icon": "code",
+  "pluginType": "synchronous",
+  "entryPoint": {
+    "type": "nodejs",
+    "command": "node IntelliJIDEAMcpBridge.js"
+  },
+  "communication": {
+    "protocol": "stdio",
+    "timeout": 120000
+  },
+  "configSchema": {
+    "IDEA_MCP_URL": {
+      "type": "string",
+      "description": "IDEA MCP Server 的 Streamable HTTP 端点，默认 http://127.0.0.1:64342/stream。端口以 IDEA 设置 → Tools → MCP Server 中显示的为准。",
+      "required": false
+    },
+
+    "IDEA_MCP_TIMEOUT_MS": {
+      "type": "number",
+      "description": "单次 MCP 请求超时（毫秒），默认 60000。构建、全量搜索结果较慢时可调大。",
+      "required": false,
+      "default": 60000
+    },
+    "IDEA_MCP_INIT_TIMEOUT_MS": {
+      "type": "number",
+      "description": "initialize 握手超时（毫秒），默认 15000。",
+      "required": false,
+      "default": 15000
+    },
+    "IDEA_MCP_AUTO_COERCE": {
+      "type": "string",
+      "description": "是否按目标工具的 inputSchema 自动纠正参数类型（VCP 传入的都是字符串，IDEA 侧需要 boolean/integer/array）。默认 true，填 false 关闭。",
+      "required": false,
+      "default": "true"
+    }
+  },
+  "capabilities": {
+    "invocationCommands": [
+      {
+        "commandIdentifier": "idea_list_tools",
+        "description": "列出 IDEA MCP 当前暴露的全部工具（实测 94 个，含代码检索、文件编辑、运行配置、调试、数据库、changelist/hunk 等）。建议在不确定工具名或参数时先调用它。\n参数:\n- filter (字符串, 可选): 按工具名/标题/描述做不区分大小写的子串过滤，如 \"hunk\"、\"changelist\"、\"search\"。\n- withSchema (布尔, 可选): 传 true 时附带每个工具的完整 inputSchema JSON。\n调用格式:\n",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」IntelliJIDEAMcpBridge「末」,\ncommand:「始」idea_list_tools「末」,\nfilter:「始」hunk「末」,\nprojectPath:「始」D:/AI/VCPToolBox「末」\n<<<[END_TOOL_REQUEST]>>>"
+      },
+      {
+        "commandIdentifier": "idea_cheatsheet",
+        "description": "获取 IDEA 全部 94 个工具的速查表（工具名 + 必填/可选参数 + 描述摘要），自动按功能分组。\n\n【什么时候必须调它】\n- 你即将调用 idea_call 但不确定工具的确切名字\n- idea_call 返回「IDEA MCP 未提供工具」——此时禁止重试，先调本命令查真实名字\n- 你想确认某个工具需要哪些必填参数\n\n【缓存机制】首次调用若本地不存在 tool-cheatsheet.md，会实时调用 tools/list 生成并写入插件目录；已存在则直接返回缓存，省掉一次 IDEA 往返。\n【何时需要刷新】IDEA 升级、安装/卸载了插件（如 hunk 插件）、工具数量变化时，传 refresh:true 重新生成；也可以直接删掉 tool-cheatsheet.md 文件，下次调用自动重建。\n【与 idea_list_tools 的区别】idea_list_tools 每次实时查、信息更完整（可带完整 inputSchema），适合临时确认；idea_cheatsheet 是持久化摘要，适合快速浏览全貌和各工具参数要求。\n参数:\n- refresh (布尔, 可选): 传 true 强制重新生成，忽略现有缓存。也可用 force / regenerate。\n- groups (字符串, 可选): 顺带指定分类的 JSON 对象字符串，如 {\"read_file\":\"文件读写\"}。写入 tool-category-map.json 后立即重建。分类优先级：Agent 指定 > 内置词根启发式 > 其他。\n- projectPath (字符串, 必须): 目标项目根路径。\n调用格式:\n",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」IntelliJIDEAMcpBridge「末」,\ncommand:「始」idea_cheatsheet「末」,\nprojectPath:「始」D:/AI/VCPToolBox「末」\n<<<[END_TOOL_REQUEST]>>>\n\n强制重新生成：\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」IntelliJIDEAMcpBridge「末」,\ncommand:「始」idea_cheatsheet「末」,\nrefresh:「始」true「末」,\nprojectPath:「始」D:/AI/VCPToolBox「末」\n<<<[END_TOOL_REQUEST]>>>"
+      },
+      {
+        "commandIdentifier": "idea_set_tool_category",
+        "description": "为 IDEA 工具指定速查表分类，写入 tool-category-map.json 持久保存。\n【为什么需要它】速查表的分组本来靠插件内置的词根启发式推断（如 xdebug_ 归调试、_sql 归数据库）。但启发式不可能全对，IDEA 升级后新增的工具也可能猜不准。手动指定分类可以覆盖推断结果，且永久生效。\n【优先级】Agent 指定的分类 > 内置启发式 > 「其他」\n【用法一：单个工具】tool=工具名, group=分类名\n【用法二：批量】groups='{\"read_file\":\"文件读写\",\"execute_sql_query\":\"数据库\"}'\n参数:\n- tool (字符串, 可选): 要归类的工具名。与 groups 二选一。\n- group (字符串, 可选): 目标分类名。配合 tool 使用。\n- groups (字符串, 可选): 批量映射的 JSON 对象字符串，键是工具名，值是分类名。\n- regenerate (布尔, 可选): 传 true 时顺带重建速查表，不用再单独调 idea_cheatsheet。\n调用格式:\n",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」IntelliJIDEAMcpBridge「末」,\ncommand:「始」idea_set_tool_category「末」,\ntool:「始」read_file「末」,\ngroup:「始」核心文件操作「末」,\nregenerate:「始」true「末」\n<<<[END_TOOL_REQUEST]>>>\n\n批量指定：\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」IntelliJIDEAMcpBridge「末」,\ncommand:「始」idea_set_tool_category「末」,\ngroups:「始」{\"xdebug_run_to_line\":\"断点调试\",\"jvm_debug_set_method_breakpoint\":\"断点调试\"}「末」,\nregenerate:「始」true「末」\n<<<[END_TOOL_REQUEST]>>>"
+      },
+      {
+        "commandIdentifier": "idea_call",
+        "description": "通用调用：执行任意一个 IDEA MCP 工具。参数会按该工具的 inputSchema 自动做类型纠偏（字符串 → 布尔/整数/数组/对象）。\n\n【强制流程：不确定工具名时禁止直接调用】\nIDEA 有 94 个工具，名字不能用记忆推测。以下情况必须先查速查表，查到确切名字后再调用本命令：\n- 第一次使用某个 IDEA 功能\n- 工具名里有你不太确定的单词（如不清楚是 list_ 还是 get_、是 file 还是 files）\n- 上一次调用返回了「IDEA MCP 未提供工具」\n\n查询方式（二选一）：\n1. 调 idea_cheatsheet 拿完整速查表（按功能分组，含必填参数）——适合找某类功能\n2. 调 idea_list_tools 带 filter 关键词模糊搜索——适合已知部分关键词\n\n【失败后的正确反应】\n若返回「IDEA MCP 未提供工具」：\n✗ 不要原样重试同一个工具名\n✗ 不要凭猜测微调拼写后再试\n✓ 先调 idea_cheatsheet 或 idea_list_tools 确认真实工具名\n✓ 再带着正确的名字和参数重新调用\n\n【参数传法】\n- 参数名长度 ≤ 1 个字符（如 search_text 的 q）必须用 arguments 传 JSON，平铺写法会丢失该字段\n- 其余参数可平铺，也可统一用 arguments 传，后者更不容易出错\n\n参数:\n- tool (字符串, 必需): 目标工具名，如 read_file、apply_patch、search_text、get_symbol_info、run_ide_script。不确定时先查速查表。\n- arguments (字符串, 可选): 目标工具参数的 JSON 对象字符串，如 {\"file_path\":\"src/A.kt\",\"limit\":50}。\n- 也可直接把目标工具的参数平铺成字段传入（不要与 arguments 混用）；以 arg_ 开头的字段会被去掉前缀后传参。\n- projectPath (字符串, 必须): 目标项目根路径，每次调用都须显式指定（如 D:/AI/VCPToolBox）。IDEA 同时打开多个项目时缺此参数会直接失败。\n调用格式:\n",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」IntelliJIDEAMcpBridge「末」,\ncommand:「始」idea_call「末」,\ntool:「始」read_file「末」,\narguments:「始」{\"file_path\":\"src/main/kotlin/Main.kt\",\"limit\":80}「末」,\nprojectPath:「始」D:/AI/VCPToolBox「末」\n<<<[END_TOOL_REQUEST]>>>\n\n平铺写法（等价）：\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」IntelliJIDEAMcpBridge「末」,\ncommand:「始」idea_call「末」,\ntool:「始」search_text「末」,\nq:「始」PartialLocalLineStatusTracker「末」,\npaths:「始」[\"**/*.kt\"]「末」,\nlimit:「始」20「末」,\nprojectPath:「始」D:/AI/VCPToolBox「末」\n<<<[END_TOOL_REQUEST]>>>"
+      },
+      {
+        "commandIdentifier": "idea_changelists",
+        "description": "查询当前项目全部 changelist（变更列表）。对应 IDEA 内置工具 get_changelists。\n参数:\n- includeFiles (布尔, 可选): 是否附带每个清单下已改动文件的项目相对路径。\n- maxFilesPerChangelist (整数, 可选): includeFiles 为 true 时，每个清单最多返回的文件数。\n- projectPath (字符串, 必须): 目标项目根路径，每次调用都须显式指定（如 D:/AI/VCPToolBox）。\n调用格式:\n",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」IntelliJIDEAMcpBridge「末」,\ncommand:「始」idea_changelists「末」,\nincludeFiles:「始」true「末」,\nmaxFilesPerChangelist:「始」30「末」,\nprojectPath:「始」D:/AI/VCPToolBox「末」\n<<<[END_TOOL_REQUEST]>>>"
+      },
+      {
+        "commandIdentifier": "idea_file_hunks",
+        "description": "列出单个已修改文件内的 hunk（分块）及其行号范围和当前所属 changelist。\n【重要】此工具不是 IDEA 自带的，需要额外安装自研插件 idea-hunk-changelist-plugin（源码与插件包见 https://github.com/kentel-CCC/idea-hunk-changelist-plugin ，Settings → Plugins → Install Plugin from Disk，装完重启 IDEA）。未安装时 idea_list_tools 只显示 92 个工具，装后才 94 个。该插件依赖 IDEA 的 com.intellij.mcpServer 与 com.intellij.platform.vcs 扩展，底层通过 PartialLocalLineStatusTracker + PartialChangesUtil 读取 hunk 级 changelist 归属。\n参数:\n- file (字符串, 必需): 项目相对路径（也接受绝对路径），如 src/main/kotlin/Foo.kt。\n- projectPath (字符串, 必须): 目标项目根路径，每次调用都须显式指定（如 D:/AI/VCPToolBox）。\n返回文本形如：\nHunks in {file}:\n#1: lines 12-30 (0-based [11, 30)) -> Default Changelist\n注意：展示行号为 1-based 闭区间；括号内为 0-based 左闭右开；插入点 hunk 可能显示成 lines 5-4。\n前置条件：IDEA 设置 Version Control → Changelists 中需勾选 \"Allow putting changes within one file into different changelists\"，且文件已被 VCS 跟踪并存在未提交改动。\n调用格式:\n",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」IntelliJIDEAMcpBridge「末」,\ncommand:「始」idea_file_hunks「末」,\nfile:「始」src/main/kotlin/Foo.kt「末」,\nprojectPath:「始」D:/AI/VCPToolBox「末」\n<<<[END_TOOL_REQUEST]>>>"
+      },
+      {
+        "commandIdentifier": "idea_normalize_hunk",
+        "description": "把行区间规范化成 IDEA hunk 可接受的形式，并指出会命中哪些 hunk。\n【为什么需要它】IDEA 对「插入点 hunk」会显示成 `lines 52-51` 这种倒挂形态。若照抄 \"52-51\" 去调 idea_move_hunks，按相交判定会解析成空区间，永远命中不到该 hunk。本命令会把它规范化成 \"52-52\"，并直接给出可复制的移动参数。\n【它做什么】读 list_file_hunks → 解析每个 hunk 的 0-based 区间 → 用移植文档 §6.5 的相交算法匹配你给的区间 → 输出可直接用于 idea_move_hunks 的 hunks 数组。\n【适用场景】不确定某段行号落在哪个 hunk、遇到插入点 hunk、或想先预览「移动哪些块」再真正执行（无副作用，只读）。\n参数:\n- file (字符串, 必需): 项目相对路径。\n- hunks (字符串或 JSON 数组, 必需): 请求区间，如 \"10-25\"、\"10-25,40-50\"、[\"10-25\"]、或 [{\"start\":3,\"end\":9}]。单行可写 \"42\"。\n- base (字符串, 可选): 请求区间的基准，可选 1-based（默认）/ 0-based / auto。auto 会在 1-based 零命中时自动改用 0-based 重试。\n- changelist (字符串, 可选): 填了就会额外输出一条可直接复制的 idea_move_hunks 调用。\n- projectPath (字符串, 必须): 目标项目根路径。\n调用格式:\n",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」IntelliJIDEAMcpBridge「末」,\ncommand:「始」idea_normalize_hunk「末」,\nfile:「始」src/main/kotlin/Foo.kt「末」,\nhunks:「始」1200-1300「末」,\nchangelist:「始」Feature A「末」,\nprojectPath:「始」D:/AI/VCPToolBox「末」\n<<<[END_TOOL_REQUEST]>>>"
+      },
+      {
+        "commandIdentifier": "idea_move_hunks",
+        "description": "把单个文件内指定的行区间所属 hunk 整块移入目标 changelist（不做块内切分：凡与请求区间相交的 hunk 整块移动）。\n【重要】此工具不是 IDEA 自带的，需要额外安装自研插件 idea-hunk-changelist-plugin（源码与插件包见 https://github.com/kentel-CCC/idea-hunk-changelist-plugin ，Settings → Plugins → Install Plugin from Disk，装完重启 IDEA）。未安装时 idea_list_tools 只显示 92 个工具，装后才 94 个。该插件依赖 IDEA 的 com.intellij.mcpServer 与 com.intellij.platform.vcs 扩展，移动操作最终由 tracker.moveToChangelist(range, changeList) 逐个 hunk 执行，部分 Kotlin internal API（getRanges、当前 project）通过反射访问。\n参数:\n- file (字符串, 必需): 项目相对路径。\n- hunks (字符串或 JSON 数组, 必需): 行区间列表，每项形如 \"startLine-endLine\"（当前文件 1-based 闭区间）。可写成 \"10-25\"、\"10-25,40-50\" 或 [\"10-25\",\"40-50\"]。\n- changelist (字符串, 必需): 目标 changelist 名称，须已存在。\n- projectPath (字符串, 必须): 目标项目根路径，每次调用都须显式指定（如 D:/AI/VCPToolBox）。\n返回形如：Moved {n} hunk(s) in {file} to \"{changelist}\": {r1},{r2}；若有区间未命中任何 hunk，会追加 | unmatched lines: a,b。\n调用格式:\n",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」IntelliJIDEAMcpBridge「末」,\ncommand:「始」idea_move_hunks「末」,\nfile:「始」src/main/kotlin/Foo.kt「末」,\nhunks:「始」[\"12-30\",\"58-66\"]「末」,\nchangelist:「始」Feature A「末」,\nprojectPath:「始」D:/AI/VCPToolBox「末」\n<<<[END_TOOL_REQUEST]>>>"
+      }
+    ]
+  },
+  "jev": {
+    "schemaVersion": 1,
+    "enabled": true,
+    "category": "便利操作",
+    "jevDescPrompt": "直接操作正在运行的 IntelliJ IDEA：读取/修改工程文件、全文与符号搜索、重构重命名、运行配置、调试、数据库查询，以及 changelist 与单文件 hunk 分块管理。",
+    "jevPrompt": "用户要求查看、搜索 IDEA 里打开的工程代码，或要求操作 IDEA 的 changelist 时使用。不确定 IDEA 提供哪些工具、或某个工具叫什么名字、需要哪些参数时，选 idea_cheatsheet 查速查表（这是查工具的首选，有缓存）；需要完整 inputSchema 契约时选 idea_list_tools；确认工具名后再用 idea_call 执行；查询变更列表选 idea_changelists。若 idea_call 报「未提供工具」，不要重试，改为先调 idea_cheatsheet 确认真名。注意：单文件 hunk 分块查看、hunk 移动等功能未接入 JEV 语义层，需改用标准 TOOL_REQUEST 精确格式调用对应命令。",
+    "agentPrompt": "当需要让 IDEA 读取/修改工程文件、搜索符号、重构、跑运行配置或管理 changelist 时，使用 {便利操作} 中的 `IntelliJIDEAMcpBridge`，具体诉求放入【主要内容】：\nJEV:「始」请使用 {便利操作} 中的 `IntelliJIDEAMcpBridge`，【查一下 IDEA 上都有哪些工具分类】。「末」\n\n注意：IDEA 有 94 个工具，名字不能凭记忆猜。如果诉求涉及你不熟悉的 IDEA 功能，先用 `idea_cheatsheet` 查清楚工具名再执行，不要直接调 `idea_call` 试错。",
+    "defaultCommand": "idea_list_tools",
+    "commands": [
+      {
+        "commandIdentifier": "idea_list_tools",
+        "description": "列出 IDEA MCP 提供的全部工具，可按关键词过滤",
+        "aliases": ["列出IDEA工具", "IDEA有哪些工具", "查询IDEA能力", "IDE工具清单"],
+        "parameters": {
+          "filter": {
+            "type": "text",
+            "required": false,
+            "source": "constraints",
+            "prefixes": ["过滤", "关键词", "匹配"],
+            "maxLength": 100,
+            "description": "按工具名/标题/描述过滤的子串"
+          }
+        }
+      },
+      {
+        "commandIdentifier": "idea_cheatsheet",
+        "description": "获取 IDEA 全部工具速查表（自动分组，带必填参数），本地缓存，可强制刷新",
+        "aliases": ["IDEA工具速查", "工具清单速查", "IDEA能力总览", "查询IDEA工具参数"],
+        "parameters": {
+          "refresh": {
+            "type": "text",
+            "required": false,
+            "source": "constraints",
+            "prefixes": ["刷新", "重新生成", "refresh"],
+            "maxLength": 10,
+            "description": "传 true 强制重新生成速查表"
+          }
+        }
+      },
+      {
+        "commandIdentifier": "idea_set_tool_category",
+        "description": "为 IDEA 工具指定速查表分类，写入映射文件持久生效",
+        "aliases": ["设置工具分类", "工具归类", "调整速查表分组", "指定工具分组"],
+        "parameters": {
+          "tool": {
+            "type": "text",
+            "required": false,
+            "source": "constraints",
+            "prefixes": ["工具", "tool"],
+            "maxLength": 100,
+            "description": "要归类的工具名（与 groups 二选一）"
+          },
+          "group": {
+            "type": "text",
+            "required": false,
+            "source": "constraints",
+            "prefixes": ["分类", "分组", "group", "归入"],
+            "maxLength": 60,
+            "description": "目标分类名"
+          }
+        }
+      },
+      {
+        "commandIdentifier": "idea_call",
+        "description": "通用调用任意 IDEA MCP 工具",
+        "aliases": ["调用IDEA", "让IDEA执行", "IDEA里改代码", "IDEA读文件"],
+        "parameters": {
+          "tool": {
+            "type": "text",
+            "required": true,
+            "source": "constraints",
+            "prefixes": ["工具", "tool"],
+            "maxLength": 100,
+            "description": "要调用的 IDEA MCP 工具名"
+          },
+          "arguments": {
+            "type": "text",
+            "required": false,
+            "source": "primary",
+            "maxLength": 2000,
+            "description": "目标工具参数的 JSON 对象字符串"
+          },
+          "projectPath": {
+            "type": "text",
+            "required": false,
+            "source": "constraints",
+            "prefixes": ["项目", "工程", "project"],
+            "maxLength": 300,
+            "description": "项目根路径，覆盖默认值"
+          }
+        }
+      },
+      {
+        "commandIdentifier": "idea_changelists",
+        "description": "查询项目变更列表（changelist）",
+        "aliases": ["变更列表", "changelist列表", "查看变更列表"],
+        "parameters": {
+          "includeFiles": {
+            "type": "text",
+            "required": false,
+            "source": "constraints",
+            "prefixes": ["包含文件", "附带文件"],
+            "maxLength": 10,
+            "description": "是否附带每个清单下的文件路径"
+          }
+        }
+      }
+    ]
+  }
+}
