@@ -1,0 +1,11 @@
+{
+  "name": "gptimagegen",
+  "version": "1.2.1",
+  "description": "GPT Image 2.5 / 2.6 Generation & Edit plugin for VCPToolBox",
+  "author": "小飒 (Xiaosa) & infinite-vector & Kerr & 叶",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
