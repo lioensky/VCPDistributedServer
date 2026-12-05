@@ -120,6 +120,16 @@
       "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/HealthQuery/HealthQuery.zip"
     },
     {
+      "name": "IntelliJIDEAMcpBridge",
+      "displayName": "IDEA MCP 桥接器",
+      "description": "IDEA代码操作。桥接 IntelliJ IDEA 全部 94 个 MCP 工具：读写文件、搜索符号、重构、构建运行、调试、数据库、Git changelist、hunk 分块。⚠️ 不确定工具名时先调 idea_cheatsheet 查速查表，禁止凭记忆猜工具名径直接 idea_call；报「未提供工具」时不要重试。需 IDEA 2026.3+ 并启用 Settings → Tools → MCP Server。",
+      "version": "1.0.0",
+      "author": "KENTEL-CCC&小鲸鱼",
+      "icon": "code",
+      "category": "system-integration",
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/IntelliJIDEAMcpBridge/IntelliJIDEAMcpBridge.zip"
+    },
+    {
       "name": "JapaneseHelper",
       "displayName": "日语学习助手",
       "description": "日语学习增强插件（纯Python基础层 + optional增强层）。支持深度语法解析、动态句型识别（含部分活用补偿）、错题本分析推荐、复习调度、汉字查询、资源状态检查、JLPT统计（jlpt_stats）与可选 OJAD 声调接口。结构化接口支持 Lookup/KanjiInfo/JLPTCheck/ReadingAid/ParseTree/SchemaProbe。SemanticEnhance 默认使用 rule 风格判定，已修复礼貌体被误判为 mixed 的问题；SyntaxEnhance 默认 heuristic，可选 GiNZA 增强；ReadingEnhance 支持可选 romaji 后端。已补齐 SentenceSplit/ReadingEnhance/SyntaxEnhance/SemanticEnhance/TeachingAssetsStatus 五项分层命令。Romanize/Furigana 已修复促音拆裂与活用显示问题；已完成全命令回归与重复旧函数清理。",
@@ -358,6 +368,16 @@
       "icon": "extension",
       "category": "tool",
       "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/TomatoNovel/TomatoNovel.zip"
+    },
+    {
+      "name": "Undermind",
+      "displayName": "Undermind 学术文献研究 (MCP)",
+      "description": "让 VCP Agent 在你的 Undermind 工作区中检索学术论文、追踪引文、精读可访问的 PDF，并发起异步文献综述。安装者使用自己的账号授权；插件不附带账号、密钥或订阅。",
+      "version": "1.0.0",
+      "author": "Undermind VCP plugin contributors",
+      "icon": "extension",
+      "category": "information-retrieval",
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/Undermind/Undermind.zip"
     },
     {
       "name": "VCPQQBotServer",

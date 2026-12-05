@@ -1,0 +1,19 @@
+{
+  "name": "vcp-undermind",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Undermind scientific research MCP synchronous plugin (OAuth 2.0 + PKCE) for VCPToolBox",
+  "scripts": {
+    "auth": "node auth.js login",
+    "status": "node auth.js status",
+    "tools": "node auth.js tools",
+    "logout": "node auth.js logout",
+    "test": "node --test Undermind.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.1"
+  }
+}
