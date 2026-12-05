@@ -30,6 +30,12 @@ function fetchImageAsBase64(url) {
 }
 
 
+// Normalize base URL by trimming whitespace and stripping trailing slashes
+// so both "https://example.com" and "https://example.com/" join cleanly with "/pw=...".
+function normalizeBaseUrl(rawUrl) {
+    return String(rawUrl || '').trim().replace(/\/+$/, '');
+}
+
 // Main search function for Google Reverse Image Search
 async function search(parameters, apiKey) {
     let imageUrl = parameters.image_url || parameters.url;
@@ -42,8 +48,8 @@ async function search(parameters, apiKey) {
             // Regex to check if the hostname is an IP address (IPv4 or IPv6)
             const ipRegex = /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$|^\[([0-9a-fA-F:]+)\]$/;
             if (ipRegex.test(urlObject.hostname) || urlObject.hostname === 'localhost') {
-                const varHttpsUrl = process.env.VarHttpsUrl;
-                const fileKey = process.env.File_Key;
+                const varHttpsUrl = normalizeBaseUrl(process.env.VarHttpsUrl);
+                const fileKey = String(process.env.File_Key || '').trim();
 
                 if (!varHttpsUrl || !fileKey) {
                     throw new Error("Server configuration 'VarHttpsUrl' or 'File_Key' is missing for proxying local URL.");
@@ -81,8 +87,8 @@ async function search(parameters, apiKey) {
             const tempFilePath = path.join(tempDir, tempFilename);
             await fs.writeFile(tempFilePath, imageBuffer);
 
-            const varHttpsUrl = process.env.VarHttpsUrl;
-            const fileKey = process.env.File_Key;
+            const varHttpsUrl = normalizeBaseUrl(process.env.VarHttpsUrl);
+            const fileKey = String(process.env.File_Key || '').trim();
 
             if (!varHttpsUrl || !fileKey) {
                 throw new Error("Server configuration 'VarHttpsUrl' or 'File_Key' is missing.");
@@ -116,8 +122,8 @@ async function search(parameters, apiKey) {
             const tempFilePath = path.join(tempDir, tempFilename);
             await fs.writeFile(tempFilePath, fileBuffer);
 
-            const varHttpsUrl = process.env.VarHttpsUrl;
-            const fileKey = process.env.File_Key;
+            const varHttpsUrl = normalizeBaseUrl(process.env.VarHttpsUrl);
+            const fileKey = String(process.env.File_Key || '').trim();
 
             if (!varHttpsUrl || !fileKey) {
                 throw new Error("Server configuration 'VarHttpsUrl' or 'File_Key' is missing.");
@@ -243,4 +249,4 @@ async function search(parameters, apiKey) {
 
 // This file is a module (an "engine"), so it should only export its functions.
 // The main execution logic resides in the parent plugin that calls this engine.
-module.exports = { search };
+module.exports = { search, normalizeBaseUrl };
