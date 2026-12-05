@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-30T13:23:57.179986+00:00",
+  "generatedAt": "2026-12-02T08:15:03.556435+00:00",
   "source": {
     "name": "VCP 官方插件商店",
     "repository": "https://github.com/lioensky/VCPDistributedServer",
@@ -87,6 +87,17 @@
       "icon": "extension",
       "category": "service",
       "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/GodotEventReceiver/GodotEventReceiver.zip"
+    },
+    {
+      "name": "GPTImageGen",
+      "displayName": "GPT Image 2.5/2.6 图像生成器",
+      "description": "GPT Image 2.5 / 2.6 图像生成插件 - 自动继承根目录凭证，兼容原生 Function Calling (vcptools) 与 VCP 文本双协议，支持 gpt-image-2.6-sunburst / 2.6-flare / 2.5-sunburst 与任意自定义模型透传、新参数、多通道 400 兼容降级及魔数探测落盘",
+      "version": "1.2.1",
+      "author": "小飒 (Xiaosa) & infinite-vector & Kerr & 叶",
+      "icon": "extension",
+      "category": "image-generation",
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/GPTImageGen/GPTImageGen.zip",
+      "license": "MIT"
     },
     {
       "name": "GuanLan",

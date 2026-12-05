@@ -1,0 +1,105 @@
+{
+  "manifestVersion": "1.0.0",
+  "name": "GPTImageGen",
+  "displayName": "GPT Image 2.5/2.6 图像生成器",
+  "version": "1.2.1",
+  "description": "GPT Image 2.5 / 2.6 图像生成插件 - 自动继承根目录凭证，兼容原生 Function Calling (vcptools) 与 VCP 文本双协议，支持 gpt-image-2.6-sunburst / 2.6-flare / 2.5-sunburst 与任意自定义模型透传、新参数、多通道 400 兼容降级及魔数探测落盘",
+  "author": "小飒 (Xiaosa) & infinite-vector & Kerr & 叶",
+  "license": "MIT",
+  "pluginType": "synchronous",
+  "entryPoint": {
+    "type": "nodejs",
+    "command": "node GPTImageGen.js"
+  },
+  "communication": {
+    "protocol": "stdio",
+    "timeout": 300000
+  },
+  "configSchema": {
+    "OPENAI_API_KEY": {
+      "type": "string",
+      "description": "OpenAI 兼容 API 密钥；留空时自动继承 VCPToolBox 根目录 config.env 的 API_Key",
+      "required": false,
+      "default": ""
+    },
+    "OPENAI_BASE_URL": {
+      "type": "string",
+      "description": "API 基础地址（OpenAI 官方或兼容反代，兼容含/不含 /v1 后缀）；留空时自动继承根目录 config.env 的 API_URL（均未配置时兜底 https://api.openai.com）",
+      "default": ""
+    },
+    "GPT_IMAGE_MODEL": {
+      "type": "string",
+      "description": "默认模型名称。推荐：gpt-image-2.6-sunburst（默认旗舰高细节/一致修图）、gpt-image-2.6-flare（2.6极速小模型）、gpt-image-2.5-sunburst（2.5底座备选）；单次调用可传 model 参数切换或透传任意自定义模型名",
+      "default": "gpt-image-2.6-sunburst"
+    },
+    "DEFAULT_SIZE": {
+      "type": "string",
+      "description": "默认图片尺寸：auto 或 WIDTHxHEIGHT（最短边≥256，最长边≤3840）",
+      "default": "1024x1024"
+    },
+    "DEFAULT_QUALITY": {
+      "type": "string",
+      "description": "默认质量：low（快速/低成本）、medium、high（精细）、xhigh、max、auto",
+      "default": "auto"
+    },
+    "DEFAULT_RESPONSE_FORMAT": {
+      "type": "string",
+      "description": "返回格式：b64_json（默认，无过期问题）或 url",
+      "default": "b64_json"
+    },
+    "DEFAULT_BACKGROUND": {
+      "type": "string",
+      "description": "默认背景：transparent（透明底，2.5/2.6 均支持）、opaque（不透明）、auto（自动）",
+      "default": "auto"
+    },
+    "DEFAULT_COMPLEXITY": {
+      "type": "string",
+      "description": "可选默认复杂度（low/medium/high），建议留空，仅在需要全局固定时配置",
+      "default": ""
+    },
+    "DEFAULT_OUTPUT_FORMAT": {
+      "type": "string",
+      "description": "可选默认输出格式（png/jpeg/webp/svg/gif），建议留空，仅在确认通道支持时全局固定",
+      "default": ""
+    },
+    "DEFAULT_OUTPUT_COMPRESSION": {
+      "type": "string",
+      "description": "可选默认输出压缩率（0-100），仅随 jpeg/webp 发送，建议留空",
+      "default": ""
+    },
+    "MAX_RETRIES": {
+      "type": "string",
+      "description": "API 请求失败（429/503）时的最大重试次数",
+      "default": "2"
+    },
+    "RETRY_BASE_DELAY_MS": {
+      "type": "string",
+      "description": "重试基础延迟（毫秒），实际延迟按指数退避递增",
+      "default": "2000"
+    },
+    "USE_CHAT_COMPLETIONS_MODE": {
+      "type": "boolean",
+      "description": "Chat Completions 模式。某些兼容渠道不支持 /v1/images/generations，需通过 chat/completions + image_generation tool 生成图片。设为 true 直接使用该模式（插件也会在检测到相关错误时自动回退）",
+      "default": false
+    },
+    "DebugMode": {
+      "type": "boolean",
+      "description": "调试模式，开启后在 stderr 输出详细日志",
+      "default": false
+    }
+  },
+  "capabilities": {
+    "invocationCommands": [
+      {
+        "commandIdentifier": "GPTGenerateImage",
+        "description": "【GPT文生图】调用此工具通过 OpenAI 兼容 API（支持 GPT Image 2.6 / 2.5 模型族）生成高质量图像。\n\n命令名称：command 推荐填 \"GPTGenerateImage\"（也兼容 \"generate\"；无参考图时可省略 command）。\n\n参数说明：\n- prompt（必需）：图像生成的详细提示词，建议使用英文以获得最佳效果\n- model（可选）：单次调用切换模型（不限制白名单，任意自定义模型名原样透传）。默认 \"gpt-image-2.6-sunburst\"（2.6 旗舰高细节/一致修图）；可选 \"gpt-image-2.6-flare\"（简写 2.6-flare / flare，2.6 极速小模型）、\"gpt-image-2.5-sunburst\"（简写 2.5-sunburst，2.5 底座备选）等\n- size（可选）：图片尺寸，支持 \"auto\" 或 WIDTHxHEIGHT（最短边≥256，最长边≤3840；纯数字如 \"1024\" 自动转为 \"1024x1024\"）。常用值：\"auto\"、\"1024x1024\"、\"1536x1024\"、\"1024x1536\"、\"2048x2048\"、\"3840x2160\"（4K·Beta）。默认 \"1024x1024\"\n- quality（可选）：图片质量。\"low\" / \"medium\" / \"high\" / \"xhigh\" / \"max\" / \"auto\"。默认 \"auto\"\n- background（可选）：背景设置。\"transparent\"（透明底，2.5/2.6 均支持）、\"opaque\"（不透明）、\"auto\"（自动）。默认 \"auto\"\n- n（可选）：生成图片数量，1-10张，默认 1\n- complexity（可选）：细节复杂度 \"low\" / \"medium\" / \"high\"（仅明确传入时发送）\n- output_format（可选）：输出格式 \"png\" / \"jpeg\" / \"webp\" / \"svg\" / \"gif\"（仅明确传入时发送；插件按文件头魔数真实落盘）\n- output_compression（可选）：0-100 整数压缩率，仅随 jpeg/webp 发送\n- frame_count / frame_duration_ms（可选）：GIF 帧数（2-16）与每帧时长（≥20 ms），仅随 gif 发送\n- showbase64（可选）：布尔值，默认 false；多模态模型需直接看图验质时可设为 true（也兼容 showBase64 / show_base64；SVG 会自动跳过 image_url 防止上游 400）\n\n注意事项：\n1. 双协议兼容：同时支持原生 Function Calling（vcptools 直接传 JSON 字段，未使用可选参数可直接省略或传 null）与 VCP 文本协议块调用\n2. 多通道兼容防御：当负载渠道不支持某些扩展参数（HTTP 400）时会自动安全降级重试；但请求 svg/gif 被拒时不静默降级为 PNG，将直接明确报错提示\n3. 生成高质量图片可能需要 30-120 秒，插件已内置 429/503 自动重试\n\n重要提示给AI：\n执行完毕后本次图像任务即已完成，无需重复调用生图工具（除非用户明确要求重绘或修改），请直接使用返回结果中的 `<img>` 标签或图片 URL 展示给用户。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」GPTImageGen「末」,\ncommand:「始」GPTGenerateImage「末」,\nprompt:「始」A cute cat wearing a tiny astronaut helmet, floating in space with stars and nebula in the background, digital art style「末」,\nmodel:「始」gpt-image-2.6-sunburst「末」,\nsize:「始」1024x1024「末」,\nquality:「始」high「末」\n<<<[END_TOOL_REQUEST]>>>"
+      },
+      {
+        "commandIdentifier": "GPTEditImage",
+        "description": "【GPT图生图/垫图】调用此工具使用 GPT Image 2.6 / 2.5 模型对已有图片进行编辑、修改、透明底重绘或以多图参考生成新图。\n\n命令名称：command 推荐填 \"GPTEditImage\"（也兼容 \"edit\" / \"compose\" / \"edit_image\" / \"修图\"；在原生 Function Calling 中若携带 image/images 且省略 command，插件也会自动进入图生图模式）。\n\n参数说明：\n- prompt（必需）：描述希望如何修改图片的提示词，建议使用英文\n- image / images（必需）：原始图片来源（单张图片≤4MB，支持单图字符串、多图数组、image_1/image_2 等形式），支持：\n  1. HTTP/HTTPS URL（本机 VCP 图床 URL 自动优先本地磁盘直读）\n  2. base64 data URI（如 data:image/png;base64,...）\n  3. 本地文件路径或 file:/// URI（自动解码中文与空格）\n  4. 图片数组（可同时传入多张图片作为参考，最多16张）\n- model（可选）：单次调用切换模型（默认 \"gpt-image-2.6-sunburst\"，支持 \"gpt-image-2.6-flare\"、\"gpt-image-2.5-sunburst\" 或任意自定义模型名原样透传）\n- size（可选）：输出图片尺寸，支持 \"auto\" 或 WIDTHxHEIGHT（256~3840）。默认 \"1024x1024\"\n- quality（可选）：图片质量。\"low\" / \"medium\" / \"high\" / \"xhigh\" / \"max\" / \"auto\"。默认 \"auto\"\n- background（可选）：背景设置。\"transparent\"（2.5/2.6 均支持透明底编辑）、\"opaque\"、\"auto\"\n- n（可选）：生成张数 1-10，默认 1\n- complexity / output_format / output_compression / frame_count / frame_duration_ms / showbase64（可选）：与文生图一致，仅在明确传入时附带\n\n注意事项：\n1. 双协议兼容：同时支持原生 Function Calling（vcptools 直接传 JSON 字段，未使用可选参数可直接省略或传 null）与 VCP 文本协议块调用\n2. 单张输入图片大小不超过 4MB，超过会被拒绝\n3. 支持 PNG/JPEG/WebP/GIF/SVG 格式输入与魔数识别落盘；内置 429/503 重试与多通道 400 参数自动降级防御\n\n重要提示给AI：\n执行完毕后本次修图任务即已完成，无需重复调用生图工具（除非用户明确要求再次修改），请直接使用返回结果中的 `<img>` 标签或图片 URL 展示给用户。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」GPTImageGen「末」,\ncommand:「始」GPTEditImage「末」,\nprompt:「始」Transform this photo into a Studio Ghibli anime style illustration with soft watercolor textures「末」,\nimage:「始」http://example.com/photo.png「末」,\nmodel:「始」gpt-image-2.6-sunburst「末」,\nsize:「始」1536x1024「末」,\nquality:「始」high「末」\n<<<[END_TOOL_REQUEST]>>>"
+      }
+    ]
+  }
+}
