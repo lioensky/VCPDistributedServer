@@ -1,0 +1,48 @@
+# 插件商店索引自动化：Plugin/ 有改动就重建 plugins.json 和各插件 zip，校验后自动提交。
+# 维护者只管改插件目录；索引、安装包、下载链接、更新时间都不再需要手工维护。
+# 输出可复现（同样的文件 → 逐字节相同的 zip / 索引），没有实际变化时不会产生提交。
+name: Plugin store index
+
+on:
+  push:
+    branches: [main]
+    paths: ['Plugin/**', 'scripts/build_plugin_store.py', '.github/workflows/plugin-store.yml']
+  pull_request:
+    paths: ['Plugin/**', 'scripts/build_plugin_store.py', '.github/workflows/plugin-store.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: plugin-store-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # updatedAt 取自插件目录的最后一次提交时间
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build index and zips
+        run: python scripts/build_plugin_store.py --strict
+
+      - name: Verify every downloadUrl points to a file in the repo
+        run: python scripts/build_plugin_store.py --verify
+
+      # PR 只做检查（manifest 写坏、zip 打不出来会在这里失败），不提交
+      - name: Commit changes
+        if: github.event_name != 'pull_request'
+        run: |
+          git add -A -- plugins.json ':(glob)Plugin/**/*.zip'
+          if git diff --cached --quiet; then echo "索引与安装包没有变化"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(store): 自动重建插件索引与安装包"
+          git push
