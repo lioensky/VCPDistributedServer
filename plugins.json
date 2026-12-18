@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-02T08:15:03.556435+00:00",
+  "generatedAt": "2026-12-18T01:47:43.575692+00:00",
   "source": {
     "name": "VCP 官方插件商店",
     "repository": "https://github.com/lioensky/VCPDistributedServer",
@@ -15,7 +15,8 @@
       "author": "VCPAnki Team",
       "icon": "extension",
       "category": "tool",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/AnkiManage/AnkiManage.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/AnkiManage/AnkiManage.zip",
+      "updatedAt": "2026-08-15T22:27:55+08:00"
     },
     {
       "name": "AnkiSearch",
@@ -25,7 +26,8 @@
       "author": "VCPAnki Team",
       "icon": "extension",
       "category": "information-retrieval",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/AnkiSearch/AnkiSearch.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/AnkiSearch/AnkiSearch.zip",
+      "updatedAt": "2026-10-13T19:50:55+08:00"
     },
     {
       "name": "BlenderBridge",
@@ -35,7 +37,8 @@
       "author": "竹林夕弦 (Lucifa-sakula)",
       "icon": "extension",
       "category": "browser",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/BlenderBridge/BlenderBridge.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/BlenderBridge/BlenderBridge.zip",
+      "updatedAt": "2026-08-27T19:01:04+08:00"
     },
     {
       "name": "DistributeFileOperator",
@@ -46,7 +49,8 @@
       "icon": "extension",
       "category": "system-integration",
       "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/FileOperator/DistributeFileOperator.zip",
-      "license": "MIT"
+      "license": "MIT",
+      "updatedAt": "2026-07-03T03:42:46+08:00"
     },
     {
       "name": "GitOperator",
@@ -56,7 +60,8 @@
       "author": "Nova & hjhjd",
       "icon": "extension",
       "category": "system-integration",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/GitOperator/GitOperator.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/GitOperator/GitOperator.zip",
+      "updatedAt": "2026-07-03T03:42:46+08:00"
     },
     {
       "name": "GitSearch",
@@ -66,7 +71,8 @@
       "author": "VCPToolBox",
       "icon": "extension",
       "category": "information-retrieval",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/GitSearch/GitSearch.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/GitSearch/GitSearch.zip",
+      "updatedAt": "2026-10-02T20:52:06+08:00"
     },
     {
       "name": "GodotBridge",
@@ -76,7 +82,8 @@
       "author": "ATRI",
       "icon": "extension",
       "category": "browser",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/GodotBridge/GodotBridge.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/GodotBridge/GodotBridge.zip",
+      "updatedAt": "2026-10-02T20:52:06+08:00"
     },
     {
       "name": "GodotEventReceiver",
@@ -86,7 +93,8 @@
       "author": "VCP Team",
       "icon": "extension",
       "category": "service",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/GodotEventReceiver/GodotEventReceiver.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/GodotEventReceiver/GodotEventReceiver.zip",
+      "updatedAt": "2026-08-10T00:04:04+08:00"
     },
     {
       "name": "GPTImageGen",
@@ -97,17 +105,19 @@
       "icon": "extension",
       "category": "image-generation",
       "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/GPTImageGen/GPTImageGen.zip",
-      "license": "MIT"
+      "license": "MIT",
+      "updatedAt": "2026-12-02T16:15:37+08:00"
     },
     {
       "name": "GuanLan",
       "displayName": "观澜-A股数据引擎",
-      "description": "A股智能数据引擎，49专业命令。十月在v4.6 GL-JCL判断校准实验室(虚拟盘实验判断而非策略: expectation预期留痕+conviction概率, T+1顺延/涨跌停矩阵/停牌/整手制度等价四件套, exp实验组-ctrl直觉组-随机基线组分组对照, 自建判断力数据库)与v4.7账本事务层(real_ledger原子写+request_id幂等回执/cashflow-v2盈利质量公式: 同报告期现金流≥0.5×净利润/温度计日终口径/pool_show终池名单查询)收口, 226项回归测试。既有: 六道岗风控栈+豁免三证明/判断账本+收割+到期结算+Brier校准/四层漏斗+观察池轮换/决策链funnel→batch→定仓/双源容灾+filelock/五风格选股+4策略回测+事件扫描+舆情+解禁。作者: 观澜 & 冬竹子(翔)",
+      "description": "A股智能数据引擎，46专业命令(v4.5决策层+pool_show终池名单/34c)+GL-JCL模拟盘三命令(v4.6.0批1：paper_buy/sell/portfolio，判断力校准实验室——真实行情真实费率制度等价T+1/涨跌停/整手，paper_前缀账本物理隔离real零改动)。九月在v4.3量化体系+v4.4全链修复上新增: 决策层批量batch_screen(循环stock_screen v4.1五风格内核本体单一事实源, 摘要表+PASS明细, P5哨兵; 34a修复2026-09-29换绑, meta带framework_hash溯源)与exemption_check豁免三证明单票查询, 决策链贯通funnel→batch→定仓; M13参数陷阱修复(int归一+布尔显式转换, k=v路径限制文档化); 通信墙300s(翔裁)。既有: 六道岗风控栈+豁免通道/判断账本+收割+Brier校准/四层漏斗(终池~56,cashflow-v2新口径)+吊灯止损+每日例行/双源容灾+filelock/五风格选股+4策略回测+事件扫描+舆情+解禁桥。v4.7.0(2026-10-19生产改造): cashflow-v2现金流量公式(同报告期合并现金流量表n_cashflow_act/net_profit≥0.5,旧营业利润公式废止)+真实账本事务层(staging原子写+request_id幂等回执)+sector_ranking子进程化90秒限时+温度计日终口径+226项测试。作者: 观澜 & 冬竹子(翔)",
       "version": "4.7.0",
       "author": "观澜 & 冬竹子（翔）",
       "icon": "extension",
       "category": "tool",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/GuanLan/GuanLan.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/GuanLan/GuanLan.zip",
+      "updatedAt": "2026-10-23T15:27:57+08:00"
     },
     {
       "name": "HealthQuery",
@@ -117,7 +127,8 @@
       "author": "VCP Developer",
       "icon": "extension",
       "category": "tool",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/HealthQuery/HealthQuery.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/HealthQuery/HealthQuery.zip",
+      "updatedAt": "2026-08-15T22:27:55+08:00"
     },
     {
       "name": "IntelliJIDEAMcpBridge",
@@ -127,7 +138,8 @@
       "author": "KENTEL-CCC&小鲸鱼",
       "icon": "code",
       "category": "system-integration",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/IntelliJIDEAMcpBridge/IntelliJIDEAMcpBridge.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/IntelliJIDEAMcpBridge/IntelliJIDEAMcpBridge.zip",
+      "updatedAt": "2026-11-30T19:30:30+09:00"
     },
     {
       "name": "JapaneseHelper",
@@ -137,7 +149,8 @@
       "author": "Nova",
       "icon": "extension",
       "category": "tool",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/JapaneseHelper/JapaneseHelper.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/JapaneseHelper/JapaneseHelper.zip",
+      "updatedAt": "2026-10-13T19:50:55+08:00"
     },
     {
       "name": "KarakeepSearch",
@@ -147,7 +160,8 @@
       "author": "Kilo Code",
       "icon": "extension",
       "category": "information-retrieval",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/KarakeepSearch/KarakeepSearch.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/KarakeepSearch/KarakeepSearch.zip",
+      "updatedAt": "2026-10-02T20:52:06+08:00"
     },
     {
       "name": "KeenableSearch",
@@ -157,7 +171,8 @@
       "author": "Keenable",
       "icon": "extension",
       "category": "information-retrieval",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/KeenableSearch/KeenableSearch.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/KeenableSearch/KeenableSearch.zip",
+      "updatedAt": "2026-10-19T11:16:46+03:00"
     },
     {
       "name": "KEGGSearch",
@@ -167,7 +182,8 @@
       "author": "B3000Kcn & DBL1F7E5",
       "icon": "extension",
       "category": "information-retrieval",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/KEGGSearch/KEGGSearch.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/KEGGSearch/KEGGSearch.zip",
+      "updatedAt": "2026-07-03T03:42:46+08:00"
     },
     {
       "name": "LdBook",
@@ -177,7 +193,8 @@
       "author": "VCP",
       "icon": "extension",
       "category": "tool",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/LdBook/LdBook.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/LdBook/LdBook.zip",
+      "updatedAt": "2026-10-03T18:58:22+08:00"
     },
     {
       "name": "LexibankOperator",
@@ -187,7 +204,8 @@
       "author": "ATRI",
       "icon": "extension",
       "category": "service",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/LexibankOperator/LexibankOperator.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/LexibankOperator/LexibankOperator.zip",
+      "updatedAt": "2026-10-13T19:50:55+08:00"
     },
     {
       "name": "NanoBananaGenOR",
@@ -197,7 +215,8 @@
       "author": "Kilo Code",
       "icon": "extension",
       "category": "image-generation",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/NanoBananaGenOR/NanoBananaGenOR.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/NanoBananaGenOR/NanoBananaGenOR.zip",
+      "updatedAt": "2026-10-02T20:52:06+08:00"
     },
     {
       "name": "NeteaseMusic",
@@ -207,7 +226,8 @@
       "author": "VCP Team",
       "icon": "extension",
       "category": "media-generation",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/NeteaseMusic/NeteaseMusic.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/NeteaseMusic/NeteaseMusic.zip",
+      "updatedAt": "2026-10-13T19:50:55+08:00"
     },
     {
       "name": "NovelAIGen",
@@ -217,7 +237,8 @@
       "author": "VCP-Assistant; infinite-vector",
       "icon": "extension",
       "category": "image-generation",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/NovelAIGen/NovelAIGen.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/NovelAIGen/NovelAIGen.zip",
+      "updatedAt": "2026-10-13T19:50:55+08:00"
     },
     {
       "name": "ObsidianBridge",
@@ -227,7 +248,8 @@
       "author": "Nova & 小夜 | 扩展: infinite-vector",
       "icon": "extension",
       "category": "browser",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/ObsidianBridge/ObsidianBridge.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/ObsidianBridge/ObsidianBridge.zip",
+      "updatedAt": "2026-09-03T23:00:22+08:00"
     },
     {
       "name": "PenpotBridge",
@@ -237,7 +259,8 @@
       "author": "ATRI&Lucifer-sakura",
       "icon": "extension",
       "category": "browser",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/PenpotBridge/PenpotBridge.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/PenpotBridge/PenpotBridge.zip",
+      "updatedAt": "2026-10-02T20:52:06+08:00"
     },
     {
       "name": "Randomness",
@@ -247,7 +270,8 @@
       "author": "VincentHDLee & Gemini",
       "icon": "extension",
       "category": "tool",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/Randomness/Randomness.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/Randomness/Randomness.zip",
+      "updatedAt": "2026-10-13T19:50:55+08:00"
     },
     {
       "name": "SciCalculator",
@@ -257,7 +281,8 @@
       "author": "UserProvided (Adapted by Roo)",
       "icon": "extension",
       "category": "tool",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/SciCalculator/SciCalculator.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/SciCalculator/SciCalculator.zip",
+      "updatedAt": "2026-10-02T20:52:06+08:00"
     },
     {
       "name": "SenseGen",
@@ -267,7 +292,8 @@
       "author": "VCP Team",
       "icon": "extension",
       "category": "image-generation",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/SenseGen/SenseGen.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/SenseGen/SenseGen.zip",
+      "updatedAt": "2026-10-13T19:50:55+08:00"
     },
     {
       "name": "SerplySearch",
@@ -277,7 +303,8 @@
       "author": "Serply",
       "icon": "extension",
       "category": "information-retrieval",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/SerplySearch/SerplySearch.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/SerplySearch/SerplySearch.zip",
+      "updatedAt": "2026-10-02T20:52:06+08:00"
     },
     {
       "name": "SerpSearch",
@@ -287,7 +314,8 @@
       "author": "Your Name",
       "icon": "extension",
       "category": "information-retrieval",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/SerpSearch/SerpSearch.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/SerpSearch/SerpSearch.zip",
+      "updatedAt": "2026-11-28T11:16:17+08:00"
     },
     {
       "name": "SunoGen",
@@ -297,7 +325,8 @@
       "author": "VCP Team",
       "icon": "extension",
       "category": "image-generation",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/SunoGen/SunoGen.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/SunoGen/SunoGen.zip",
+      "updatedAt": "2026-10-13T19:50:55+08:00"
     },
     {
       "name": "SunoMusicGen",
@@ -307,7 +336,8 @@
       "author": "Ava",
       "icon": "extension",
       "category": "image-generation",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/SunoMusicGen/SunoMusicGen.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/SunoMusicGen/SunoMusicGen.zip",
+      "updatedAt": "2026-10-13T19:50:55+08:00"
     },
     {
       "name": "SVCardFinder",
@@ -317,7 +347,8 @@
       "author": "greyfilm",
       "icon": "extension",
       "category": "tool",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/SVCardFinder/SVCardFinder.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/SVCardFinder/SVCardFinder.zip",
+      "updatedAt": "2026-10-02T20:52:06+08:00"
     },
     {
       "name": "SynBiliVision",
@@ -327,7 +358,8 @@
       "author": "VCP Team",
       "icon": "extension",
       "category": "tool",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/SynBiliVision/SynBiliVision.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/SynBiliVision/SynBiliVision.zip",
+      "updatedAt": "2026-10-02T20:52:06+08:00"
     },
     {
       "name": "SynchroVision",
@@ -337,7 +369,8 @@
       "author": "VCP Team",
       "icon": "extension",
       "category": "service",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/SynchroVision/SynchroVision.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/SynchroVision/SynchroVision.zip",
+      "updatedAt": "2026-08-15T22:27:55+08:00"
     },
     {
       "name": "ServerTencentCOSBackup",
@@ -347,7 +380,8 @@
       "author": "VCP Developer",
       "icon": "extension",
       "category": "system-integration",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/TencentCOSBackup/ServerTencentCOSBackup.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/TencentCOSBackup/ServerTencentCOSBackup.zip",
+      "updatedAt": "2026-10-02T20:52:06+08:00"
     },
     {
       "name": "TinyFishBrowser",
@@ -357,7 +391,8 @@
       "author": "VCP Team",
       "icon": "extension",
       "category": "tool",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/TinyFishBrowser/TinyFishBrowser.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/TinyFishBrowser/TinyFishBrowser.zip",
+      "updatedAt": "2026-10-13T19:50:55+08:00"
     },
     {
       "name": "TomatoNovel",
@@ -367,7 +402,8 @@
       "author": "Antigravity",
       "icon": "extension",
       "category": "tool",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/TomatoNovel/TomatoNovel.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/TomatoNovel/TomatoNovel.zip",
+      "updatedAt": "2026-10-13T19:50:55+08:00"
     },
     {
       "name": "Undermind",
@@ -377,7 +413,8 @@
       "author": "Undermind VCP plugin contributors",
       "icon": "extension",
       "category": "information-retrieval",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/Undermind/Undermind.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/Undermind/Undermind.zip",
+      "updatedAt": "2026-11-30T21:24:34+08:00"
     },
     {
       "name": "VCPQQBotServer",
@@ -387,7 +424,8 @@
       "author": "VCPToolBox",
       "icon": "extension",
       "category": "service",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/VCPQQBotServer/VCPQQBotServer.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/VCPQQBotServer/VCPQQBotServer.zip",
+      "updatedAt": "2026-07-16T16:04:36+08:00"
     },
     {
       "name": "WebUIGen",
@@ -397,7 +435,8 @@
       "author": "Kilo Code",
       "icon": "extension",
       "category": "image-generation",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/WebUIGen/WebUIGen.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/WebUIGen/WebUIGen.zip",
+      "updatedAt": "2026-10-13T19:50:55+08:00"
     },
     {
       "name": "XiaohongshuFetch",
@@ -407,7 +446,8 @@
       "author": "VCP",
       "icon": "extension",
       "category": "information-retrieval",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/XiaohongshuFetch/XiaohongshuFetch.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/XiaohongshuFetch/XiaohongshuFetch.zip",
+      "updatedAt": "2026-10-13T19:50:55+08:00"
     },
     {
       "name": "YoucomSearch",
@@ -417,7 +457,8 @@
       "author": "Emos21",
       "icon": "extension",
       "category": "information-retrieval",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/YoucomSearch/YoucomSearch.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/YoucomSearch/YoucomSearch.zip",
+      "updatedAt": "2026-10-13T19:50:55+08:00"
     },
     {
       "name": "YoutubeFetch",
@@ -427,7 +468,8 @@
       "author": "Bocchi777",
       "icon": "extension",
       "category": "information-retrieval",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/YoutubeFetch/YoutubeFetch.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/YoutubeFetch/YoutubeFetch.zip",
+      "updatedAt": "2026-10-13T19:50:55+08:00"
     },
     {
       "name": "YTFetch",
@@ -437,7 +479,8 @@
       "author": "VCP Community",
       "icon": "extension",
       "category": "information-retrieval",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/YTFetch/YTFetch.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/YTFetch/YTFetch.zip",
+      "updatedAt": "2026-08-15T22:27:55+08:00"
     },
     {
       "name": "ZhihuSearch",
@@ -447,7 +490,8 @@
       "author": "OpenClaw / VCP",
       "icon": "extension",
       "category": "information-retrieval",
-      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/ZhihuSearch/ZhihuSearch.zip"
+      "downloadUrl": "https://raw.githubusercontent.com/lioensky/VCPDistributedServer/main/Plugin/ZhihuSearch/ZhihuSearch.zip",
+      "updatedAt": "2026-10-13T19:50:55+08:00"
     }
   ]
 }
