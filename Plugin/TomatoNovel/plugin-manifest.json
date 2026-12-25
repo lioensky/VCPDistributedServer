@@ -40,8 +40,72 @@
     "invocationCommands": [
       {
         "commandIdentifier": "TomatoNovel",
-        "description": "调用此工具管理番茄小说，支持搜书、下载全本、下载简介和大纲目录。\n参数:\n- action (字符串, 必需): 细分功能类型。可选：'search' (搜书), 'download' (精准全本下载), 'download_intro' (仅下载大纲)。\n- query (字符串, 条件必需): 搜书时必需，表示搜索关键词（主角/分类/Tags/设定等）。\n- book_id (字符串, 条件必需): 下载或提取大纲时必需，表示书籍的唯一 ID。\n调用格式:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」TomatoNovel「末」,\naction:「始」download_intro「末」,\nbook_id:「始」7580018670118652952「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "invocation": {
+          "routeKey": "action",
+          "command": "search",
+          "injectCommand": true
+        },
+        "shortDescription": "按书名、主角、题材或设定关键词搜索番茄小说并返回匹配书籍 book_id",
+        "description": "调用此工具管理番茄小说，支持搜书、下载全本、下载简介和大纲目录。\n参数:\n- action (字符串, 必需): 细分功能类型。可选：'search' (搜书), 'download' (精准全本下载), 'download_intro' (仅下载大纲)。\n- query (字符串, 条件必需): 搜书时必需，表示搜索关键词（主角/分类/Tags/设定等）。\n- book_id (字符串, 条件必需): 下载或提取大纲时必需，表示书籍的唯一 ID。\n调用格式:",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」TomatoNovel「末」,\naction:「始」search「末」,\nquery:「始」序列公路「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "搜书关键词（书名、主角、分类或设定）"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "DownloadIntro",
+        "invocation": {
+          "routeKey": "action",
+          "command": "download_intro",
+          "injectCommand": true
+        },
+        "shortDescription": "极速提取指定 book_id 番茄小说的作品简介与完整章节目录大纲",
+        "description": "根据 book_id 提取小说简介与章节大纲目录，适合快速审读作品脉络。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」TomatoNovel「末」,\naction:「始」download_intro「末」,\nbook_id:「始」7580018670118652952「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "book_id"
+          ],
+          "properties": {
+            "book_id": {
+              "type": "string",
+              "description": "番茄小说唯一书籍 ID"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "DownloadBook",
+        "invocation": {
+          "routeKey": "action",
+          "command": "download",
+          "injectCommand": true
+        },
+        "shortDescription": "按 book_id 下载整本番茄小说并输出为本地 EPUB 电子书文件",
+        "description": "根据 book_id 下载全本小说并生成 EPUB 文件至配置输出目录。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」TomatoNovel「末」,\naction:「始」download「末」,\nbook_id:「始」7580018670118652952「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "book_id"
+          ],
+          "properties": {
+            "book_id": {
+              "type": "string",
+              "description": "番茄小说唯一书籍 ID"
+            }
+          }
+        }
       }
     ]
   },
@@ -57,7 +121,12 @@
       {
         "commandIdentifier": "TomatoNovel",
         "description": "番茄小说搜索、大纲提取与全本下载",
-        "aliases": ["番茄小说", "搜小说", "查网文", "小说大纲"],
+        "aliases": [
+          "番茄小说",
+          "搜小说",
+          "查网文",
+          "小说大纲"
+        ],
         "injectCommand": false,
         "parameters": {
           "action": {
@@ -70,9 +139,23 @@
               "download": "下载指定书籍的全本解密 EPUB 文件"
             },
             "aliases": {
-              "search": ["搜书", "搜索小说", "找书", "搜网文"],
-              "download_intro": ["提取大纲", "下载大纲", "小说简介", "目录大纲"],
-              "download": ["下载全本", "全本下载", "下载小说"]
+              "search": [
+                "搜书",
+                "搜索小说",
+                "找书",
+                "搜网文"
+              ],
+              "download_intro": [
+                "提取大纲",
+                "下载大纲",
+                "小说简介",
+                "目录大纲"
+              ],
+              "download": [
+                "下载全本",
+                "全本下载",
+                "下载小说"
+              ]
             },
             "default": "search"
           },
@@ -86,5 +169,6 @@
         }
       }
     ]
-  }
+  },
+  "infDescription": "核心契约: 按书名或设定找书用 `action=\"search\"` 获取 `book_id`；快速审读作品脉络用 `action=\"download_intro\"` 提取简介与完整章节目录；全本离线阅读用 `action=\"download\"` 导出 EPUB。"
 }

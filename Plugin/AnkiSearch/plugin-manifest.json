@@ -42,18 +42,56 @@
             "type": "string",
             "description": "Anki 查询语句 (e.g., 'deck:Default is:due')"
           }
-        ]
+        ],
+        "invocation": {
+          "routeKey": "command",
+          "command": "anki_search_cards",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "Anki 查询表达式（如 deck:默认 is:due）"
+            }
+          }
+        },
+        "shortDescription": "使用 Anki 查询语法检索卡片并返回前 15 张卡片详情"
       },
       {
         "command": "anki_get_decks",
         "description": "获取所有牌组列表及其学习统计信息（新卡、到期卡等）。",
-        "args": []
+        "args": [],
+        "invocation": {
+          "routeKey": "command",
+          "command": "anki_get_decks",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "读取所有 Anki 牌组列表及新卡、学习中与到期复习统计"
       },
       {
         "command": "anki_get_models",
         "commandIdentifier": "anki_get_models",
         "description": "获取所有笔记类型（Model）及其字段结构。",
-        "args": []
+        "args": [],
+        "invocation": {
+          "routeKey": "command",
+          "command": "anki_get_models",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "读取所有 Anki 笔记类型（Model）名称及其字段结构"
       }
     ]
   },
@@ -69,12 +107,22 @@
       {
         "commandIdentifier": "anki_get_decks",
         "description": "获取所有 Anki 牌组列表及其学习统计信息",
-        "aliases": ["牌组列表", "牌组统计", "所有牌组", "获取牌组"]
+        "aliases": [
+          "牌组列表",
+          "牌组统计",
+          "所有牌组",
+          "获取牌组"
+        ]
       },
       {
         "commandIdentifier": "anki_search_cards",
         "description": "使用 Anki 查询语法搜索卡片",
-        "aliases": ["搜卡片", "搜索卡片", "查找卡片", "查询卡片"],
+        "aliases": [
+          "搜卡片",
+          "搜索卡片",
+          "查找卡片",
+          "查询卡片"
+        ],
         "parameters": {
           "query": {
             "type": "text",

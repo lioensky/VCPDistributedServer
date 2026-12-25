@@ -34,9 +34,90 @@
     "invocationCommands": [
       {
         "commandIdentifier": "YTFetch",
+        "command": "fetch",
+        "invocation": {
+          "routeKey": "command",
+          "command": "fetch",
+          "injectCommand": true
+        },
+        "shortDescription": "通过 Gemini 多模态直读公开 YouTube 视频链接，免本地下载返回中文内容总结与音画时间轴分析",
         "description": "Fetch and analyze a public YouTube video through Gemini direct YouTube URL input. Parameters: url(required), prompt(optional), model(optional, default gemini-2.5-flash-lite), fallbackModels(optional comma-separated), maxOutputTokens(optional, default 40000), thinkingBudget(optional), raw(optional boolean). command=list_models lists available non-Pro generateContent models.",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:<YTFetch>\nurl:<https://www.youtube.com/watch?v=BClcpTpEyn4>\nprompt:<Use Simplified Chinese. Summarize the video content, visuals, audio, and key timeline.>\nmodel:<gemini-2.5-flash-lite>\nmaxOutputTokens:<40000>\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」YTFetch「末」,\ncommand:「始」fetch「末」,\nurl:「始」https://www.youtube.com/watch?v=BClcpTpEyn4「末」,\nprompt:「始」请用简体中文总结该视频的核心论点、关键画面与时间轴节点。「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "url"
+          ],
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "公开 YouTube 视频链接（支持 watch?v= / youtu.be / shorts）"
+            },
+            "prompt": {
+              "type": "string",
+              "description": "自定义分析提示词（省略时按默认中文多模态时间轴模板总结）"
+            },
+            "model": {
+              "type": "string",
+              "default": "gemini-2.5-flash-lite",
+              "description": "首选非 Pro 系列 Gemini 模型名"
+            },
+            "fallbackModels": {
+              "type": [
+                "string",
+                "array"
+              ],
+              "description": "失败降级候选模型列表（逗号分隔字符串或数组）"
+            },
+            "maxOutputTokens": {
+              "type": "integer",
+              "default": 40000,
+              "description": "最大输出 Token 数"
+            },
+            "temperature": {
+              "type": "number",
+              "default": 0.2,
+              "description": "采样温度"
+            },
+            "thinkingBudget": {
+              "type": "integer",
+              "description": "可选思考 Token 预算"
+            },
+            "timeoutSec": {
+              "type": "integer",
+              "default": 240,
+              "description": "单次 API 请求超时秒数"
+            },
+            "retries": {
+              "type": "integer",
+              "default": 1,
+              "description": "瞬态错误重试次数"
+            },
+            "raw": {
+              "type": "boolean",
+              "default": false,
+              "description": "是否返回未格式化的原始结构化对象"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "list_models",
+        "command": "list_models",
+        "invocation": {
+          "routeKey": "command",
+          "command": "list_models",
+          "injectCommand": true
+        },
+        "shortDescription": "列出当前 Gemini API Key 下可用于 YouTube 视频解析的非 Pro 系列模型清单",
+        "description": "查询当前可用 Gemini 非 Pro generateContent 模型列表。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」YTFetch「末」,\ncommand:「始」list_models「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        }
       }
     ]
-  }
+  },
+  "infDescription": "核心契约: 传 `command=\"fetch\"` 与公开 YouTube `url` 由 Gemini 多模态直读音画内容（无需本地下载视频，支持传 `prompt` 定制提取维度）；查询可用非 Pro 模型列表传 `command=\"list_models\"`。"
 }

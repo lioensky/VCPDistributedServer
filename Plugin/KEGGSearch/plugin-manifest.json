@@ -19,163 +19,928 @@
       {
         "commandIdentifier": "get_database_info",
         "description": "获取任一KEGG数据库的发布信息和统计数据。\n参数:\n- command (字符串, 必需): 'get_database_info'\n- database (字符串, 必需): 数据库名称 (例如: kegg, pathway, genes, compound, drug)。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_database_info「末」,\ndatabase:「始」pathway「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_database_info「末」,\ndatabase:「始」pathway「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "get_database_info",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "database"
+          ],
+          "properties": {
+            "database": {
+              "type": "string",
+              "description": "KEGG 数据库名称（如 kegg, pathway, genes, compound, drug, ko）"
+            }
+          }
+        },
+        "shortDescription": "获取指定 KEGG 数据库的版本发布信息与统计数据",
+        "command": "get_database_info"
       },
       {
         "commandIdentifier": "search_pathways",
         "description": "通过关键词或通路名称搜索通路。\n参数:\n- command (字符串, 必需): 'search_pathways'\n- query (字符串, 必需): 搜索查询 (通路名称, 关键词, 或描述)。\n- organism_code (字符串, 可选): 用于筛选结果的物种代码 (例如: hsa, mmu, eco)。\n- max_results (数字, 可选): 最大返回结果数 (1-1000, 默认: 50)。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」search_pathways「末」,\nquery:「始」glycolysis「末」,\norganism_code:「始」hsa「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」search_pathways「末」,\nquery:「始」glycolysis「末」,\norganism_code:「始」hsa「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "search_pathways",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "通路名称或关键词"
+            },
+            "organism_code": {
+              "type": "string",
+              "description": "物种代码标记（如 hsa, mmu, eco）"
+            },
+            "max_results": {
+              "type": "integer",
+              "description": "返回条数上限（1-1000）",
+              "default": 50
+            }
+          }
+        },
+        "shortDescription": "按关键词搜索 KEGG 代谢与信号转导通路",
+        "command": "search_pathways"
       },
       {
         "commandIdentifier": "get_pathway_info",
         "description": "获取特定通路的详细信息。\n参数:\n- command (字符串, 必需): 'get_pathway_info'\n- pathway_id (字符串, 必需): 通路 ID (例如: map00010, hsa00010, ko00010)。\n- format (字符串, 可选): 输出格式 ('json', 'kgml', 'image', 'conf')。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_pathway_info「末」,\npathway_id:「始」hsa00010「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_pathway_info「末」,\npathway_id:「始」hsa00010「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "get_pathway_info",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "pathway_id"
+          ],
+          "properties": {
+            "pathway_id": {
+              "type": "string",
+              "description": "通路 ID（如 map00010, hsa00010, ko00010）"
+            },
+            "format": {
+              "type": "string",
+              "description": "返回数据格式",
+              "enum": [
+                "json",
+                "kgml",
+                "image",
+                "conf"
+              ],
+              "default": "json"
+            }
+          }
+        },
+        "shortDescription": "获取指定 KEGG 通路的详细结构与组分信息",
+        "command": "get_pathway_info"
       },
       {
         "commandIdentifier": "get_pathway_genes",
         "description": "获取参与特定通路的所有基因。\n参数:\n- command (字符串, 必需): 'get_pathway_genes'\n- pathway_id (字符串, 必需): 通路 ID (例如: hsa00010, mmu00010)。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_pathway_genes「末」,\npathway_id:「始」hsa00010「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_pathway_genes「末」,\npathway_id:「始」hsa00010「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "get_pathway_genes",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "pathway_id"
+          ],
+          "properties": {
+            "pathway_id": {
+              "type": "string",
+              "description": "物种通路 ID（如 hsa00010, mmu00010）"
+            }
+          }
+        },
+        "shortDescription": "提取参与指定 KEGG 通路的全部基因列表",
+        "command": "get_pathway_genes"
       },
       {
         "commandIdentifier": "search_genes",
         "description": "通过名称、符号或关键词搜索基因。\n参数:\n- command (字符串, 必需): 'search_genes'\n- query (字符串, 必需): 搜索查询 (基因名称, 符号, 或关键词)。\n- organism_code (字符串, 可选): 用于筛选结果的物种代码 (例如: hsa, mmu)。\n- max_results (数字, 可选): 最大返回结果数 (1-1000, 默认: 50)。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」search_genes「末」,\nquery:「始」TP53「末」,\norganism_code:「始」hsa「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」search_genes「末」,\nquery:「始」TP53「末」,\norganism_code:「始」hsa「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "search_genes",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "基因符号、名称或功能关键词（如 TP53）"
+            },
+            "organism_code": {
+              "type": "string",
+              "description": "限定搜索的物种代码（如 hsa, mmu，省略则查全库 genes）"
+            },
+            "max_results": {
+              "type": "integer",
+              "description": "返回条数上限（1-1000）",
+              "default": 50
+            }
+          }
+        },
+        "shortDescription": "按基因符号、名称或关键词在指定物种或全库搜索基因",
+        "command": "search_genes"
       },
       {
         "commandIdentifier": "get_gene_info",
         "description": "获取特定基因的详细信息。\n参数:\n- command (字符串, 必需): 'get_gene_info'\n- gene_id (字符串, 必需): 基因 ID (例如: hsa:1956, mmu:11651, eco:b0008)。\n- include_sequences (布尔值, 可选): 是否包含氨基酸和核苷酸序列 (默认: false)。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_gene_info「末」,\ngene_id:「始」hsa:7157「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_gene_info「末」,\ngene_id:「始」hsa:7157「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "get_gene_info",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "gene_id"
+          ],
+          "properties": {
+            "gene_id": {
+              "type": "string",
+              "description": "KEGG 基因 ID（如 hsa:7157, mmu:11651, eco:b0008）"
+            },
+            "include_sequences": {
+              "type": "boolean",
+              "description": "是否同时拉取氨基酸序列 (aaseq) 与核苷酸序列 (ntseq)",
+              "default": false
+            }
+          }
+        },
+        "shortDescription": "获取指定 KEGG 基因的功能注释、通路归属及可选序列",
+        "command": "get_gene_info"
       },
       {
         "commandIdentifier": "search_compounds",
         "description": "通过名称、分子式或化学结构搜索化合物。\n参数:\n- command (字符串, 必需): 'search_compounds'\n- query (字符串, 必需): 搜索查询 (化合物名称, 分子式, 或标识符)。\n- search_type (字符串, 可选): 搜索类型 ('name', 'formula', 'exact_mass', 'mol_weight')。\n- max_results (数字, 可选): 最大返回结果数 (1-1000, 默认: 50)。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」search_compounds「末」,\nquery:「始」glucose「末」,\nsearch_type:「始」name「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」search_compounds「末」,\nquery:「始」glucose「末」,\nsearch_type:「始」name「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "search_compounds",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "化合物名称、分子式或质量数值"
+            },
+            "search_type": {
+              "type": "string",
+              "description": "检索匹配模式",
+              "enum": [
+                "name",
+                "formula",
+                "exact_mass",
+                "mol_weight"
+              ],
+              "default": "name"
+            },
+            "max_results": {
+              "type": "integer",
+              "description": "返回条数上限（1-1000）",
+              "default": 50
+            }
+          }
+        },
+        "shortDescription": "按名称、分子式、精确质量或分子量搜索 KEGG 小分子化合物",
+        "command": "search_compounds"
       },
       {
         "commandIdentifier": "get_compound_info",
         "description": "获取特定化合物的详细信息。\n参数:\n- command (字符串, 必需): 'get_compound_info'\n- compound_id (字符串, 必需): 化合物 ID (例如: C00002, C00031, cpd:C00002)。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_compound_info「末」,\ncompound_id:「始」C00031「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_compound_info「末」,\ncompound_id:「始」C00031「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "get_compound_info",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "compound_id"
+          ],
+          "properties": {
+            "compound_id": {
+              "type": "string",
+              "description": "化合物 ID（如 C00031, cpd:C00002）"
+            }
+          }
+        },
+        "shortDescription": "获取指定 KEGG 化合物的分子式、质量、关联反应与通路详情",
+        "command": "get_compound_info"
       },
       {
         "commandIdentifier": "search_reactions",
         "description": "通过关键词或反应组分搜索生化反应。\n参数:\n- command (字符串, 必需): 'search_reactions'\n- query (字符串, 必需): 搜索查询 (反应名称, 酶, 或化合物)。\n- max_results (数字, 可选): 最大返回结果数 (1-1000, 默认: 50)。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」search_reactions「末」,\nquery:「始」pyruvate kinase「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」search_reactions「末」,\nquery:「始」pyruvate kinase「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "search_reactions",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "生化反应搜索关键词"
+            },
+            "max_results": {
+              "type": "integer",
+              "description": "返回条数上限（1-1000）",
+              "default": 50
+            }
+          }
+        },
+        "shortDescription": "按反应名、底物产物或酶名称搜索 KEGG 生化反应",
+        "command": "search_reactions"
       },
       {
         "commandIdentifier": "get_reaction_info",
         "description": "获取特定反应的详细信息。\n参数:\n- command (字符串, 必需): 'get_reaction_info'\n- reaction_id (字符串, 必需): 反应 ID (例如: R00001, R00002)。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_reaction_info「末」,\nreaction_id:「始」R00200「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_reaction_info「末」,\nreaction_id:「始」R00200「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "get_reaction_info",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "reaction_id"
+          ],
+          "properties": {
+            "reaction_id": {
+              "type": "string",
+              "description": "生化反应 ID（如 R00200）"
+            }
+          }
+        },
+        "shortDescription": "获取指定 KEGG 生化反应的化学方程式、酶与通路详情",
+        "command": "get_reaction_info"
       },
       {
         "commandIdentifier": "search_enzymes",
         "description": "通过EC号或酶名称搜索酶。\n参数:\n- command (字符串, 必需): 'search_enzymes'\n- query (字符串, 必需): 搜索查询 (EC号或酶名称)。\n- max_results (数字, 可选): 最大返回结果数 (1-1000, 默认: 50)。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」search_enzymes「末」,\nquery:「始」1.1.1.1「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」search_enzymes「末」,\nquery:「始」1.1.1.1「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "search_enzymes",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "EC 编号或酶名称关键词"
+            },
+            "max_results": {
+              "type": "integer",
+              "description": "返回条数上限（1-1000）",
+              "default": 50
+            }
+          }
+        },
+        "shortDescription": "按 EC 编号或酶名称搜索 KEGG 酶条目",
+        "command": "search_enzymes"
       },
       {
         "commandIdentifier": "get_enzyme_info",
         "description": "通过EC号获取详细的酶信息。\n参数:\n- command (字符串, 必需): 'get_enzyme_info'\n- ec_number (字符串, 必需): EC 编号 (例如: ec:1.1.1.1)。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_enzyme_info「末」,\nec_number:「始」ec:1.1.1.1「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_enzyme_info「末」,\nec_number:「始」ec:1.1.1.1「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "get_enzyme_info",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "ec_number"
+          ],
+          "properties": {
+            "ec_number": {
+              "type": "string",
+              "description": "EC 酶编号（如 ec:1.1.1.1 或 1.1.1.1）"
+            }
+          }
+        },
+        "shortDescription": "按 EC 编号获取酶的催化反应、底物产物与分类详情",
+        "command": "get_enzyme_info"
       },
       {
         "commandIdentifier": "search_diseases",
         "description": "通过名称或关键词搜索人类疾病。\n参数:\n- command (字符串, 必需): 'search_diseases'\n- query (字符串, 必需): 搜索查询 (疾病名称或关键词)。\n- max_results (数字, 可选): 最大返回结果数 (1-1000, 默认: 50)。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」search_diseases「末」,\nquery:「始」diabetes「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」search_diseases「末」,\nquery:「始」diabetes「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "search_diseases",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "人类疾病名称或关键词"
+            },
+            "max_results": {
+              "type": "integer",
+              "description": "返回条数上限（1-1000）",
+              "default": 50
+            }
+          }
+        },
+        "shortDescription": "按疾病名称或病理关键词搜索 KEGG 人类疾病条目",
+        "command": "search_diseases"
       },
       {
         "commandIdentifier": "get_disease_info",
         "description": "获取特定疾病的详细信息。\n参数:\n- command (字符串, 必需): 'get_disease_info'\n- disease_id (字符串, 必需): 疾病 ID (例如: H00001, H00002)。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_disease_info「末」,\ndisease_id:「始」H01508「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_disease_info「末」,\ndisease_id:「始」H01508「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "get_disease_info",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "disease_id"
+          ],
+          "properties": {
+            "disease_id": {
+              "type": "string",
+              "description": "人类疾病 ID（如 H00001, H01508）"
+            }
+          }
+        },
+        "shortDescription": "获取指定 KEGG 人类疾病条目的致病基因、药物与通路详情",
+        "command": "get_disease_info"
       },
       {
         "commandIdentifier": "search_drugs",
         "description": "通过名称、靶点或适应症搜索药物。\n参数:\n- command (字符串, 必需): 'search_drugs'\n- query (字符串, 必需): 搜索查询 (药物名称, 靶点, 或适应症)。\n- max_results (数字, 可选): 最大返回结果数 (1-1000, 默认: 50)。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」search_drugs「末」,\nquery:「始」aspirin「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」search_drugs「末」,\nquery:「始」aspirin「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "search_drugs",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "药物名称、靶点或适应症关键词"
+            },
+            "max_results": {
+              "type": "integer",
+              "description": "返回条数上限（1-1000）",
+              "default": 50
+            }
+          }
+        },
+        "shortDescription": "按药物名称、作用靶点或适应症搜索 KEGG 药物条目",
+        "command": "search_drugs"
       },
       {
         "commandIdentifier": "get_drug_info",
         "description": "获取特定药物的详细信息。\n参数:\n- command (字符串, 必需): 'get_drug_info'\n- drug_id (字符串, 必需): 药物 ID (例如: D00001, D00002)。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_drug_info「末」,\ndrug_id:「始」D00221「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_drug_info「末」,\ndrug_id:「始」D00221「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "get_drug_info",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "drug_id"
+          ],
+          "properties": {
+            "drug_id": {
+              "type": "string",
+              "description": "药物 ID（如 D00221）"
+            }
+          }
+        },
+        "shortDescription": "获取指定 KEGG 药物的化学结构、药理靶点与代谢信息",
+        "command": "get_drug_info"
       },
       {
         "commandIdentifier": "get_drug_interactions",
         "description": "【不可靠】查找不良的药物-药物相互作用。注意：由于上游API问题，此工具可能失败或返回错误。\n参数:\n- command (字符串, 必需): 'get_drug_interactions'\n- drug_ids (字符串数组, 必需): 要检查相互作用的药物ID列表 (1-10个)。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_drug_interactions「末」,\ndrug_ids:「始」[\"D00221\", \"D00563\"]「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_drug_interactions「末」,\ndrug_ids:「始」[\"D00221\", \"D00563\"]「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "get_drug_interactions",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "drug_ids"
+          ],
+          "properties": {
+            "drug_ids": {
+              "type": "array",
+              "description": "待检查的药物 ID 数组（如 ['D00221', 'D00563']）",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "shortDescription": "查询一个或多个 KEGG 药物条目间的已知药物相互作用 (DDI)",
+        "command": "get_drug_interactions"
       },
       {
         "commandIdentifier": "search_modules",
         "description": "通过名称或功能搜索KEGG模块。\n参数:\n- command (字符串, 必需): 'search_modules'\n- query (字符串, 必需): 搜索查询 (模块名称或功能)。\n- max_results (数字, 可选): 最大返回结果数 (1-1000, 默认: 50)。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」search_modules「末」,\nquery:「始」C1 carbon metabolism「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」search_modules「末」,\nquery:「始」C1 carbon metabolism「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "search_modules",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "功能模块名称或关键词"
+            },
+            "max_results": {
+              "type": "integer",
+              "description": "返回条数上限（1-1000）",
+              "default": 50
+            }
+          }
+        },
+        "shortDescription": "按功能或名称搜索 KEGG 功能模块 (Module)",
+        "command": "search_modules"
       },
       {
         "commandIdentifier": "get_module_info",
         "description": "获取特定模块的详细信息。\n参数:\n- command (字符串, 必需): 'get_module_info'\n- module_id (字符串, 必需): 模块 ID (例如: M00001, M00002)。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_module_info「末」,\nmodule_id:「始」M00377「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_module_info「末」,\nmodule_id:「始」M00377「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "get_module_info",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "module_id"
+          ],
+          "properties": {
+            "module_id": {
+              "type": "string",
+              "description": "KEGG 模块 ID（如 M00001, M00377）"
+            }
+          }
+        },
+        "shortDescription": "获取指定 KEGG 功能模块的定义、直系同源组与关联通路",
+        "command": "get_module_info"
       },
       {
         "commandIdentifier": "search_ko_entries",
         "description": "通过功能或基因名称搜索KEGG Orthology (KO)条目。\n参数:\n- command (字符串, 必需): 'search_ko_entries'\n- query (字符串, 必需): 搜索查询 (功能或基因名称)。\n- max_results (数字, 可选): 最大返回结果数 (1-1000, 默认: 50)。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」search_ko_entries「末」,\nquery:「始」K00844「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」search_ko_entries「末」,\nquery:「始」K00844「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "search_ko_entries",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "KO 功能描述或基因名称关键词"
+            },
+            "max_results": {
+              "type": "integer",
+              "description": "返回条数上限（1-1000）",
+              "default": 50
+            }
+          }
+        },
+        "shortDescription": "按基因功能或符号搜索 KEGG Orthology (KO) 直系同源条目",
+        "command": "search_ko_entries"
       },
       {
         "commandIdentifier": "get_ko_info",
         "description": "获取特定KO条目的详细信息。\n参数:\n- command (字符串, 必需): 'get_ko_info'\n- ko_id (字符串, 必需): KO ID (例如: K00001, K00002)。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_ko_info「末」,\nko_id:「始」K00844「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_ko_info「末」,\nko_id:「始」K00844「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "get_ko_info",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "ko_id"
+          ],
+          "properties": {
+            "ko_id": {
+              "type": "string",
+              "description": "KO 条目 ID（如 K00844）"
+            }
+          }
+        },
+        "shortDescription": "获取指定 KO 直系同源条目的功能定义、通路与各物种基因映射",
+        "command": "get_ko_info"
       },
       {
         "commandIdentifier": "search_glycans",
         "description": "通过名称或组成搜索聚糖结构。\n参数:\n- command (字符串, 必需): 'search_glycans'\n- query (字符串, 必需): 搜索查询 (聚糖名称或组成)。\n- max_results (数字, 可选): 最大返回结果数 (1-1000, 默认: 50)。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」search_glycans「末」,\nquery:「始」sialyl Lewis X「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」search_glycans「末」,\nquery:「始」sialyl Lewis X「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "search_glycans",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "聚糖名称或组成关键词"
+            },
+            "max_results": {
+              "type": "integer",
+              "description": "返回条数上限（1-1000）",
+              "default": 50
+            }
+          }
+        },
+        "shortDescription": "按名称或糖链组成搜索 KEGG 聚糖结构条目",
+        "command": "search_glycans"
       },
       {
         "commandIdentifier": "get_glycan_info",
         "description": "获取特定聚糖的详细信息。\n参数:\n- command (字符串, 必需): 'get_glycan_info'\n- glycan_id (字符串, 必需): 聚糖 ID (例如: G00001, G00002)。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_glycan_info「末」,\nglycan_id:「始」G00054「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_glycan_info「末」,\nglycan_id:「始」G00054「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "get_glycan_info",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "glycan_id"
+          ],
+          "properties": {
+            "glycan_id": {
+              "type": "string",
+              "description": "聚糖 ID（如 G00054）"
+            }
+          }
+        },
+        "shortDescription": "获取指定 KEGG 聚糖条目的糖链组成、反应与通路详情",
+        "command": "get_glycan_info"
       },
       {
         "commandIdentifier": "search_brite",
         "description": "搜索BRITE功能层次结构。\n参数:\n- command (字符串, 必需): 'search_brite'\n- query (字符串, 必需): 搜索查询 (功能或类别)。\n- hierarchy_type (字符串, 可选): BRITE层次结构类型 ('br', 'ko', 'jp')。\n- max_results (数字, 可选): 最大返回结果数 (1-1000, 默认: 50)。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」search_brite「末」,\nquery:「始」lipid metabolism「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」search_brite「末」,\nquery:「始」lipid metabolism「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "search_brite",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "功能或分类层次关键词"
+            },
+            "hierarchy_type": {
+              "type": "string",
+              "description": "BRITE 层次类型标记",
+              "enum": [
+                "br",
+                "ko",
+                "jp"
+              ]
+            },
+            "max_results": {
+              "type": "integer",
+              "description": "返回条数上限（1-1000）",
+              "default": 50
+            }
+          }
+        },
+        "shortDescription": "按功能类别搜索 KEGG BRITE 功能层次分类体系",
+        "command": "search_brite"
       },
       {
         "commandIdentifier": "get_brite_info",
         "description": "获取特定BRITE条目的详细信息。\n参数:\n- command (字符串, 必需): 'get_brite_info'\n- brite_id (字符串, 必需): BRITE ID (例如: br:br08301, ko:K00001)。\n- format (字符串, 可选): 输出格式 ('json', 'htext')。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_brite_info「末」,\nbrite_id:「始」br:hsa00001「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_brite_info「末」,\nbrite_id:「始」br:hsa00001「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "get_brite_info",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "brite_id"
+          ],
+          "properties": {
+            "brite_id": {
+              "type": "string",
+              "description": "BRITE 条目 ID（如 br:br08301, br:hsa00001）"
+            },
+            "format": {
+              "type": "string",
+              "description": "返回格式",
+              "enum": [
+                "json",
+                "htext"
+              ],
+              "default": "htext"
+            }
+          }
+        },
+        "shortDescription": "获取指定 KEGG BRITE 功能层次树条目的完整分类内容",
+        "command": "get_brite_info"
       },
       {
         "commandIdentifier": "get_pathway_compounds",
         "description": "获取参与特定通路的所有化合物。\n参数:\n- command (字符串, 必需): 'get_pathway_compounds'\n- pathway_id (字符串, 必需): 通路 ID (例如: map00010, hsa00010)。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_pathway_compounds「末」,\npathway_id:「始」map00010「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_pathway_compounds「末」,\npathway_id:「始」map00010「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "get_pathway_compounds",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "pathway_id"
+          ],
+          "properties": {
+            "pathway_id": {
+              "type": "string",
+              "description": "通路 ID（如 map00010, hsa00010）"
+            }
+          }
+        },
+        "shortDescription": "提取参与指定 KEGG 通路的全部小分子化合物列表",
+        "command": "get_pathway_compounds"
       },
       {
         "commandIdentifier": "get_pathway_reactions",
         "description": "【不可靠】获取特定通路中涉及的所有反应。注意：由于上游API问题，此工具可能失败或返回空结果。\n参数:\n- command (字符串, 必需): 'get_pathway_reactions'\n- pathway_id (字符串, 必需): 通路 ID (例如: map00010, rn00010)。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_pathway_reactions「末」,\npathway_id:「始」map00010「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_pathway_reactions「末」,\npathway_id:「始」map00010「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "get_pathway_reactions",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "pathway_id"
+          ],
+          "properties": {
+            "pathway_id": {
+              "type": "string",
+              "description": "参考通路 ID（如 map00010, rn00010）"
+            }
+          }
+        },
+        "shortDescription": "查询指定 KEGG 通路关联的生化反应列表（依赖上游 link 接口）",
+        "command": "get_pathway_reactions"
       },
       {
         "commandIdentifier": "get_compound_reactions",
         "description": "获取涉及特定化合物的所有反应。\n参数:\n- command (字符串, 必需): 'get_compound_reactions'\n- compound_id (字符串, 必需): 化合物 ID (例如: C00002, C00031)。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_compound_reactions「末」,\ncompound_id:「始」C00022「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_compound_reactions「末」,\ncompound_id:「始」C00022「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "get_compound_reactions",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "compound_id"
+          ],
+          "properties": {
+            "compound_id": {
+              "type": "string",
+              "description": "化合物 ID（如 C00022）"
+            }
+          }
+        },
+        "shortDescription": "查询指定小分子化合物参与的全部 KEGG 生化反应",
+        "command": "get_compound_reactions"
       },
       {
         "commandIdentifier": "get_gene_orthologs",
         "description": "查找跨物种的直系同源基因。\n参数:\n- command (字符串, 必需): 'get_gene_orthologs'\n- gene_id (字符串, 必需): 基因 ID (例如: hsa:1956)。\n- target_organisms (字符串数组, 可选): 目标物种代码列表 (例如: [mmu, rno, dme])。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_gene_orthologs「末」,\ngene_id:「始」hsa:7157「末」,\ntarget_organisms:「始」[\"mmu\", \"rno\"]「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」get_gene_orthologs「末」,\ngene_id:「始」hsa:7157「末」,\ntarget_organisms:「始」[\"mmu\", \"rno\"]「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "get_gene_orthologs",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "gene_id"
+          ],
+          "properties": {
+            "gene_id": {
+              "type": "string",
+              "description": "源基因 ID（如 hsa:7157）"
+            },
+            "target_organisms": {
+              "type": "array",
+              "description": "目标物种代码列表（如 ['mmu', 'rno']，省略则返回全部物种）",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "shortDescription": "基于 KO 直系同源组查找指定基因在目标物种中的同源基因",
+        "command": "get_gene_orthologs"
       },
       {
         "commandIdentifier": "convert_identifiers",
         "description": "在KEGG和外部数据库标识符之间进行转换。\n参数:\n- command (字符串, 必需): 'convert_identifiers'\n- source_db (字符串, 必需): 源数据库 (例如: hsa, ncbi-geneid, uniprot)。\n- target_db (字符串, 必需): 目标数据库 (例如: hsa, ncbi-geneid, uniprot)。\n- identifiers (字符串数组, 可选): 要转换的标识符列表。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」convert_identifiers「末」,\nsource_db:「始」ncbi-geneid「末」,\ntarget_db:「始」uniprot「末」,\nidentifiers:「始」[\"7157\"]「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」convert_identifiers「末」,\nsource_db:「始」ncbi-geneid「末」,\ntarget_db:「始」uniprot「末」,\nidentifiers:「始」[\"7157\"]「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "convert_identifiers",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "source_db",
+            "target_db"
+          ],
+          "properties": {
+            "source_db": {
+              "type": "string",
+              "description": "源数据库名（如 hsa, ncbi-geneid, uniprot, pubchem）"
+            },
+            "target_db": {
+              "type": "string",
+              "description": "目标数据库名（如 hsa, ncbi-geneid, uniprot, compound）"
+            },
+            "identifiers": {
+              "type": "array",
+              "description": "待转换的源标识符列表（如 ['7157']）",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "shortDescription": "在 KEGG 基因库与 NCBI-GeneID、UniProt 等外部数据库间转换标识符",
+        "command": "convert_identifiers"
       },
       {
         "commandIdentifier": "find_related_entries",
         "description": "使用交叉引用跨KEGG数据库查找相关条目。\n参数:\n- command (字符串, 必需): 'find_related_entries'\n- source_db (字符串, 必需): 源数据库 (例如: pathway, compound, gene)。\n- target_db (字符串, 必需): 目标数据库 (例如: pathway, compound, gene)。\n- source_entries (字符串数组, 可选): 用于查找链接的源条目列表。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」find_related_entries「末」,\nsource_db:「始」pathway「末」,\ntarget_db:「始」gene「末」,\nsource_entries:「始」[\"hsa00010\"]「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」find_related_entries「末」,\nsource_db:「始」pathway「末」,\ntarget_db:「始」gene「末」,\nsource_entries:「始」[\"hsa00010\"]「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "find_related_entries",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "source_db",
+            "target_db"
+          ],
+          "properties": {
+            "source_db": {
+              "type": "string",
+              "description": "源数据库名（如 pathway, compound, gene, ko）"
+            },
+            "target_db": {
+              "type": "string",
+              "description": "目标数据库名（如 pathway, compound, gene, reaction）"
+            },
+            "source_entries": {
+              "type": "array",
+              "description": "指定的源条目 ID 列表（如 ['hsa00010']）",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "shortDescription": "跨 KEGG 子数据库查询交叉引用关联条目",
+        "command": "find_related_entries"
       },
       {
         "commandIdentifier": "batch_entry_lookup",
         "description": "高效地批量处理多个KEGG条目。\n参数:\n- command (字符串, 必需): 'batch_entry_lookup'\n- entry_ids (字符串数组, 必需): KEGG条目ID列表 (1-50个)。\n- operation (字符串, 可选): 要执行的操作 ('info', 'sequence', 'pathway', 'link')。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」batch_entry_lookup「末」,\nentry_ids:「始」[\"hsa:7157\", \"C00031\"]「末」,\noperation:「始」info「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」KEGGSearch「末」,\ncommand:「始」batch_entry_lookup「末」,\nentry_ids:「始」[\"hsa:7157\", \"C00031\"]「末」,\noperation:「始」info「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "batch_entry_lookup",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "entry_ids"
+          ],
+          "properties": {
+            "entry_ids": {
+              "type": "array",
+              "description": "KEGG 条目 ID 列表（如 ['hsa:7157', 'C00031']）",
+              "items": {
+                "type": "string"
+              }
+            },
+            "operation": {
+              "type": "string",
+              "description": "批量执行的操作类型",
+              "enum": [
+                "info",
+                "sequence",
+                "pathway",
+                "link"
+              ],
+              "default": "info"
+            }
+          }
+        },
+        "shortDescription": "批量查询多个 KEGG 条目的详情、序列或关联通路（单次 1-50 个）",
+        "command": "batch_entry_lookup"
       }
     ]
-  }
+  },
+  "infDescription": "核心契约: 条目 ID 遵循 KEGG 标准前缀规范（物种代码如人类 `hsa`、小鼠 `mmu`、大肠杆菌 `eco`；基因如 `hsa:7157`，通路如 `hsa00010` 或 `map00010`，化合物 `C00031`，反应 `R00200`，酶 `ec:1.1.1.1`，疾病 `H00001`，药物 `D00001`，模块 `M00001`，直系同源 `K00844`，聚糖 `G00001`）；批量条目查询优先调用 `batch_entry_lookup`（单次 1-50 条），跨库 ID 映射使用 `convert_identifiers` 与 `find_related_entries`。"
 }

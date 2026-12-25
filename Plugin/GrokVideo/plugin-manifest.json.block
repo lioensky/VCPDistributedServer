@@ -26,12 +26,72 @@
       {
         "command": "submit",
         "description": "提交一个视频生成任务。\n\n**重要提示：视频生成需要较长时间，请在调用成功后告知用户任务已提交，并提醒他们需要耐心等待。**\n\n**参数说明:**\n1. tool_name:「始」GrokVideoGen「末」\n2. image_url:「始」[图片链接]「末」 (可选，用于图生视频)\n3. video_url:「始」[视频链接.mp4]「末」 (可选，用于视频续写：自动提取最后一帧作为起点，基于 prompt 续写 6 秒视频)\n4. prompt:「始」[提示词]「末」 (必需)\n\n注意: image_url 和 video_url 二选一。当使用 video_url 时为视频续写模式，会自动从视频中提取最后一帧。\n\n**成功时返回 JSON:** { \"status\": \"success\", \"result\": \"...\" }\n**失败时返回 JSON:** { \"status\": \"error\", \"error\": \"错误信息...\" }",
-        "example": "提交文生视频:\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」GrokVideoGen「末」,\nprompt:「始」一个赛博朋克风格的城市街道，下着雨，霓虹灯闪烁「末」\n<<<[END_TOOL_REQUEST]>>>\n\n视频续写（基于已有视频继续创作）:\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」GrokVideoGen「末」,\nvideo_url:「始」[之前生成的视频URL.mp4]「末」,\nprompt:「始」继续这个场景，镜头缓缓推进，一辆飞行汽车从远处驶来「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "提交文生视频:\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」GrokVideoGen「末」,\nprompt:「始」一个赛博朋克风格的城市街道，下着雨，霓虹灯闪烁「末」\n<<<[END_TOOL_REQUEST]>>>\n\n视频续写（基于已有视频继续创作）:\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」GrokVideoGen「末」,\nvideo_url:「始」[之前生成的视频URL.mp4]「末」,\nprompt:「始」继续这个场景，镜头缓缓推进，一辆飞行汽车从远处驶来「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "submit",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "prompt"
+          ],
+          "properties": {
+            "prompt": {
+              "type": "string",
+              "description": "视频场景、动作与镜头演进描述提示词"
+            },
+            "image_url": {
+              "type": "string",
+              "description": "图生视频的起始参考图 URL 或 file:// 本地路径（与 video_url 二选一）"
+            },
+            "image_base64": {
+              "type": "string",
+              "description": "图生视频的起始参考图 Base64 数据"
+            },
+            "video_url": {
+              "type": "string",
+              "description": "视频续写模式的源视频 URL 或 file:// 路径（自动提取末尾非黑帧续写）"
+            }
+          }
+        },
+        "shortDescription": "执行 Grok 文生视频、图生视频或基于末帧自动提取的视频续写"
       },
       {
         "command": "concat",
         "description": "将多个视频按顺序拼接为一个视频。不需要 prompt，仅需提供视频 URL 列表。\n\n**参数说明:**\n1. tool_name:「始」GrokVideoGen「末」\n2. command:「始」concat「末」\n3. video_url1:「始」[第一个视频URL]「末」\n4. video_url2:「始」[第二个视频URL]「末」\n5. video_url3:「始」[第三个视频URL]「末」 (可选，可继续添加更多)\n\n至少需要 2 个视频 URL。\n\n**成功时返回 JSON:** { \"status\": \"success\", \"result\": { \"video_url\": \"拼接后的视频URL\" } }\n**失败时返回 JSON:** { \"status\": \"error\", \"error\": \"错误信息...\" }",
-        "example": "视频拼接:\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」GrokVideoGen「末」,\ncommand:「始」concat「末」,\nvideo_url1:「始」[第一个视频URL.mp4]「末」,\nvideo_url2:「始」[第二个视频URL.mp4]「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "视频拼接:\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」GrokVideoGen「末」,\ncommand:「始」concat「末」,\nvideo_url1:「始」[第一个视频URL.mp4]「末」,\nvideo_url2:「始」[第二个视频URL.mp4]「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "concat",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "video_urls": {
+              "type": "array",
+              "description": "按拼接顺序排列的视频 URL 数组（至少 2 个，亦可用 video_url1..N）",
+              "items": {
+                "type": "string"
+              }
+            },
+            "video_url1": {
+              "type": "string",
+              "description": "第 1 段视频 URL 或 file:// 路径"
+            },
+            "video_url2": {
+              "type": "string",
+              "description": "第 2 段视频 URL 或 file:// 路径"
+            },
+            "video_url3": {
+              "type": "string",
+              "description": "第 3 段视频 URL 或 file:// 路径（可继续递增）"
+            }
+          }
+        },
+        "shortDescription": "使用 FFmpeg 将两段及以上视频按顺序无损拼接为单个 MP4 视频"
       }
     ]
   },
@@ -53,7 +113,12 @@
       {
         "commandIdentifier": "submit",
         "description": "提交 Grok 视频生成任务",
-        "aliases": ["生成视频", "Grok视频", "文生视频", "图生视频"],
+        "aliases": [
+          "生成视频",
+          "Grok视频",
+          "文生视频",
+          "图生视频"
+        ],
         "parameters": {
           "prompt": {
             "type": "text",
@@ -72,5 +137,6 @@
         }
       }
     ]
-  }
+  },
+  "infDescription": "核心契约: `submit` 同步等待视频生成完成并返回本地持久化播放链接——仅传 `prompt` 为文生视频，附加 `image_url` 为图生视频，附加 `video_url` 为视频续写模式（自动用 FFmpeg 提取源视频末尾非黑帧衔接续写 6 秒）；多段成片调用 `concat` 无损合并。"
 }

@@ -44,49 +44,244 @@
     "invocationCommands": [
       {
         "commandIdentifier": "overview",
-        "description": "读 Penpot 工具与 API 的高层使用说明。一次性，读过勿重复调用。无参数。\n\n调用示例:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」PenpotBridge「末」,\\ncommand:「始」overview「末」\\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "读 Penpot 工具与 API 的高层使用说明。一次性，读过勿重复调用。无参数。\n\n调用示例:",
+        "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」PenpotBridge「末」,\\ncommand:「始」overview「末」\\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "overview",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "一次性读取 Penpot MCP 与 Plugin API 的高层使用概览",
+        "command": "overview"
       },
       {
         "commandIdentifier": "api_info",
-        "description": "查 Penpot API 类型文档。\n参数:\n- type (字符串, 必需): Penpot API 类型名，如 Penpot / Shape / Board。\n- member (字符串, 可选): 具体成员名。\n\n调用示例:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」PenpotBridge「末」,\\ncommand:「始」api_info「末」,\\ntype:「始」Shape「末」,\\nmember:「始」resize「末」\\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "查 Penpot API 类型文档。\n参数:\n- type (字符串, 必需): Penpot API 类型名，如 Penpot / Shape / Board。\n- member (字符串, 可选): 具体成员名。\n\n调用示例:",
+        "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」PenpotBridge「末」,\\ncommand:「始」api_info「末」,\\ntype:「始」Shape「末」,\\nmember:「始」resize「末」\\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "api_info",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "description": "Penpot API 类型名（如 Penpot、Shape、Board）"
+            },
+            "member": {
+              "type": "string",
+              "description": "可选查询的具体属性或方法名（如 resize）"
+            }
+          }
+        },
+        "shortDescription": "查询指定 Penpot Plugin API 类型（如 Penpot/Shape/Board）及可选成员的接口文档",
+        "command": "api_info"
       },
       {
         "commandIdentifier": "list_pages",
-        "description": "列出当前 Penpot 文件所有页面及顶层结构。无参数。\n\n调用示例:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」PenpotBridge「末」,\\ncommand:「始」list_pages「末」\\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "列出当前 Penpot 文件所有页面及顶层结构。无参数。\n\n调用示例:",
+        "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」PenpotBridge「末」,\\ncommand:「始」list_pages「末」\\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "list_pages",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "列出当前打开的 Penpot 设计文件全部页面 ID、名称与顶层节点数",
+        "command": "list_pages"
       },
       {
         "commandIdentifier": "get_selection",
-        "description": "读取当前在 Penpot 中选中的图形。无参数。\n\n调用示例:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」PenpotBridge「末」,\\ncommand:「始」get_selection「末」\\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "读取当前在 Penpot 中选中的图形。无参数。\n\n调用示例:",
+        "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」PenpotBridge「末」,\\ncommand:「始」get_selection「末」\\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "get_selection",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "读取当前在 Penpot 画布中选中的图形列表及坐标尺寸",
+        "command": "get_selection"
       },
       {
         "commandIdentifier": "get_page_tree",
-        "description": "读取当前页面的浅层结构树（深度 3）。无参数。\n\n调用示例:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」PenpotBridge「末」,\\ncommand:「始」get_page_tree「末」\\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "读取当前页面的浅层结构树（深度 3）。无参数。\n\n调用示例:",
+        "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」PenpotBridge「末」,\\ncommand:「始」get_page_tree「末」\\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "get_page_tree",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "读取当前 Penpot 页面的浅层节点结构树（深度 3）",
+        "command": "get_page_tree"
       },
       {
         "commandIdentifier": "create_rect",
-        "description": "创建矩形。\n参数:\n- x (数值, 可选): 横坐标。\n- y (数值, 可选): 纵坐标。\n- width (数值, 可选, 默认100): 宽度。\n- height (数值, 可选, 默认100): 高度。\n- name (字符串, 可选): 图形名称。\n- fill (字符串, 可选): 填充色，如 #4A90E2。\n\n调用示例:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」PenpotBridge「末」,\\ncommand:「始」create_rect「末」,\\nx:「始」100「末」,\\ny:「始」100「末」,\\nwidth:「始」200「末」,\\nheight:「始」80「末」,\\nname:「始」按钮底板「末」,\\nfill:「始」#4A90E2「末」\\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "创建矩形。\n参数:\n- x (数值, 可选): 横坐标。\n- y (数值, 可选): 纵坐标。\n- width (数值, 可选, 默认100): 宽度。\n- height (数值, 可选, 默认100): 高度。\n- name (字符串, 可选): 图形名称。\n- fill (字符串, 可选): 填充色，如 #4A90E2。\n\n调用示例:",
+        "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」PenpotBridge「末」,\\ncommand:「始」create_rect「末」,\\nx:「始」100「末」,\\ny:「始」100「末」,\\nwidth:「始」200「末」,\\nheight:「始」80「末」,\\nname:「始」按钮底板「末」,\\nfill:「始」#4A90E2「末」\\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "create_rect",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "number",
+              "default": 0,
+              "description": "横坐标"
+            },
+            "y": {
+              "type": "number",
+              "default": 0,
+              "description": "纵坐标"
+            },
+            "width": {
+              "type": "number",
+              "default": 100,
+              "description": "矩形宽度"
+            },
+            "height": {
+              "type": "number",
+              "default": 100,
+              "description": "矩形高度"
+            },
+            "name": {
+              "type": "string",
+              "description": "图层名称"
+            },
+            "fill": {
+              "type": "string",
+              "description": "十六进制填充颜色（如 #4A90E2）"
+            }
+          }
+        },
+        "shortDescription": "在当前 Penpot 页面创建指定位置、尺寸、名称与填充色的矩形",
+        "command": "create_rect"
       },
       {
         "commandIdentifier": "create_text",
-        "description": "创建文本。\n参数:\n- text (字符串, 必需): 文本内容。\n- x (数值, 可选): 横坐标。\n- y (数值, 可选): 纵坐标。\n- fontSize (字符串, 可选): 字号。\n- fill (字符串, 可选): 填充色。\n\n调用示例:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」PenpotBridge「末」,\\ncommand:「始」create_text「末」,\\ntext:「始」你好 Penpot「末」,\\nx:「始」100「末」,\\ny:「始」200「末」,\\nfontSize:「始」24「末」,\\nfill:「始」#333333「末」\\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "创建文本。\n参数:\n- text (字符串, 必需): 文本内容。\n- x (数值, 可选): 横坐标。\n- y (数值, 可选): 纵坐标。\n- fontSize (字符串, 可选): 字号。\n- fill (字符串, 可选): 填充色。\n\n调用示例:",
+        "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」PenpotBridge「末」,\\ncommand:「始」create_text「末」,\\ntext:「始」你好 Penpot「末」,\\nx:「始」100「末」,\\ny:「始」200「末」,\\nfontSize:「始」24「末」,\\nfill:「始」#333333「末」\\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "create_text",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "default": "Text",
+              "description": "文本内容"
+            },
+            "x": {
+              "type": "number",
+              "default": 0,
+              "description": "横坐标"
+            },
+            "y": {
+              "type": "number",
+              "default": 0,
+              "description": "纵坐标"
+            },
+            "fontSize": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "description": "字号大小"
+            },
+            "fill": {
+              "type": "string",
+              "description": "十六进制字体颜色"
+            }
+          }
+        },
+        "shortDescription": "在当前 Penpot 页面创建指定文案、坐标、字号与颜色的文本节点",
+        "command": "create_text"
       },
       {
         "commandIdentifier": "export",
-        "description": "导出图形。\n参数:\n- shapeId (字符串, 可选): 目标图形 ID，默认当前选中。\n- format (字符串, 可选): png / svg / pdf。\n- scale (数值, 可选): 缩放比例。\n\n调用示例:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」PenpotBridge「末」,\\ncommand:「始」export「末」,\\nformat:「始」png「末」,\\nscale:「始」2「末」\\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "导出图形。\n参数:\n- shapeId (字符串, 可选): 目标图形 ID，默认当前选中。\n- format (字符串, 可选): png / svg / pdf。\n- scale (数值, 可选): 缩放比例。\n\n调用示例:",
+        "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」PenpotBridge「末」,\\ncommand:「始」export「末」,\\nformat:「始」png「末」,\\nscale:「始」2「末」\\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "export",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "shapeId": {
+              "type": "string",
+              "description": "待导出的目标图形节点 ID"
+            },
+            "format": {
+              "type": "string",
+              "enum": [
+                "png",
+                "svg",
+                "jpeg",
+                "pdf"
+              ],
+              "description": "导出文件格式"
+            },
+            "scale": {
+              "type": "number",
+              "description": "导出缩放倍率"
+            }
+          }
+        },
+        "shortDescription": "按指定图形 ID、格式与缩放倍率导出 Penpot 图形资源",
+        "command": "export"
       },
       {
         "commandIdentifier": "exec",
-        "description": "逃生舱，执行任意 JS。\n参数:\n- code (字符串, 必需): 在 Penpot 插件上下文运行的代码，可用 penpot / penpotUtils / storage 对象；想象成函数体，return 即返回值。\n\n调用示例:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」PenpotBridge「末」,\\ncommand:「始」exec「末」,\\ncode:「始」const b = penpot.createBoard(); b.name = '对策板'; b.resize(400, 300); return { id: b.id };「末」\\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "逃生舱，执行任意 JS。\n参数:\n- code (字符串, 必需): 在 Penpot 插件上下文运行的代码，可用 penpot / penpotUtils / storage 对象；想象成函数体，return 即返回值。\n\n调用示例:",
+        "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」PenpotBridge「末」,\\ncommand:「始」exec「末」,\\ncode:「始」const b = penpot.createBoard(); b.name = '对策板'; b.resize(400, 300); return { id: b.id };「末」\\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "exec",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "code"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "作为函数体执行的 Penpot Plugin API JS 代码（return 返回结果）"
+            }
+          }
+        },
+        "shortDescription": "在 Penpot 插件沙箱中执行自定义 JavaScript 代码（可用 penpot / penpotUtils / storage）",
+        "command": "exec"
       }
     ]
-  }
+  },
+  "infDescription": "核心契约: 常规 Penpot 设计读写优先使用预置高层命令（`list_pages / get_page_tree / get_selection / create_rect / create_text / export`）；需编写复杂 Penpot Plugin API 脚本时先按需调一次 `overview()` 或 `api_info(type, member?)` 查阅类型签名，再通过 `exec(code)` 执行（脚本内 `return` 即返回值，可直接访问 `penpot` 与 `penpotUtils`）。"
 }

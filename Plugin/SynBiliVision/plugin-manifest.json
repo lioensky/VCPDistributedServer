@@ -32,9 +32,135 @@
     "invocationCommands": [
       {
         "commandIdentifier": "SynBiliVision",
-        "description": "《B站用户信息综合查询 v2.3》获取当前登录用户的 B 站活动信息。\n\n支持动作：\n- history: 浏览历史，支持 days 与 limit\n- favorites: 收藏夹列表，并附带每个收藏夹的内容预览\n- recent_fav: 最近收藏内容（跨收藏夹聚合）\n- coins: 最近投币视频\n- info: 当前登录账号信息\n- all: 综合报告（默认）\n\n参数说明：\n- action: 操作类型，默认 all\n- limit: 返回数量限制，默认 20，最大 50\n- days: 浏览历史的回溯天数，默认 7，最大 30\n\n请使用如下格式调用：\n",
-        "example": "获取综合报告：\n```text\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynBiliVision「末」\naction:「始」all「末」\n<<<[END_TOOL_REQUEST]>>>\n```\n\n只获取浏览历史：\n```text\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynBiliVision「末」\naction:「始」history「末」\nlimit:「始」10「末」\ndays:「始」3「末」\n<<<[END_TOOL_REQUEST]>>>\n```\n\n只获取最近收藏：\n```text\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynBiliVision「末」\naction:「始」recent_fav「末」\nlimit:「始」10「末」\n<<<[END_TOOL_REQUEST]>>>\n```"
+        "invocation": {
+          "routeKey": "action",
+          "command": "all",
+          "injectCommand": true
+        },
+        "shortDescription": "综合获取当前登录 B 站账号的个人信息、观看历史、收藏夹、最近收藏与投币偏好报告",
+        "description": "《B站用户信息综合查询 v2.3》获取当前登录用户的 B 站活动信息。\n\n支持动作：\n- history: 浏览历史，支持 days 与 limit\n- favorites: 收藏夹列表，并附带每个收藏夹的内容预览\n- recent_fav: 最近收藏内容（跨收藏夹聚合）\n- coins: 最近投币视频\n- info: 当前登录账号信息\n- all: 综合报告（默认）\n\n参数说明：\n- action: 操作类型，默认 all\n- limit: 返回数量限制，默认 20，最大 50\n- days: 浏览历史的回溯天数，默认 7，最大 30\n\n请使用如下格式调用：",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynBiliVision「末」,\naction:「始」all「末」,\nlimit:「始」20「末」,\ndays:「始」7「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "default": 20,
+              "description": "各分项返回条数上限（1-50，默认 20）"
+            },
+            "days": {
+              "type": "integer",
+              "default": 7,
+              "description": "浏览历史回溯天数（1-30，默认 7）"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "history",
+        "invocation": {
+          "routeKey": "action",
+          "command": "history",
+          "injectCommand": true
+        },
+        "shortDescription": "查询当前登录 B 站账号指定回溯天数内的视频浏览历史记录",
+        "description": "获取最近观看的 B 站视频浏览历史。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynBiliVision「末」,\naction:「始」history「末」,\nlimit:「始」15「末」,\ndays:「始」3「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "default": 20,
+              "description": "返回历史记录条数上限（1-50）"
+            },
+            "days": {
+              "type": "integer",
+              "default": 7,
+              "description": "回溯天数（1-30）"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "favorites",
+        "invocation": {
+          "routeKey": "action",
+          "command": "favorites",
+          "injectCommand": true
+        },
+        "shortDescription": "列出当前登录 B 站账号的全部收藏夹列表及各收藏夹内容预览",
+        "description": "获取收藏夹目录与预览条目。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynBiliVision「末」,\naction:「始」favorites「末」,\nlimit:「始」20「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "default": 20,
+              "description": "返回数量上限（1-50）"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "recent_fav",
+        "invocation": {
+          "routeKey": "action",
+          "command": "recent_fav",
+          "injectCommand": true
+        },
+        "shortDescription": "跨收藏夹聚合查询当前登录 B 站账号最新收藏的视频条目",
+        "description": "获取跨收藏夹聚合的最近收藏内容。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynBiliVision「末」,\naction:「始」recent_fav「末」,\nlimit:「始」10「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "default": 20,
+              "description": "返回最近收藏条数上限（1-50）"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "coins",
+        "invocation": {
+          "routeKey": "action",
+          "command": "coins",
+          "injectCommand": true
+        },
+        "shortDescription": "查询当前登录 B 站账号最近投币支持的视频记录",
+        "description": "获取最近投币视频列表。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynBiliVision「末」,\naction:「始」coins「末」,\nlimit:「始」10「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "default": 20,
+              "description": "返回投币记录条数上限（1-50）"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "info",
+        "invocation": {
+          "routeKey": "action",
+          "command": "info",
+          "injectCommand": true
+        },
+        "shortDescription": "获取当前登录 B 站账号的基础资料（昵称、MID、等级、硬币与关注/粉丝统计）",
+        "description": "获取当前登录 B 站账号基本信息。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynBiliVision「末」,\naction:「始」info「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        }
       }
     ]
-  }
+  },
+  "infDescription": "路由契约: 本插件以 `action` 字段选择查询维度（`all` 综合报告 | `history` 观看历史 | `favorites` 收藏夹列表 | `recent_fav` 最近收藏 | `coins` 最近投币 | `info` 账号资料），无需传 `command` 字段。"
 }

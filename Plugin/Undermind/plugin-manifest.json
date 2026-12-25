@@ -42,18 +42,67 @@
       {
         "commandIdentifier": "auth_status",
         "description": "command=auth_status：仅返回本地是否已授权、访问令牌是否已过期（不适用或未知时为 null），不访问远端接口。",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」Undermind「末」,\ncommand:「始」auth_status「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」Undermind「末」,\ncommand:「始」auth_status「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "auth_status",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "检查本地 Undermind OAuth 授权状态与访问令牌有效期（纯本地检查）",
+        "command": "auth_status"
       },
       {
         "commandIdentifier": "list_tools",
         "description": "command=list_tools：连接 Undermind MCP 服务并列出当前账号可用的所有研究工具及其参数 schema。首次使用或不确定具体工具名和参数结构时应先调用本命令。",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」Undermind「末」,\ncommand:「始」list_tools「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」Undermind「末」,\ncommand:「始」list_tools「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "list_tools",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "连接 Undermind MCP 服务并列出当前账号全部可用学术研究工具与参数 inputSchema",
+        "command": "list_tools"
       },
       {
         "commandIdentifier": "call_tool",
         "description": "command=call_tool：调用 Undermind MCP 提供的任意工具。必填 mcp_tool（来自 list_tools 返回的远端工具名）；可选 arguments（JSON 对象字符串，字段遵循该工具的 inputSchema）。令牌临期或返回 401 时会自动使用 refresh_token 刷新。",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」Undermind「末」,\ncommand:「始」call_tool「末」,\nmcp_tool:「始」list_workspaces「末」,\narguments:「始」{}「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」Undermind「末」,\ncommand:「始」call_tool「末」,\nmcp_tool:「始」list_workspaces「末」,\narguments:「始」{}「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "call_tool",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "mcp_tool"
+          ],
+          "properties": {
+            "mcp_tool": {
+              "type": "string",
+              "description": "由 list_tools 返回的远端 Undermind MCP 工具名"
+            },
+            "arguments": {
+              "type": [
+                "string",
+                "object"
+              ],
+              "description": "遵循目标工具 inputSchema 的 JSON 对象或 JSON 字符串"
+            }
+          }
+        },
+        "shortDescription": "调用指定的 Undermind 远端学术研究工具并在令牌过期时自动刷新重试",
+        "command": "call_tool"
       }
     ]
-  }
+  },
+  "infDescription": "核心契约: 首次使用或不确定远端学术工具名时先调 `list_tools()` 读取可用研究工具清单与 `inputSchema`（检查本地 OAuth 授权状态调 `auth_status()`），再调 `call_tool(mcp_tool, arguments?)` 执行深度文献调研（支持自动 OAuth 令牌刷新）。"
 }

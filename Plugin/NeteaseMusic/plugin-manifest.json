@@ -24,8 +24,355 @@
     "invocationCommands": [
       {
         "commandIdentifier": "NeteaseMusic",
+        "invocation": {
+          "routeKey": "action",
+          "command": "search",
+          "injectCommand": true
+        },
+        "shortDescription": "按歌名、歌手或专辑关键词搜索网易云音乐曲目与歌单",
         "description": "【网易云音乐助手】参数为 action 加对应参数。支持 search, playlist, playlist_all_songs, song_detail, song_info, share_song, cover, song_url, lyric, my_playlists, user_playlist, recent_songs, top_songs, daily_recommend, today_listens, like_song, unlike_song, add_to_playlist, remove_from_playlist, top_playlist, login_status, download, analyze。歌曲类动作可传 id/ids/songId/url/shareUrl/shareText，支持 https://163cn.tv/... 这类短链和整段分享文案。daily_recommend 默认返回紧凑歌曲信息，包含 coverUrl、artistText、推荐理由与可用时的红心状态。recent_songs/top_songs/today_listens 默认返回听歌记录画像，包含 artistText、liked、playTime/playCount/score；如需扫描歌曲属于哪些歌单，请显式传 includePlaylistState=true。账号写操作支持 dryRun=true 安全预检。download 支持下载音乐文件，analyze 支持使用多模态大模型体毛级分析音乐音频节奏曲风等特征。",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」NeteaseMusic「末」\naction:「始」song_info「末」\nshareText:「始」分享Neuro-sama/Evil Neuro的单曲《NEVER (feat. Evil Neuro)》: https://163cn.tv/7mipOKo「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」NeteaseMusic「末」,\naction:「始」search「末」,\nkeywords:「始」晴天 周杰伦「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "keywords"
+          ],
+          "properties": {
+            "keywords": {
+              "type": "string",
+              "description": "搜索关键词（歌名、歌手或歌词片段）"
+            },
+            "type": {
+              "type": "string",
+              "description": "搜索类别（单曲、歌单、专辑或歌手，默认单曲）"
+            },
+            "limit": {
+              "type": "integer",
+              "description": "返回条数上限（默认 20）"
+            },
+            "offset": {
+              "type": "integer",
+              "description": "分页偏移量"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "song_info",
+        "invocation": {
+          "routeKey": "action",
+          "command": "song_info",
+          "injectCommand": true
+        },
+        "shortDescription": "解析网易云分享短链/文案或按歌曲 ID 获取单曲完整元数据与封面",
+        "description": "通过歌曲 ID、链接或整段分享文案（含 https://163cn.tv/... 短链）获取单曲详情。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」NeteaseMusic「末」,\naction:「始」song_info「末」,\nshareText:「始」分享Neuro-sama/Evil Neuro的单曲《NEVER (feat. Evil Neuro)》: https://163cn.tv/7mipOKo「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "网易云歌曲 ID"
+            },
+            "url": {
+              "type": "string",
+              "description": "歌曲直链或 163cn.tv 短链"
+            },
+            "shareText": {
+              "type": "string",
+              "description": "整段网易云音乐分享文案"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "lyric",
+        "invocation": {
+          "routeKey": "action",
+          "command": "lyric",
+          "injectCommand": true
+        },
+        "shortDescription": "获取指定网易云歌曲的原版歌词与双语翻译时间轴",
+        "description": "按歌曲 ID 或分享链接获取原文与翻译歌词。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」NeteaseMusic「末」,\naction:「始」lyric「末」,\nid:「始」186016「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "歌曲 ID（或传 url/shareText）"
+            },
+            "url": {
+              "type": "string",
+              "description": "歌曲链接或分享短链"
+            },
+            "shareText": {
+              "type": "string",
+              "description": "包含链接的分享文案"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "daily_recommend",
+        "invocation": {
+          "routeKey": "action",
+          "command": "daily_recommend",
+          "injectCommand": true
+        },
+        "shortDescription": "获取当前登录账号的今日个性化每日推荐歌曲列表与推荐理由",
+        "description": "读取登录 Cookie 账号的每日推荐歌曲（含歌手、封面、推荐理由与红心状态）。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」NeteaseMusic「末」,\naction:「始」daily_recommend「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "includePlaylistState": {
+              "type": "boolean",
+              "description": "是否扫描歌曲所属个人歌单状态"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "recent_songs",
+        "invocation": {
+          "routeKey": "action",
+          "command": "recent_songs",
+          "injectCommand": true
+        },
+        "shortDescription": "查询账号近期播放听歌记录画像（播放时间、红心状态与歌手）",
+        "description": "获取登录账号最近播放的歌曲记录列表。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」NeteaseMusic「末」,\naction:「始」recent_songs「末」,\nlimit:「始」20「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "description": "返回条数上限"
+            },
+            "includePlaylistState": {
+              "type": "boolean",
+              "description": "是否附带所属歌单扫描结果"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "top_songs",
+        "invocation": {
+          "routeKey": "action",
+          "command": "top_songs",
+          "injectCommand": true
+        },
+        "shortDescription": "查询账号听歌次数排行榜（最近一周或历史累计排行）",
+        "description": "获取用户听歌排行画像与播放权重得分。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」NeteaseMusic「末」,\naction:「始」top_songs「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "description": "排行周期：week 最近一周，all 历史所有时间"
+            },
+            "limit": {
+              "type": "integer",
+              "description": "返回条数上限"
+            },
+            "includePlaylistState": {
+              "type": "boolean",
+              "description": "是否附带所属歌单扫描结果"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "today_listens",
+        "invocation": {
+          "routeKey": "action",
+          "command": "today_listens",
+          "injectCommand": true
+        },
+        "shortDescription": "查询账号今日当天的听歌记录列表与红心状态",
+        "description": "聚合当前登录账号今日播放过的歌曲清单。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」NeteaseMusic「末」,\naction:「始」today_listens「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "includePlaylistState": {
+              "type": "boolean",
+              "description": "是否附带所属歌单扫描结果"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "playlist",
+        "invocation": {
+          "routeKey": "action",
+          "command": "playlist",
+          "injectCommand": true
+        },
+        "shortDescription": "读取指定网易云歌单的基础信息与曲目列表（全量拉取可改用 playlist_all_songs）",
+        "description": "按歌单 ID 或链接获取歌单详情与曲目。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」NeteaseMusic「末」,\naction:「始」playlist「末」,\nid:「始」19723756「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "歌单 ID"
+            },
+            "playlistId": {
+              "type": "string",
+              "description": "歌单 ID 别名"
+            },
+            "url": {
+              "type": "string",
+              "description": "歌单链接或分享短链"
+            },
+            "limit": {
+              "type": "integer",
+              "description": "返回曲目数量上限"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "my_playlists",
+        "invocation": {
+          "routeKey": "action",
+          "command": "my_playlists",
+          "injectCommand": true
+        },
+        "shortDescription": "列出当前登录账号创建与收藏的全部歌单",
+        "description": "读取当前登录用户的个人歌单列表（查询指定 uid 可改用 user_playlist）。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」NeteaseMusic「末」,\naction:「始」my_playlists「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "commandIdentifier": "like_song",
+        "invocation": {
+          "routeKey": "action",
+          "command": "like_song",
+          "injectCommand": true
+        },
+        "shortDescription": "将指定歌曲标为红心喜欢（取消红心用 unlike_song，支持 dryRun 预检）",
+        "description": "收藏红心指定歌曲。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」NeteaseMusic「末」,\naction:「始」like_song「末」,\nid:「始」186016「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "目标歌曲 ID"
+            },
+            "dryRun": {
+              "type": "boolean",
+              "description": "安全预检而不实际改动账号数据"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "add_to_playlist",
+        "invocation": {
+          "routeKey": "action",
+          "command": "add_to_playlist",
+          "injectCommand": true
+        },
+        "shortDescription": "向个人指定歌单添加一首或多首歌曲（移除曲目用 remove_from_playlist）",
+        "description": "向目标歌单添加曲目，支持 dryRun=true 预检。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」NeteaseMusic「末」,\naction:「始」add_to_playlist「末」,\nplaylistId:「始」123456「末」,\nids:「始」186016「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "playlistId"
+          ],
+          "properties": {
+            "playlistId": {
+              "type": "string",
+              "description": "目标个人歌单 ID"
+            },
+            "id": {
+              "type": "string",
+              "description": "单首歌曲 ID"
+            },
+            "ids": {
+              "type": "string",
+              "description": "逗号分隔的多首歌曲 ID 列表"
+            },
+            "dryRun": {
+              "type": "boolean",
+              "description": "安全预检模式"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "download",
+        "invocation": {
+          "routeKey": "action",
+          "command": "download",
+          "injectCommand": true
+        },
+        "shortDescription": "下载指定网易云歌曲音频文件至本地托管目录",
+        "description": "下载指定歌曲音频文件并返回本地访问地址。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」NeteaseMusic「末」,\naction:「始」download「末」,\nid:「始」186016「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "歌曲 ID（或传 url/shareText）"
+            },
+            "url": {
+              "type": "string",
+              "description": "歌曲链接或分享短链"
+            },
+            "shareText": {
+              "type": "string",
+              "description": "分享文案"
+            },
+            "level": {
+              "type": "string",
+              "description": "期望音质等级（如 standard, exhigh, lossless）"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "analyze",
+        "invocation": {
+          "routeKey": "action",
+          "command": "analyze",
+          "injectCommand": true
+        },
+        "shortDescription": "调用多模态大模型深度赏析指定歌曲的曲风、编曲配器、律动与情绪特征",
+        "description": "下载并交由多模态音频模型分析歌曲节奏、调性、配器与曲风特征。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」NeteaseMusic「末」,\naction:「始」analyze「末」,\nid:「始」186016「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "歌曲 ID（或传 url/shareText）"
+            },
+            "url": {
+              "type": "string",
+              "description": "歌曲链接或分享短链"
+            },
+            "shareText": {
+              "type": "string",
+              "description": "分享文案"
+            }
+          }
+        }
       }
     ]
   },
@@ -41,7 +388,12 @@
       {
         "commandIdentifier": "NeteaseMusic",
         "description": "执行网易云音乐搜索、推荐与歌曲信息查询",
-        "aliases": ["网易云", "网易云音乐", "搜歌", "音乐查询"],
+        "aliases": [
+          "网易云",
+          "网易云音乐",
+          "搜歌",
+          "音乐查询"
+        ],
         "injectCommand": false,
         "parameters": {
           "action": {
@@ -57,12 +409,36 @@
               "song_info": "解析分享链接或获取单曲完整详情"
             },
             "aliases": {
-              "search": ["搜索歌曲", "搜歌", "找歌", "搜索音乐"],
-              "daily_recommend": ["每日推荐", "日推", "今日推荐"],
-              "recent_songs": ["最近播放", "最近听歌", "听歌记录"],
-              "top_songs": ["听歌排行", "排行榜"],
-              "lyric": ["获取歌词", "查歌词", "歌词"],
-              "song_info": ["歌曲详情", "解析分享", "单曲信息"]
+              "search": [
+                "搜索歌曲",
+                "搜歌",
+                "找歌",
+                "搜索音乐"
+              ],
+              "daily_recommend": [
+                "每日推荐",
+                "日推",
+                "今日推荐"
+              ],
+              "recent_songs": [
+                "最近播放",
+                "最近听歌",
+                "听歌记录"
+              ],
+              "top_songs": [
+                "听歌排行",
+                "排行榜"
+              ],
+              "lyric": [
+                "获取歌词",
+                "查歌词",
+                "歌词"
+              ],
+              "song_info": [
+                "歌曲详情",
+                "解析分享",
+                "单曲信息"
+              ]
             },
             "default": "search"
           },
@@ -76,11 +452,16 @@
           "id": {
             "type": "text",
             "source": "constraints",
-            "prefixes": ["歌曲ID", "id", "ID"],
+            "prefixes": [
+              "歌曲ID",
+              "id",
+              "ID"
+            ],
             "maxLength": 40
           }
         }
       }
     ]
-  }
+  },
+  "infDescription": "核心契约: 所有动作均通过 `action` 分发；单曲类操作（`song_info, song_detail, lyric, song_url, cover, share_song, download, analyze`）均支持直接传 `id`、`url` 或整段带 `https://163cn.tv/...` 短链的 `shareText`；全量歌单拉取可选 `playlist_all_songs`，他人的公开歌单用 `user_playlist(uid)`，热门歌单用 `top_playlist`，取消红心与移出歌单分别用 `unlike_song`、`remove_from_playlist`，登录态核验用 `login_status`。"
 }

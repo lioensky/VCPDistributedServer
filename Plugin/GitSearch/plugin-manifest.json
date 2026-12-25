@@ -49,9 +49,654 @@
     "invocationCommands": [
       {
         "commandIdentifier": "GitSearch",
-        "description": "聚合 GitHub、GitLab、Gitee 三大代码托管平台的纯读取搜索工具。\n每次调用必须指定 platform 参数（值为 github、gitlab 或 gitee）。\n\n支持以下14个统一命令：\n1. repo_get — 获取仓库/项目信息\n2. repo_list_files — 获取文件内容或目录列表\n3. repo_list_branches — 列出分支\n4. repo_list_commits — 列出提交历史\n5. repo_search_code — 搜索代码（仅GitHub支持）\n6. repo_list_releases — 列出Releases\n7. issue_list — 列出Issues\n8. issue_get — 获取Issue详情\n9. issue_search — 搜索Issues（仅GitHub支持）\n10. pr_list — 列出Pull Requests / Merge Requests\n11. pr_get — 获取PR/MR详情\n12. pr_get_diff — 获取PR/MR文件变更列表\n13. user_get_me — 获取当前用户信息（GitHub/Gitee支持，GitLab不支持）\n14. user_search — 搜索用户\n\n通用参数：\n- platform (必需): 平台名称，值为 github、gitlab 或 gitee\n- command (必需): 统一命令名，见上方列表\n- repo_owner (仓库相关命令必需): 仓库所有者\n- repo_name (仓库相关命令必需): 仓库名称\n- path (repo_list_files可选): 文件路径，省略则列出根目录\n- ref (repo_list_files/repo_list_commits可选): 分支/tag/SHA\n- issue_number (issue_get必需): Issue编号\n- pr_number (pr_get/pr_get_diff必需): PR/MR编号\n- query (搜索类命令必需): 搜索关键词\n- state (列表类可选): 状态筛选\n- page/per_page (列表类可选): 分页\n\n调用格式:\n\n\n批量调用格式:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」GitSearch「末」,\nplatform:「始」github「末」,\ncommand:「始」repo_get「末」,\nrepo_owner:「始」facebook「末」,\nrepo_name:「始」react「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "command": "repo_get",
+        "invocation": {
+          "routeKey": "command",
+          "command": "repo_get",
+          "injectCommand": true,
+          "numberedBatch": "command1..N"
+        },
+        "shortDescription": "读取 GitHub/GitLab/Gitee 指定仓库的基础信息、星标、默认分支与简介",
+        "description": "聚合 GitHub、GitLab、Gitee 三大代码托管平台的纯读取搜索工具。\n每次调用必须指定 platform 参数（值为 github、gitlab 或 gitee）。\n\n支持以下14个统一命令：\n1. repo_get — 获取仓库/项目信息\n2. repo_list_files — 获取文件内容或目录列表\n3. repo_list_branches — 列出分支\n4. repo_list_commits — 列出提交历史\n5. repo_search_code — 搜索代码（仅GitHub支持）\n6. repo_list_releases — 列出Releases\n7. issue_list — 列出Issues\n8. issue_get — 获取Issue详情\n9. issue_search — 搜索Issues（仅GitHub支持）\n10. pr_list — 列出Pull Requests / Merge Requests\n11. pr_get — 获取PR/MR详情\n12. pr_get_diff — 获取PR/MR文件变更列表\n13. user_get_me — 获取当前用户信息（GitHub/Gitee支持，GitLab不支持）\n14. user_search — 搜索用户\n\n通用参数：\n- platform (必需): 平台名称，值为 github、gitlab 或 gitee\n- command (必需): 统一命令名，见上方列表\n- repo_owner (仓库相关命令必需): 仓库所有者\n- repo_name (仓库相关命令必需): 仓库名称\n- path (repo_list_files可选): 文件路径，省略则列出根目录\n- ref (repo_list_files/repo_list_commits可选): 分支/tag/SHA\n- issue_number (issue_get必需): Issue编号\n- pr_number (pr_get/pr_get_diff必需): PR/MR编号\n- query (搜索类命令必需): 搜索关键词\n- state (列表类可选): 状态筛选\n- page/per_page (列表类可选): 分页\n\n调用格式:\n\n批量调用格式:",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」GitSearch「末」,\nplatform:「始」github「末」,\ncommand:「始」repo_get「末」,\nrepo_owner:「始」facebook「末」,\nrepo_name:「始」react「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "platform",
+            "repo_owner",
+            "repo_name"
+          ],
+          "properties": {
+            "platform": {
+              "type": "string",
+              "enum": [
+                "github",
+                "gitlab",
+                "gitee"
+              ],
+              "description": "代码托管平台标识"
+            },
+            "repo_owner": {
+              "type": "string",
+              "description": "仓库所有者用户名或组织名"
+            },
+            "repo_name": {
+              "type": "string",
+              "description": "仓库名称"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "repo_list_files",
+        "command": "repo_list_files",
+        "invocation": {
+          "routeKey": "command",
+          "command": "repo_list_files",
+          "injectCommand": true,
+          "numberedBatch": "command1..N"
+        },
+        "shortDescription": "读取远程代码仓库指定文件内容或列出目录树条目",
+        "description": "列出仓库目录内容或读取单个源码文件文本（可指定分支/Tag/Commit ref）。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」GitSearch「末」,\nplatform:「始」github「末」,\ncommand:「始」repo_list_files「末」,\nrepo_owner:「始」facebook「末」,\nrepo_name:「始」react「末」,\npath:「始」packages/react/index.js「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "platform",
+            "repo_owner",
+            "repo_name"
+          ],
+          "properties": {
+            "platform": {
+              "type": "string",
+              "enum": [
+                "github",
+                "gitlab",
+                "gitee"
+              ],
+              "description": "代码托管平台标识"
+            },
+            "repo_owner": {
+              "type": "string",
+              "description": "仓库所有者"
+            },
+            "repo_name": {
+              "type": "string",
+              "description": "仓库名称"
+            },
+            "path": {
+              "type": "string",
+              "description": "仓库内文件或目录相对路径（省略则列根目录）"
+            },
+            "ref": {
+              "type": "string",
+              "description": "分支名、Tag 或 Commit SHA"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "repo_list_branches",
+        "command": "repo_list_branches",
+        "invocation": {
+          "routeKey": "command",
+          "command": "repo_list_branches",
+          "injectCommand": true
+        },
+        "shortDescription": "列出远程仓库的分支列表与最新提交哈希",
+        "description": "获取指定仓库的分支列表。",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "platform",
+            "repo_owner",
+            "repo_name"
+          ],
+          "properties": {
+            "platform": {
+              "type": "string",
+              "enum": [
+                "github",
+                "gitlab",
+                "gitee"
+              ],
+              "description": "代码托管平台标识"
+            },
+            "repo_owner": {
+              "type": "string",
+              "description": "仓库所有者"
+            },
+            "repo_name": {
+              "type": "string",
+              "description": "仓库名称"
+            },
+            "page": {
+              "type": "integer",
+              "description": "页码（默认 1）"
+            },
+            "per_page": {
+              "type": "integer",
+              "description": "每页条数"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "repo_list_commits",
+        "command": "repo_list_commits",
+        "invocation": {
+          "routeKey": "command",
+          "command": "repo_list_commits",
+          "injectCommand": true
+        },
+        "shortDescription": "查询远程仓库指定分支或路径的提交历史记录",
+        "description": "分页列出仓库提交历史记录。",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "platform",
+            "repo_owner",
+            "repo_name"
+          ],
+          "properties": {
+            "platform": {
+              "type": "string",
+              "enum": [
+                "github",
+                "gitlab",
+                "gitee"
+              ],
+              "description": "代码托管平台标识"
+            },
+            "repo_owner": {
+              "type": "string",
+              "description": "仓库所有者"
+            },
+            "repo_name": {
+              "type": "string",
+              "description": "仓库名称"
+            },
+            "ref": {
+              "type": "string",
+              "description": "分支名、Tag 或起始 SHA"
+            },
+            "path": {
+              "type": "string",
+              "description": "按文件路径过滤提交记录"
+            },
+            "page": {
+              "type": "integer",
+              "description": "页码"
+            },
+            "per_page": {
+              "type": "integer",
+              "description": "每页条数"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "repo_search_code",
+        "command": "repo_search_code",
+        "invocation": {
+          "routeKey": "command",
+          "command": "repo_search_code",
+          "injectCommand": true
+        },
+        "shortDescription": "在 GitHub 全站或指定仓库内按关键词检索源码片段",
+        "description": "搜索代码片段（支持 GitHub 代码检索语法）。",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "platform",
+            "query"
+          ],
+          "properties": {
+            "platform": {
+              "type": "string",
+              "enum": [
+                "github",
+                "gitlab",
+                "gitee"
+              ],
+              "description": "代码托管平台（代码搜索主要支持 github）"
+            },
+            "query": {
+              "type": "string",
+              "description": "代码搜索关键词与限定符"
+            },
+            "repo_owner": {
+              "type": "string",
+              "description": "可选限定仓库所有者"
+            },
+            "repo_name": {
+              "type": "string",
+              "description": "可选限定仓库名称"
+            },
+            "page": {
+              "type": "integer",
+              "description": "页码"
+            },
+            "per_page": {
+              "type": "integer",
+              "description": "每页条数"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "repo_list_releases",
+        "command": "repo_list_releases",
+        "invocation": {
+          "routeKey": "command",
+          "command": "repo_list_releases",
+          "injectCommand": true
+        },
+        "shortDescription": "列出远程仓库的版本发布记录 (Releases) 与变更说明",
+        "description": "获取仓库已发布的 Release 列表及构建产物链接。",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "platform",
+            "repo_owner",
+            "repo_name"
+          ],
+          "properties": {
+            "platform": {
+              "type": "string",
+              "enum": [
+                "github",
+                "gitlab",
+                "gitee"
+              ],
+              "description": "代码托管平台标识"
+            },
+            "repo_owner": {
+              "type": "string",
+              "description": "仓库所有者"
+            },
+            "repo_name": {
+              "type": "string",
+              "description": "仓库名称"
+            },
+            "page": {
+              "type": "integer",
+              "description": "页码"
+            },
+            "per_page": {
+              "type": "integer",
+              "description": "每页条数"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "issue_list",
+        "command": "issue_list",
+        "invocation": {
+          "routeKey": "command",
+          "command": "issue_list",
+          "injectCommand": true
+        },
+        "shortDescription": "列出远程仓库的 Issues 列表（支持按状态筛选与分页）",
+        "description": "获取仓库 Issue 列表。",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "platform",
+            "repo_owner",
+            "repo_name"
+          ],
+          "properties": {
+            "platform": {
+              "type": "string",
+              "enum": [
+                "github",
+                "gitlab",
+                "gitee"
+              ],
+              "description": "代码托管平台标识"
+            },
+            "repo_owner": {
+              "type": "string",
+              "description": "仓库所有者"
+            },
+            "repo_name": {
+              "type": "string",
+              "description": "仓库名称"
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "open",
+                "closed",
+                "all"
+              ],
+              "description": "Issue 状态过滤"
+            },
+            "page": {
+              "type": "integer",
+              "description": "页码"
+            },
+            "per_page": {
+              "type": "integer",
+              "description": "每页条数"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "issue_get",
+        "command": "issue_get",
+        "invocation": {
+          "routeKey": "command",
+          "command": "issue_get",
+          "injectCommand": true
+        },
+        "shortDescription": "获取指定编号 Issue 的完整正文、标签与讨论详情",
+        "description": "按 issue_number 读取单条 Issue 详情。",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "platform",
+            "repo_owner",
+            "repo_name",
+            "issue_number"
+          ],
+          "properties": {
+            "platform": {
+              "type": "string",
+              "enum": [
+                "github",
+                "gitlab",
+                "gitee"
+              ],
+              "description": "代码托管平台标识"
+            },
+            "repo_owner": {
+              "type": "string",
+              "description": "仓库所有者"
+            },
+            "repo_name": {
+              "type": "string",
+              "description": "仓库名称"
+            },
+            "issue_number": {
+              "type": "integer",
+              "description": "Issue 编号"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "issue_search",
+        "command": "issue_search",
+        "invocation": {
+          "routeKey": "command",
+          "command": "issue_search",
+          "injectCommand": true
+        },
+        "shortDescription": "在 GitHub 按关键词检索匹配的 Issues 与 PR 讨论",
+        "description": "按关键词搜索 Issues（支持 GitHub 搜索语法）。",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "platform",
+            "query"
+          ],
+          "properties": {
+            "platform": {
+              "type": "string",
+              "enum": [
+                "github",
+                "gitlab",
+                "gitee"
+              ],
+              "description": "代码托管平台标识"
+            },
+            "query": {
+              "type": "string",
+              "description": "Issue 搜索关键词"
+            },
+            "repo_owner": {
+              "type": "string",
+              "description": "可选限定仓库所有者"
+            },
+            "repo_name": {
+              "type": "string",
+              "description": "可选限定仓库名称"
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "open",
+                "closed",
+                "all"
+              ],
+              "description": "状态过滤"
+            },
+            "page": {
+              "type": "integer",
+              "description": "页码"
+            },
+            "per_page": {
+              "type": "integer",
+              "description": "每页条数"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "pr_list",
+        "command": "pr_list",
+        "invocation": {
+          "routeKey": "command",
+          "command": "pr_list",
+          "injectCommand": true
+        },
+        "shortDescription": "列出远程仓库的 Pull Requests / Merge Requests 列表",
+        "description": "分页获取仓库 PR / MR 列表。",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "platform",
+            "repo_owner",
+            "repo_name"
+          ],
+          "properties": {
+            "platform": {
+              "type": "string",
+              "enum": [
+                "github",
+                "gitlab",
+                "gitee"
+              ],
+              "description": "代码托管平台标识"
+            },
+            "repo_owner": {
+              "type": "string",
+              "description": "仓库所有者"
+            },
+            "repo_name": {
+              "type": "string",
+              "description": "仓库名称"
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "open",
+                "closed",
+                "merged",
+                "all"
+              ],
+              "description": "PR/MR 状态过滤"
+            },
+            "page": {
+              "type": "integer",
+              "description": "页码"
+            },
+            "per_page": {
+              "type": "integer",
+              "description": "每页条数"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "pr_get",
+        "command": "pr_get",
+        "invocation": {
+          "routeKey": "command",
+          "command": "pr_get",
+          "injectCommand": true
+        },
+        "shortDescription": "获取指定编号 PR / MR 的详细说明、源分支与合并状态",
+        "description": "读取指定 pr_number 的 Pull Request / Merge Request 详情。",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "platform",
+            "repo_owner",
+            "repo_name",
+            "pr_number"
+          ],
+          "properties": {
+            "platform": {
+              "type": "string",
+              "enum": [
+                "github",
+                "gitlab",
+                "gitee"
+              ],
+              "description": "代码托管平台标识"
+            },
+            "repo_owner": {
+              "type": "string",
+              "description": "仓库所有者"
+            },
+            "repo_name": {
+              "type": "string",
+              "description": "仓库名称"
+            },
+            "pr_number": {
+              "type": "integer",
+              "description": "PR / MR 编号"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "pr_get_diff",
+        "command": "pr_get_diff",
+        "invocation": {
+          "routeKey": "command",
+          "command": "pr_get_diff",
+          "injectCommand": true
+        },
+        "shortDescription": "获取指定编号 PR / MR 的变更文件清单与代码补丁摘要",
+        "description": "读取指定 PR / MR 的文件改动与 Diff 详情。",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "platform",
+            "repo_owner",
+            "repo_name",
+            "pr_number"
+          ],
+          "properties": {
+            "platform": {
+              "type": "string",
+              "enum": [
+                "github",
+                "gitlab",
+                "gitee"
+              ],
+              "description": "代码托管平台标识"
+            },
+            "repo_owner": {
+              "type": "string",
+              "description": "仓库所有者"
+            },
+            "repo_name": {
+              "type": "string",
+              "description": "仓库名称"
+            },
+            "pr_number": {
+              "type": "integer",
+              "description": "PR / MR 编号"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "user_get_me",
+        "command": "user_get_me",
+        "invocation": {
+          "routeKey": "command",
+          "command": "user_get_me",
+          "injectCommand": true
+        },
+        "shortDescription": "查询当前已配置 Token 对应的平台账号资料（支持 GitHub 与 Gitee）",
+        "description": "获取当前认证账号信息。",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "platform"
+          ],
+          "properties": {
+            "platform": {
+              "type": "string",
+              "enum": [
+                "github",
+                "gitee"
+              ],
+              "description": "代码托管平台（github 或 gitee）"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "user_search",
+        "command": "user_search",
+        "invocation": {
+          "routeKey": "command",
+          "command": "user_search",
+          "injectCommand": true
+        },
+        "shortDescription": "按关键词搜索指定代码托管平台上的开发者或组织账号",
+        "description": "搜索平台用户或组织。",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "platform",
+            "query"
+          ],
+          "properties": {
+            "platform": {
+              "type": "string",
+              "enum": [
+                "github",
+                "gitlab",
+                "gitee"
+              ],
+              "description": "代码托管平台标识"
+            },
+            "query": {
+              "type": "string",
+              "description": "用户名或关键词"
+            },
+            "page": {
+              "type": "integer",
+              "description": "页码"
+            },
+            "per_page": {
+              "type": "integer",
+              "description": "每页条数"
+            }
+          }
+        }
       }
     ]
-  }
+  },
+  "infDescription": "核心契约: 每次调用指定 `platform` (`\"github\" | \"gitlab\" | \"gitee\"`)；仓库类指令传 `repo_owner` 与 `repo_name`，代码与 Issue 全文检索优先在 `platform=\"github\"` 下使用；支持 `command1..N` 递增后缀批量只读查询。"
 }

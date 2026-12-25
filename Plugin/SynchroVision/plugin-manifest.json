@@ -24,67 +24,246 @@
         "command": "inspect_active_tab",
         "description": "获取当前浏览器激活标签页的详细内容（URL、标题、Markdown正文、截图路径、打开的标签页列表）。当需要了解用户当前在看什么时使用。",
         "args": [],
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynchroVision「末」,\ncommand:「始」inspect_active_tab「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynchroVision「末」,\ncommand:「始」inspect_active_tab「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "inspect_active_tab",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "获取当前浏览器激活标签页的标题、URL、正文快照、截图路径及系统窗口聚合上下文"
       },
       {
         "command": "check_user_intent",
         "description": "全面浏览器感知扫描。聚合：本地浏览器历史(含标题、访问时间)、B站API历史、系统所有窗口、最近搜索（含 ChatGPT/Grok）、AI对话意图。当需要全面了解用户最近的上网活动时使用。",
         "args": [],
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynchroVision「末」,\ncommand:「始」check_user_intent「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynchroVision「末」,\ncommand:「始」check_user_intent「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "check_user_intent",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "执行深度感知扫描，聚合近期浏览器历史、B站历史、活动窗口、搜索词与 AI 对话意图"
       },
       {
         "command": "get_browser_history",
         "description": "获取完整的浏览器历史记录(Chrome/Edge)，包含标题、访问时间、访问次数。支持参数: limit(数量), days_back(天数), browser(浏览器名)。",
-        "args": ["limit", "days_back", "browser"],
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynchroVision「末」,\ncommand:「始」get_browser_history「末」,\nlimit:「始」50「末」,\ndays_back:「始」7「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "args": [
+          "limit",
+          "days_back",
+          "browser"
+        ],
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynchroVision「末」,\ncommand:「始」get_browser_history「末」,\nlimit:「始」50「末」,\ndays_back:「始」7「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "get_browser_history",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "description": "返回记录条数上限，默认 50"
+            },
+            "days_back": {
+              "type": "integer",
+              "description": "向前追溯的天数范围，默认 7"
+            },
+            "browser": {
+              "type": "string",
+              "description": "目标浏览器标识，如 chrome、edge 或 all（默认 all）"
+            }
+          }
+        },
+        "shortDescription": "读取本地 Chrome 或 Edge 浏览历史记录，含页面标题、访问时间与访问频次"
       },
       {
         "command": "get_bookmarks",
         "description": "获取浏览器书签列表，包含名称、URL、文件夹路径、添加日期。支持参数: search(搜索关键词), browser(浏览器名)。",
-        "args": ["search", "browser"],
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynchroVision「末」,\ncommand:「始」get_bookmarks「末」,\nsearch:「始」python「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "args": [
+          "search",
+          "browser"
+        ],
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynchroVision「末」,\ncommand:「始」get_bookmarks「末」,\nsearch:「始」python「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "get_bookmarks",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "search": {
+              "type": "string",
+              "description": "书签名称或 URL 匹配关键词"
+            },
+            "browser": {
+              "type": "string",
+              "description": "目标浏览器标识，如 chrome、edge 或 all（默认 all）"
+            }
+          }
+        },
+        "shortDescription": "查询浏览器收藏夹书签列表，支持按关键词过滤标题或 URL"
       },
       {
         "command": "get_downloads",
         "description": "获取浏览器下载记录，包含文件名、路径、大小、状态、下载时间。支持参数: limit(数量), days_back(天数), browser(浏览器名)。",
-        "args": ["limit", "days_back", "browser"],
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynchroVision「末」,\ncommand:「始」get_downloads「末」,\nlimit:「始」20「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "args": [
+          "limit",
+          "days_back",
+          "browser"
+        ],
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynchroVision「末」,\ncommand:「始」get_downloads「末」,\nlimit:「始」20「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "get_downloads",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "description": "返回记录条数上限，默认 30"
+            },
+            "days_back": {
+              "type": "integer",
+              "description": "向前追溯的天数范围，默认 30"
+            },
+            "browser": {
+              "type": "string",
+              "description": "目标浏览器标识，默认 all"
+            }
+          }
+        },
+        "shortDescription": "读取浏览器近期下载文件记录，含文件名、保存路径、大小与完成状态"
       },
       {
         "command": "get_recent_searches",
         "description": "获取用户最近的搜索记录(Google/Bing/Baidu/Bilibili/YouTube，以及 ChatGPT/Grok 的网页与浏览器 App/PWA 提问轨迹)。支持参数: limit(数量), days_back(天数)。",
-        "args": ["limit", "days_back"],
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynchroVision「末」,\ncommand:「始」get_recent_searches「末」,\nlimit:「始」20「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "args": [
+          "limit",
+          "days_back"
+        ],
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynchroVision「末」,\ncommand:「始」get_recent_searches「末」,\nlimit:「始」20「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "get_recent_searches",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "description": "返回搜索记录条数上限，默认 20"
+            },
+            "days_back": {
+              "type": "integer",
+              "description": "向前追溯的天数范围，默认 7"
+            },
+            "browser": {
+              "type": "string",
+              "description": "目标浏览器标识，默认 all"
+            }
+          }
+        },
+        "shortDescription": "获取近期搜索引擎查询及 ChatGPT、Grok、Gemini、Claude 等 AI 提问轨迹"
       },
       {
         "command": "get_extensions",
         "description": "获取浏览器已安装的扩展列表，包含名称、版本、描述。",
-        "args": ["browser"],
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynchroVision「末」,\ncommand:「始」get_extensions「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "args": [
+          "browser"
+        ],
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynchroVision「末」,\ncommand:「始」get_extensions「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "get_extensions",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "browser": {
+              "type": "string",
+              "description": "目标浏览器标识，默认 all"
+            }
+          }
+        },
+        "shortDescription": "列出本地浏览器已安装的扩展程序名称、版本号与功能描述"
       },
       {
         "command": "get_open_tabs",
         "description": "获取当前所有打开的浏览器标签页（需要扩展连接）。返回每个窗口的所有标签信息。",
         "args": [],
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynchroVision「末」,\ncommand:「始」get_open_tabs「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynchroVision「末」,\ncommand:「始」get_open_tabs「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "get_open_tabs",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "获取浏览器扩展实时同步的全部已打开窗口与标签页列表"
       },
       {
         "command": "get_all_windows",
         "description": "获取系统所有可见窗口列表，包含应用名、标题、类别(浏览器/代码/通讯/媒体等)、内存占用。",
         "args": [],
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynchroVision「末」,\ncommand:「始」get_all_windows「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynchroVision「末」,\ncommand:「始」get_all_windows「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "get_all_windows",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "扫描操作系统当前全部可见窗口的应用名称、窗口标题、类别与内存占用"
       },
       {
         "command": "get_focus_summary",
         "description": "获取用户当前的焦点摘要：主要在做什么(编程/浏览/通讯/娱乐等)，各类型窗口数量统计。",
         "args": [],
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynchroVision「末」,\ncommand:「始」get_focus_summary「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynchroVision「末」,\ncommand:「始」get_focus_summary「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "get_focus_summary",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "汇总用户当前桌面活动焦点类别（编程、浏览、通讯、媒体等）及窗口分布统计"
       },
       {
         "command": "get_full_overview",
         "description": "获取完整的浏览器感知报告：实时页面、所有打开标签、焦点分析、历史记录、书签、下载、搜索（含 ChatGPT/Grok）、扩展、B站历史。这是最全面的感知命令。",
         "args": [],
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynchroVision「末」,\ncommand:「始」get_full_overview「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SynchroVision「末」,\ncommand:「始」get_full_overview「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "get_full_overview",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "生成涵盖实时页面、打开标签、桌面焦点、历史、书签、下载、搜索与 B站记录的全景报告"
       }
     ]
   },
@@ -101,5 +280,6 @@
   },
   "defaults": {
     "DebugMode": false
-  }
+  },
+  "infDescription": "全维视界感知契约: 需快速确认用户当前正在浏览的焦点网页时调用 inspect_active_tab；需了解近期跨平台搜索、B站观看与 AI 提问轨迹时调用 check_user_intent 或 get_recent_searches；需一次性生成完整桌面与浏览器全景报告时调用 get_full_overview。"
 }

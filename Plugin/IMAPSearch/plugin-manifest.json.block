@@ -31,7 +31,33 @@
       {
         "commandIdentifier": "IMAPSearch",
         "description": "在本地存储的所有邮件中执行大小写不敏感的全文搜索。\n参数:\n- query (字符串, 必需, 兼容 q 或 text): 需要搜索的关键词或短语。\n- limit (数字, 可选, 兼容 size, 默认 5): 返回的最大结果数量。\n- nextCursor (数字, 可选, 默认 0): 用于分页的偏移量，从上一次请求的响应中获取。",
-        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」Agent「末」,\ntool_name:「始」IMAPSearch「末」,\nquery:「始」关于第三季度的财务报告「末」,\nlimit:「始」3「末」,\nnextCursor:「始」0「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」Agent「末」,\ntool_name:「始」IMAPSearch「末」,\nquery:「始」关于第三季度的财务报告「末」,\nlimit:「始」3「末」,\nnextCursor:「始」0「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "injectCommand": false
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "搜索关键词或短语"
+            },
+            "limit": {
+              "type": "integer",
+              "default": 5,
+              "description": "单次返回的最大邮件条数"
+            },
+            "nextCursor": {
+              "type": "integer",
+              "default": 0,
+              "description": "分页起始游标偏移量"
+            }
+          }
+        },
+        "shortDescription": "在本地已同步的 IMAP 邮件库中执行大小写不敏感全文检索"
       }
     ]
   }

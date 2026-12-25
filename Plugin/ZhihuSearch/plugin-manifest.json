@@ -45,8 +45,38 @@
     "invocationCommands": [
       {
         "commandIdentifier": "ZhihuSearch",
-        "description": "调用此工具搜索知乎内容。\n参数:\n- query/q/text (string, 必需): 搜索关键词，会自动去除首尾空白。\n- search_type/type/scope/command (string, 可选, 默认 zhihu_search): 搜索类型。zhihu_search 表示知乎站内内容搜索，count 范围 1-10；global_search 表示全局搜索，count 范围 1-20。也可传 zhihu、global 作为别名。\n- count/max_results (integer, 可选, 默认 10): 返回结果数量，会按搜索类型自动限制上限。\n调用格式:\n\n\n返回字段包含 message、content、sources、search_type、code、api_message、item_count、items。message/content 是面向 AI 阅读的 Markdown 搜索结果；api_message 是知乎 API 原始状态；sources 是统一来源列表；items 是完整结构化数据。zhihu_search 的 items 内含 title、url、author_name、summary、vote_up_count、comment_count、edit_time；global_search 的 items 内含 title、url、author_name、summary、edit_time。",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」ZhihuSearch「末」,\nsearch_type:「始」zhihu_search「末」,\nquery:「始」AI Agent 应用实践「末」,\ncount:「始」5「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "调用此工具搜索知乎内容。\n参数:\n- query/q/text (string, 必需): 搜索关键词，会自动去除首尾空白。\n- search_type/type/scope/command (string, 可选, 默认 zhihu_search): 搜索类型。zhihu_search 表示知乎站内内容搜索，count 范围 1-10；global_search 表示全局搜索，count 范围 1-20。也可传 zhihu、global 作为别名。\n- count/max_results (integer, 可选, 默认 10): 返回结果数量，会按搜索类型自动限制上限。\n调用格式:\n\n返回字段包含 message、content、sources、search_type、code、api_message、item_count、items。message/content 是面向 AI 阅读的 Markdown 搜索结果；api_message 是知乎 API 原始状态；sources 是统一来源列表；items 是完整结构化数据。zhihu_search 的 items 内含 title、url、author_name、summary、vote_up_count、comment_count、edit_time；global_search 的 items 内含 title、url、author_name、summary、edit_time。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」ZhihuSearch「末」,\nsearch_type:「始」zhihu_search「末」,\nquery:「始」AI Agent 应用实践「末」,\ncount:「始」5「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "injectCommand": false
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "知乎检索关键词或问题短语"
+            },
+            "search_type": {
+              "type": "string",
+              "enum": [
+                "zhihu_search",
+                "global_search"
+              ],
+              "default": "zhihu_search",
+              "description": "检索范围：zhihu_search 知乎站内（1..10 条），global_search 全网检索（1..20 条）"
+            },
+            "count": {
+              "type": "integer",
+              "default": 10,
+              "description": "期望返回的结果条数"
+            }
+          }
+        },
+        "shortDescription": "检索知乎站内问答文章或全网关联内容摘要与来源链接"
       }
     ]
   },
@@ -62,7 +92,12 @@
       {
         "commandIdentifier": "ZhihuSearch",
         "description": "搜索知乎站内或全局相关内容与深度问答",
-        "aliases": ["知乎搜索", "搜知乎", "知乎问答", "知乎文章"],
+        "aliases": [
+          "知乎搜索",
+          "搜知乎",
+          "知乎问答",
+          "知乎文章"
+        ],
         "parameters": {
           "query": {
             "type": "text",
@@ -80,15 +115,30 @@
               "global_search": "全网跨域综合检索与外部资讯聚合"
             },
             "aliases": {
-              "zhihu_search": ["站内", "知乎站内", "知乎问答", "精选问答"],
-              "global_search": ["全局", "全网", "全网搜索", "全域检索"]
+              "zhihu_search": [
+                "站内",
+                "知乎站内",
+                "知乎问答",
+                "精选问答"
+              ],
+              "global_search": [
+                "全局",
+                "全网",
+                "全网搜索",
+                "全域检索"
+              ]
             },
             "default": "zhihu_search"
           },
           "count": {
             "type": "text",
             "source": "constraints",
-            "prefixes": ["条数", "数量", "返回", "条"],
+            "prefixes": [
+              "条数",
+              "数量",
+              "返回",
+              "条"
+            ],
             "maxLength": 3
           }
         }

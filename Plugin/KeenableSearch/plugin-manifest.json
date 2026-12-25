@@ -21,8 +21,53 @@
     "invocationCommands": [
       {
         "commandIdentifier": "KeenableSearch",
-        "description": "调用此工具使用 Keenable API 进行网络搜索，返回网页标题、链接、正文摘要及发布时间。参数：query（必需，检索词，支持 | 分隔多个关键词并发搜索）；count（可选，结果数量，默认 10，最多 20）；site（可选，限定站点域名，如 github.com）；freshness（可选，day/week/month/year，限定最近发布的结果）；published_after、published_before（可选，YYYY-MM-DD 格式的发布日期范围）。重要提示：请优先使用中文词作为检索词，并带上即时信息（如当前年份、月份等）进行检索，以获得更准确的结果。请在您的回复中，使用以下精确格式来请求搜索，确保所有参数值都用「始」和「末」准确包裹：\n\n\n重要提示给AI：\n当此工具执行完毕后，您将收到包含搜索结果的JSON对象。请基于这些结果回答用户的问题或完成相关任务。\n请优先使用中文词作为检索词，并带上即时信息（如当前年份、月份等）进行检索，以获得更准确的结果。",
-        "example": "```text\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」KeenableSearch「末」,\nquery:「始」最近一周的AI技术进展「末」,\ncount:「始」5「末」,\nfreshness:「始」week「末」\n<<<[END_TOOL_REQUEST]>>>\n```"
+        "description": "调用此工具使用 Keenable API 进行网络搜索，返回网页标题、链接、正文摘要及发布时间。参数：query（必需，检索词，支持 | 分隔多个关键词并发搜索）；count（可选，结果数量，默认 10，最多 20）；site（可选，限定站点域名，如 github.com）；freshness（可选，day/week/month/year，限定最近发布的结果）；published_after、published_before（可选，YYYY-MM-DD 格式的发布日期范围）。重要提示：请优先使用中文词作为检索词，并带上即时信息（如当前年份、月份等）进行检索，以获得更准确的结果。请在您的回复中，使用以下精确格式来请求搜索，确保所有参数值都用「始」和「末」准确包裹：\n\n重要提示给AI：\n当此工具执行完毕后，您将收到包含搜索结果的JSON对象。请基于这些结果回答用户的问题或完成相关任务。\n请优先使用中文词作为检索词，并带上即时信息（如当前年份、月份等）进行检索，以获得更准确的结果。",
+        "example": "```text\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」KeenableSearch「末」,\nquery:「始」最近一周的AI技术进展「末」,\ncount:「始」5「末」,\nfreshness:「始」week「末」\n<<<[END_TOOL_REQUEST]>>>\n```",
+        "invocation": {
+          "injectCommand": false
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "检索关键词（支持使用 | 分隔多个查询词并发检索）"
+            },
+            "count": {
+              "type": "integer",
+              "default": 10,
+              "description": "返回结果数量（默认 10，最大 20）"
+            },
+            "site": {
+              "type": "string",
+              "description": "可选限定站点域名（如 github.com）"
+            },
+            "freshness": {
+              "type": "string",
+              "enum": [
+                "day",
+                "week",
+                "month",
+                "year",
+                "all"
+              ],
+              "default": "all",
+              "description": "发布时效范围过滤"
+            },
+            "published_after": {
+              "type": "string",
+              "description": "可选起始发布日期（YYYY-MM-DD）"
+            },
+            "published_before": {
+              "type": "string",
+              "description": "可选截止发布日期（YYYY-MM-DD）"
+            }
+          }
+        },
+        "shortDescription": "使用 Keenable API 进行免密钥网络检索（支持 | 分隔多词并发搜索、站点与发布日期过滤）"
       }
     ]
   },
@@ -38,7 +83,10 @@
       {
         "commandIdentifier": "KeenableSearch",
         "description": "执行 Keenable 网络搜索",
-        "aliases": ["Keenable搜索", "Keenable"],
+        "aliases": [
+          "Keenable搜索",
+          "Keenable"
+        ],
         "parameters": {
           "query": {
             "type": "text",
@@ -59,24 +107,53 @@
               "all": "不限发布时间（全部历史结果）"
             },
             "aliases": {
-              "day": ["一天内", "24小时", "今日", "最新"],
-              "week": ["一周内", "最近一周", "本周"],
-              "month": ["一月内", "最近一月", "本月"],
-              "year": ["一年内", "最近一年", "本年"],
-              "all": ["不限", "全部"]
+              "day": [
+                "一天内",
+                "24小时",
+                "今日",
+                "最新"
+              ],
+              "week": [
+                "一周内",
+                "最近一周",
+                "本周"
+              ],
+              "month": [
+                "一月内",
+                "最近一月",
+                "本月"
+              ],
+              "year": [
+                "一年内",
+                "最近一年",
+                "本年"
+              ],
+              "all": [
+                "不限",
+                "全部"
+              ]
             },
             "default": "all"
           },
           "site": {
             "type": "text",
             "source": "constraints",
-            "prefixes": ["站点", "网站", "域名"],
+            "prefixes": [
+              "站点",
+              "网站",
+              "域名"
+            ],
             "maxLength": 100
           },
           "count": {
             "type": "text",
             "source": "constraints",
-            "prefixes": ["条数", "数量", "返回", "条"],
+            "prefixes": [
+              "条数",
+              "数量",
+              "返回",
+              "条"
+            ],
             "maxLength": 3
           }
         }

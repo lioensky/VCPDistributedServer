@@ -67,58 +67,493 @@
     "invocationCommands": [
       {
         "commandIdentifier": "JapaneseHelperCore",
-        "description": "日语学习主入口。通过 command 指定子功能。\\n\\n参数:\\n- command (字符串, 必需): 功能指令。\\n- text/sentence (字符串, 可选): 句子输入。\\n- word (字符串, 可选): 单词输入。\\n- grammar (字符串, 可选): 指定语法点。\\n- 其他参数按具体 command 传入。\\n\\n支持的 command:\\ntokenize, romanize, convert, normalize,\\nanalyze_sentence, lookup_word, lookup_word_json, add_furigana, conjugate_verb, conjugate_v2,\\njlpt_tag, grammar_explain, grammar_explain_deep, phrase_pattern, pitch_accent,\\nkanji_lookup, particle_check, style_check, style_shift, register_shift, rewrite_sentence,\\nquiz_generate, quiz_check, quiz_check_batch, minimal_pair_quiz,\\nwrongbook_add, wrongbook_list, wrongbook_stats, wrongbook_analyze, wrongbook_recommend, wrongbook_clear,\\nreview_due_list, review_submit, review_stats,\\nstudy_session_start, study_session_submit, progress_report,\\nlexicon_add, lexicon_list, lexicon_reload,\\nresource_status, resource_update, import_export_data, health_check, jlpt_stats。\n结构化扩展：reading_aid_v2 / reading_aid_hybrid（含 oov_drill）。\\n\\n补充说明:\\n- phrase_pattern 支持动态句型规则与部分活用补偿。\\n- review_submit 支持 result=记住/模糊/忘记 语义输入。\\n\\n调用示例:\\ntool_name=JapaneseHelper, command=grammar_explain_deep, grammar=〜とは限らない\\ntool_name=JapaneseHelper, command=review_submit, word=勉強, result=记住\\ntool_name=JapaneseHelper, command=wrongbook_analyze, days=30\ntool_name=JapaneseHelper, command=style_shift, text=彼は来る。彼女は来ます。, target=polite\ntool_name=JapaneseHelper, command=conjugate_v2, verb=行く\ntool_name=JapaneseHelper, command=reading_aid_v2, text=彼女は毎朝公園を走っている。, target_level=N3, oov_limit=5\n\n环境说明:\n- 默认采用 纯Python 配置（禁用 可选情感后端 路径）；情感分析走 hybrid(janome/sudachi) 规则融合。\n新增分层命令:\n- sentence_split\n- reading_enhance\n- syntax_enhance\n- semantic_enhance\n- teaching_assets_status",
-        "example": "tool_name=JapaneseHelper, command=grammar_explain_deep, grammar=〜に違いない"
+        "description": "日语学习主入口。通过 command 指定子功能。\n\n参数:\n- command (字符串, 必需): 功能指令。\n- text/sentence (字符串, 可选): 句子输入。\n- word (字符串, 可选): 单词输入。\n- grammar (字符串, 可选): 指定语法点。\n- 其他参数按具体 command 传入。\n\n支持的 command:\\ntokenize, romanize, convert, normalize,\\nanalyze_sentence, lookup_word, lookup_word_json, add_furigana, conjugate_verb, conjugate_v2,\\njlpt_tag, grammar_explain, grammar_explain_deep, phrase_pattern, pitch_accent,\\nkanji_lookup, particle_check, style_check, style_shift, register_shift, rewrite_sentence,\\nquiz_generate, quiz_check, quiz_check_batch, minimal_pair_quiz,\\nwrongbook_add, wrongbook_list, wrongbook_stats, wrongbook_analyze, wrongbook_recommend, wrongbook_clear,\\nreview_due_list, review_submit, review_stats,\\nstudy_session_start, study_session_submit, progress_report,\\nlexicon_add, lexicon_list, lexicon_reload,\\nresource_status, resource_update, import_export_data, health_check, jlpt_stats。\n结构化扩展：reading_aid_v2 / reading_aid_hybrid（含 oov_drill）。\n\n补充说明:\n- phrase_pattern 支持动态句型规则与部分活用补偿。\n- review_submit 支持 result=记住/模糊/忘记 语义输入。\n\n调用示例:\\ntool_name=JapaneseHelper, command=grammar_explain_deep, grammar=〜とは限らない\\ntool_name=JapaneseHelper, command=review_submit, word=勉強, result=记住\\ntool_name=JapaneseHelper, command=wrongbook_analyze, days=30\ntool_name=JapaneseHelper, command=style_shift, text=彼は来る。彼女は来ます。, target=polite\ntool_name=JapaneseHelper, command=conjugate_v2, verb=行く\ntool_name=JapaneseHelper, command=reading_aid_v2, text=彼女は毎朝公園を走っている。, target_level=N3, oov_limit=5\n\n环境说明:\n- 默认采用 纯Python 配置（禁用 可选情感后端 路径）；情感分析走 hybrid(janome/sudachi) 规则融合。\n新增分层命令:\n- sentence_split\n- reading_enhance\n- syntax_enhance\n- semantic_enhance\n- teaching_assets_status",
+        "example": "tool_name=JapaneseHelper, command=grammar_explain_deep, grammar=〜に違いない",
+        "invocation": {
+          "routeKey": "command",
+          "command": "analyze_sentence",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "待分析、转写或助读的日语句子/段落文本"
+            },
+            "sentence": {
+              "type": "string",
+              "description": "日语句子输入（text 的兼容别名）"
+            },
+            "word": {
+              "type": "string",
+              "description": "目标日语单词（查词、音调、词库或复习提交时使用）"
+            },
+            "grammar": {
+              "type": "string",
+              "description": "目标日语语法条目（如 '〜とは限らない'）"
+            },
+            "verb": {
+              "type": "string",
+              "description": "待活用的日语动词原形（如 '行く'）"
+            },
+            "kanji": {
+              "type": "string",
+              "description": "待查询的单字汉字"
+            },
+            "mode": {
+              "type": "string",
+              "description": "转换或注音模式（如 convert 的 hira/kata，add_furigana 的 ruby/paren）"
+            },
+            "target": {
+              "type": "string",
+              "description": "文体转换目标（polite, plain, formal, sonkei, kenjou）"
+            },
+            "style": {
+              "type": "string",
+              "description": "句子改写目标风格（如 polite）"
+            },
+            "target_level": {
+              "type": "string",
+              "description": "目标 JLPT 等级（N5-N1，用于 reading_aid_v2 / oov_drill）"
+            },
+            "oov_limit": {
+              "type": "integer",
+              "description": "超纲词练习提取上限"
+            },
+            "result": {
+              "type": "string",
+              "description": "复习反馈结果（记住 / 模糊 / 忘记）"
+            },
+            "days": {
+              "type": "integer",
+              "description": "错题分析回溯天数",
+              "default": 30
+            },
+            "limit": {
+              "type": "integer",
+              "description": "列表返回条数上限",
+              "default": 20
+            }
+          }
+        },
+        "shortDescription": "日语综合学习主入口：通过 command 选择分词、罗马音、注音、动词活用、语法精讲、文体转换、测验、错题本与 FSRS 复习",
+        "command": "analyze_sentence"
       },
       {
         "commandIdentifier": "JapaneseHelperLookup",
-        "description": "查词与消歧。支持本地词典+在线并联查询、race/aggregate 模式、上下文轻量消歧。\\n\\n参数:\\n- command (字符串, 必需): lookup_word 或 lookup_word_json\\n- word (字符串, 必需): 要查询的词\\n- context/context_text/sentence (字符串, 可选): 上下文\\n- use_parallel_online (布尔值, 可选): 是否启用在线并联\\n- force_online (布尔值, 可选): 是否强制在线查询\\n- online_mode (字符串, 可选): race 或 aggregate\\n\\n调用示例:\\ntool_name=JapaneseHelper, command=lookup_word, word=利害関係者, use_parallel_online=true, force_online=true, online_mode=aggregate",
-        "example": "tool_name=JapaneseHelper, command=lookup_word_json, word=勉強, context=私は毎日日本語を勉強しています。"
+        "description": "查词与消歧。支持本地词典+在线并联查询、race/aggregate 模式、上下文轻量消歧。\n\n参数:\n- command (字符串, 必需): lookup_word 或 lookup_word_json\n- word (字符串, 必需): 要查询的词\n- context/context_text/sentence (字符串, 可选): 上下文\n- use_parallel_online (布尔值, 可选): 是否启用在线并联\n- force_online (布尔值, 可选): 是否强制在线查询\n- online_mode (字符串, 可选): race 或 aggregate\n\n调用示例:\\ntool_name=JapaneseHelper, command=lookup_word, word=利害関係者, use_parallel_online=true, force_online=true, online_mode=aggregate",
+        "example": "tool_name=JapaneseHelper, command=lookup_word_json, word=勉強, context=私は毎日日本語を勉強しています。",
+        "invocation": {
+          "routeKey": "command",
+          "command": "lookup_word",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "word"
+          ],
+          "properties": {
+            "word": {
+              "type": "string",
+              "description": "待查询的日语词汇"
+            },
+            "context": {
+              "type": "string",
+              "description": "用于词义消歧的日文上下文例句"
+            },
+            "sentence": {
+              "type": "string",
+              "description": "上下文句子兼容字段"
+            },
+            "use_parallel_online": {
+              "type": "boolean",
+              "description": "是否启用在线词源并联查询",
+              "default": true
+            },
+            "force_online": {
+              "type": "boolean",
+              "description": "是否强制发起在线查询",
+              "default": false
+            },
+            "online_mode": {
+              "type": "string",
+              "description": "在线并联策略：race 首包竞速，aggregate 多源聚合",
+              "enum": [
+                "race",
+                "aggregate"
+              ]
+            }
+          }
+        },
+        "shortDescription": "日语查词与上下文轻量消歧（支持本地词典与在线并联 race/aggregate 查询）",
+        "command": "lookup_word"
       },
       {
         "commandIdentifier": "JapaneseHelperQuizBatch",
-        "description": "批量判题。用于一次性判定多题答案，支持参数别名。\\n\\n参数:\\n- command (字符串, 必需): quiz_check_batch\\n- answers 或 user_answers (字符串, 必需): 用户答案列表（逗号分隔）\\n- expected_answers 或 correct_answers (字符串, 必需): 标准答案列表（逗号分隔）\\n- readings (字符串, 可选): 读音列表（逗号分隔）\\n\\n调用示例:\\ntool_name=JapaneseHelper, command=quiz_check_batch, answers=昨日,日本語,行く, expected_answers=昨日,日本語,行く, readings=きのう,にほんご,いく",
-        "example": "tool_name=JapaneseHelper, command=quiz_check_batch, answers=昨日,日本語,行く, expected_answers=昨日,日本語,行く, readings=きのう,にほんご,いく"
+        "description": "批量判题。用于一次性判定多题答案，支持参数别名。\n\n参数:\n- command (字符串, 必需): quiz_check_batch\n- answers 或 user_answers (字符串, 必需): 用户答案列表（逗号分隔）\n- expected_answers 或 correct_answers (字符串, 必需): 标准答案列表（逗号分隔）\n- readings (字符串, 可选): 读音列表（逗号分隔）\n\n调用示例:\\ntool_name=JapaneseHelper, command=quiz_check_batch, answers=昨日,日本語,行く, expected_answers=昨日,日本語,行く, readings=きのう,にほんご,いく",
+        "example": "tool_name=JapaneseHelper, command=quiz_check_batch, answers=昨日,日本語,行く, expected_answers=昨日,日本語,行く, readings=きのう,にほんご,いく",
+        "invocation": {
+          "routeKey": "command",
+          "command": "quiz_check_batch",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "answers",
+            "expected_answers"
+          ],
+          "properties": {
+            "answers": {
+              "type": "string",
+              "description": "逗号分隔的用户答案列表"
+            },
+            "expected_answers": {
+              "type": "string",
+              "description": "逗号分隔的标准答案列表"
+            },
+            "readings": {
+              "type": "string",
+              "description": "逗号分隔的标准读音列表"
+            },
+            "user_answers": {
+              "type": "string",
+              "description": "用户答案列表兼容别名"
+            },
+            "correct_answers": {
+              "type": "string",
+              "description": "标准答案列表兼容别名"
+            }
+          }
+        },
+        "shortDescription": "批量判定多道日语测验题目的用户答案与假名读音",
+        "command": "quiz_check_batch"
       },
       {
         "commandIdentifier": "JapaneseHelperStudySession",
-        "description": "学习会话。可启动自适应抽题会话并提交结算。\\n\\n参数:\\n- command (字符串, 必需): study_session_start 或 study_session_submit\\n- text (字符串, 可选): 学习语料\\n- count (数字, 可选): 抽题数量\\n- adaptive (布尔值, 可选): 是否自适应抽题\\n\\n调用示例:\\ntool_name=JapaneseHelper, command=study_session_start, text=私は毎日日本語を勉強しています。, count=5, adaptive=true",
-        "example": "tool_name=JapaneseHelper, command=study_session_start, text=私は毎日日本語を勉強しています。, count=5, adaptive=true"
+        "description": "学习会话。可启动自适应抽题会话并提交结算。\n\n参数:\n- command (字符串, 必需): study_session_start 或 study_session_submit\n- text (字符串, 可选): 学习语料\n- count (数字, 可选): 抽题数量\n- adaptive (布尔值, 可选): 是否自适应抽题\n\n调用示例:\\ntool_name=JapaneseHelper, command=study_session_start, text=私は毎日日本語を勉強しています。, count=5, adaptive=true",
+        "example": "tool_name=JapaneseHelper, command=study_session_start, text=私は毎日日本語を勉強しています。, count=5, adaptive=true",
+        "invocation": {
+          "routeKey": "command",
+          "command": "study_session_start",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "抽题源日语语料文本（study_session_start 使用）"
+            },
+            "count": {
+              "type": "integer",
+              "description": "抽取题目数量",
+              "default": 5
+            },
+            "adaptive": {
+              "type": "boolean",
+              "description": "是否启用基于掌握度的自适应抽题",
+              "default": true
+            },
+            "session_id": {
+              "type": "string",
+              "description": "学习会话 ID（study_session_submit 时传入）"
+            },
+            "answers": {
+              "type": "string",
+              "description": "会话作答结果（逗号分隔或 JSON，study_session_submit 时传入）"
+            }
+          }
+        },
+        "shortDescription": "启动自适应日语抽题学习会话或提交整组会话作答结算",
+        "command": "study_session_start"
       },
       {
         "commandIdentifier": "JapaneseHelperDataAndHealth",
-        "description": "数据管理与健康检查。\\n\\n参数:\\n- command (字符串, 必需): import_export_data / health_check / resource_status / jlpt_stats\\n- action (字符串, 可选): import/export（用于 import_export_data）\\n- dataset (字符串, 可选): all/wrongbook/lexicon/session\\n- format (字符串, 可选): json/csv\\n\\n调用示例:\\ntool_name=JapaneseHelper, command=import_export_data, action=export, dataset=all, format=json",
-        "example": "tool_name=JapaneseHelper, command=health_check"
+        "description": "数据管理与健康检查。\n\n参数:\n- command (字符串, 必需): import_export_data / health_check / resource_status / jlpt_stats\n- action (字符串, 可选): import/export（用于 import_export_data）\n- dataset (字符串, 可选): all/wrongbook/lexicon/session\n- format (字符串, 可选): json/csv\n\n调用示例:\\ntool_name=JapaneseHelper, command=import_export_data, action=export, dataset=all, format=json",
+        "example": "tool_name=JapaneseHelper, command=health_check",
+        "invocation": {
+          "routeKey": "command",
+          "command": "health_check",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "description": "导入导出方向（import_export_data 时使用）",
+              "enum": [
+                "import",
+                "export"
+              ]
+            },
+            "dataset": {
+              "type": "string",
+              "description": "目标数据集范围",
+              "enum": [
+                "all",
+                "wrongbook",
+                "lexicon",
+                "session"
+              ]
+            },
+            "format": {
+              "type": "string",
+              "description": "导入导出序列化格式",
+              "enum": [
+                "json",
+                "csv"
+              ]
+            },
+            "file_path": {
+              "type": "string",
+              "description": "导入或导出的目标文件路径"
+            }
+          }
+        },
+        "shortDescription": "日语学习数据导入导出、词库资源状态、JLPT 覆盖率统计与系统健康检查",
+        "command": "health_check"
       },
       {
         "commandIdentifier": "JapaneseHelperPhase2",
         "description": "Phase2结构化接口。支持 command=Lookup/KanjiInfo/JLPTCheck/ReadingAid/ParseTree（兼容小写别名 lookup_struct/kanji_info/jlpt_check/reading_aid/parse_tree）。其中 Lookup/KanjiInfo/JLPTCheck/ReadingAid 返回JSON字符串；ParseTree 返回Mermaid图。",
-        "example": "tool_name=JapaneseHelper, command=ReadingAid, text=彼女は毎朝公園を走っている。, target_level=N3"
+        "example": "tool_name=JapaneseHelper, command=ReadingAid, text=彼女は毎朝公園を走っている。, target_level=N3",
+        "invocation": {
+          "routeKey": "command",
+          "command": "Lookup",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "待分析的日语句子或文本"
+            },
+            "word": {
+              "type": "string",
+              "description": "Lookup 查词目标单词"
+            },
+            "kanji": {
+              "type": "string",
+              "description": "KanjiInfo 查询目标汉字"
+            },
+            "target_level": {
+              "type": "string",
+              "description": "ReadingAid 目标 JLPT 等级（N5-N1）",
+              "enum": [
+                "N5",
+                "N4",
+                "N3",
+                "N2",
+                "N1"
+              ]
+            },
+            "parser": {
+              "type": "string",
+              "description": "句法树解析后端",
+              "enum": [
+                "auto",
+                "ginza",
+                "heuristic"
+              ]
+            }
+          }
+        },
+        "shortDescription": "Phase2 结构化接口：输出统一 JSON 契约的查词、汉字详情、JLPT 检测、阅读助读与 Mermaid 句法树",
+        "command": "Lookup"
       },
       {
         "commandIdentifier": "JapaneseHelperPhase3",
         "description": "Phase3增强：KanjiInfo 自动回退 full-db(kd_lex)；ReadingAid 支持 level_color 分层着色；ParseTree 升级为短语分组树（NP/VP/PP/ADVP/XP）。",
-        "example": "tool_name=JapaneseHelper, command=ReadingAid, text=彼女は毎朝公園を走っている。, target_level=N3, level_color=true"
+        "example": "tool_name=JapaneseHelper, command=ReadingAid, text=彼女は毎朝公園を走っている。, target_level=N3, level_color=true",
+        "invocation": {
+          "routeKey": "command",
+          "command": "ReadingAid",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "待分析的日语文本"
+            },
+            "kanji": {
+              "type": "string",
+              "description": "待查详情的汉字字符"
+            },
+            "target_level": {
+              "type": "string",
+              "description": "目标 JLPT 等级（N5-N1）",
+              "enum": [
+                "N5",
+                "N4",
+                "N3",
+                "N2",
+                "N1"
+              ]
+            },
+            "level_color": {
+              "type": "boolean",
+              "description": "是否在 ReadingAid 中启用 JLPT 等级分层着色标记",
+              "default": true
+            },
+            "db_path": {
+              "type": "string",
+              "description": "可选自定义汉字 SQLite 数据库路径"
+            }
+          }
+        },
+        "shortDescription": "Phase3 结构化增强：支持全量 kd_lex 汉字库回退、ReadingAid 等级分层着色与短语分组句法树",
+        "command": "ReadingAid"
       },
       {
         "commandIdentifier": "JapaneseHelperPhase4",
         "description": "Phase4收口：structured命令统一meta.debug；Lookup支持compact/max_cards；ParseTree支持parse_tree_json直出结构化JSON。",
-        "example": "tool_name=JapaneseHelper, command=parse_tree_json, text=彼女は毎朝公園を走っている。"
+        "example": "tool_name=JapaneseHelper, command=parse_tree_json, text=彼女は毎朝公園を走っている。",
+        "invocation": {
+          "routeKey": "command",
+          "command": "parse_tree_json",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "待解析的日语句子文本"
+            },
+            "word": {
+              "type": "string",
+              "description": "Lookup 待查日语单词"
+            },
+            "compact": {
+              "type": "boolean",
+              "description": "是否启用紧凑输出裁剪冗余字段",
+              "default": false
+            },
+            "max_cards": {
+              "type": "integer",
+              "description": "Lookup 返回词卡最大数量"
+            },
+            "limit": {
+              "type": "integer",
+              "description": "返回词元或条目上限"
+            }
+          }
+        },
+        "shortDescription": "Phase4 结构化接口：支持紧凑词卡 Lookup 与直出结构化 JSON 句法树 (parse_tree_json)",
+        "command": "parse_tree_json"
       },
       {
         "commandIdentifier": "JapaneseHelperPhase5",
         "description": "Phase5：SchemaProbe能力探针；ReadingAid支持compact_tokens；ParseTree JSON支持include_mermaid开关。",
-        "example": "tool_name=JapaneseHelper, command=SchemaProbe"
+        "example": "tool_name=JapaneseHelper, command=SchemaProbe",
+        "invocation": {
+          "routeKey": "command",
+          "command": "JLPTCheck",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "ReadingAid 或 parse_tree_json 的输入日语文本"
+            },
+            "compact_tokens": {
+              "type": "boolean",
+              "description": "ReadingAid 是否输出紧凑 token 结构",
+              "default": false
+            },
+            "include_mermaid": {
+              "type": "boolean",
+              "description": "parse_tree_json 是否同时附带 Mermaid 图文本",
+              "default": false
+            }
+          }
+        },
+        "shortDescription": "Phase5 能力探针与精细开关：支持 SchemaProbe 契约自检、ReadingAid 紧凑分词及句法树 Mermaid 附带开关",
+        "command": "JLPTCheck"
       },
       {
         "commandIdentifier": "JapaneseHelperPhase5Hotfix",
         "description": "Phase5.1：配置与文档同步热修，确保SchemaProbe与结构化能力说明一致。",
-        "example": "tool_name=JapaneseHelper, command=SchemaProbe"
+        "example": "tool_name=JapaneseHelper, command=SchemaProbe",
+        "invocation": {
+          "tutorialOnly": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "探测当前日语插件结构化契约版本号、全部结构化命令别名及支持选项列表"
       },
       {
         "commandIdentifier": "JapaneseHelperLayeredSuite",
         "description": "六层补齐命令组（纯Python友好）。\n参数:\n- command: sentence_split | reading_enhance | syntax_enhance | semantic_enhance | teaching_assets_status\n- text/sentence/word: 依命令而定\n示例:\ntool_name=JapaneseHelper, command=sentence_split, text=彼女は毎朝公園を走っている。私は新しい語彙を増やしたい！\ntool_name=JapaneseHelper, command=teaching_assets_status",
-        "example": "tool_name=JapaneseHelper, command=semantic_enhance, text=今日はとても嬉しいです。"
+        "example": "tool_name=JapaneseHelper, command=semantic_enhance, text=今日はとても嬉しいです。",
+        "invocation": {
+          "routeKey": "command",
+          "command": "sentence_split",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "待处理的日语句子或段落文本"
+            },
+            "word": {
+              "type": "string",
+              "description": "reading_enhance 单词输入"
+            },
+            "split_backend": {
+              "type": "string",
+              "description": "分句引擎选择",
+              "enum": [
+                "auto",
+                "ja_sentence_segmenter",
+                "budoux",
+                "regex"
+              ]
+            },
+            "romaji_engine": {
+              "type": "string",
+              "description": "罗马音转换引擎",
+              "enum": [
+                "auto",
+                "pykakasi",
+                "cutlet"
+              ]
+            },
+            "parser": {
+              "type": "string",
+              "description": "句法解析器选择",
+              "enum": [
+                "auto",
+                "ginza",
+                "heuristic"
+              ]
+            },
+            "style_backend": {
+              "type": "string",
+              "description": "敬体常体语体分析后端",
+              "enum": [
+                "auto",
+                "rule",
+                "analyze-desumasu-dearu"
+              ]
+            }
+          }
+        },
+        "shortDescription": "六层纯 Python 增强套件：日文分句、读音罗马音增强、句法短语增强、语体情感语义增强与教学资产状态",
+        "command": "sentence_split"
       }
     ]
   },
@@ -134,7 +569,12 @@
       {
         "commandIdentifier": "JapaneseHelperLookup",
         "description": "日语单词词典查询与上下文消歧",
-        "aliases": ["日语查词", "查日语", "单词查询", "查询日语单词"],
+        "aliases": [
+          "日语查词",
+          "查日语",
+          "单词查询",
+          "查询日语单词"
+        ],
         "parameters": {
           "word": {
             "type": "text",
@@ -148,7 +588,12 @@
       {
         "commandIdentifier": "JapaneseHelperPhase2",
         "description": "日语句子阅读辅助与 JLPT 标注",
-        "aliases": ["日语阅读", "阅读辅助", "句子解析", "假名标注"],
+        "aliases": [
+          "日语阅读",
+          "阅读辅助",
+          "句子解析",
+          "假名标注"
+        ],
         "parameters": {
           "text": {
             "type": "text",
@@ -168,16 +613,32 @@
               "N5": "JLPT N5 入门水平"
             },
             "aliases": {
-              "N1": ["N1", "一级"],
-              "N2": ["N2", "二级"],
-              "N3": ["N3", "三级"],
-              "N4": ["N4", "四级"],
-              "N5": ["N5", "五级"]
+              "N1": [
+                "N1",
+                "一级"
+              ],
+              "N2": [
+                "N2",
+                "二级"
+              ],
+              "N3": [
+                "N3",
+                "三级"
+              ],
+              "N4": [
+                "N4",
+                "四级"
+              ],
+              "N5": [
+                "N5",
+                "五级"
+              ]
             },
             "default": "N3"
           }
         }
       }
     ]
-  }
+  },
+  "infDescription": "核心契约: 通过 command 分发日语形态素解析、词典查询、语法深析、测验错题本与分层阅读增强。核心分析组（JapaneseHelperCore）支持 analyze_sentence / tokenize / romanize / convert / normalize / add_furigana / conjugate_verb / conjugate_v2 / jlpt_tag / grammar_explain / grammar_explain_deep / phrase_pattern / pitch_accent / kanji_lookup / particle_check / style_check / style_shift / register_shift / rewrite_sentence / extract_vocab / quiz_generate / quiz_check / minimal_pair_quiz / wrongbook_add / wrongbook_list / wrongbook_stats / wrongbook_analyze / wrongbook_recommend / wrongbook_clear / review_due_list / review_submit / review_stats / progress_report / lexicon_add / lexicon_list / lexicon_reload / resource_update / reading_aid_v2 / oov_drill / sentiment；词典查询支持 lookup_word / lookup_word_json；学习会话支持 study_session_start / study_session_submit；系统状态支持 health_check / resource_status / jlpt_stats / import_export_data；结构化增强支持 Lookup / KanjiInfo / JLPTCheck / ReadingAid / ParseTree / parse_tree_json / SchemaProbe 与 sentence_split / reading_enhance / syntax_enhance / semantic_enhance / teaching_assets_status。"
 }

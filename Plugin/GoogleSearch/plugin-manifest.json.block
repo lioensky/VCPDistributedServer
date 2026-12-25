@@ -32,8 +32,24 @@
     "invocationCommands": [
       {
         "commandIdentifier": "GoogleSearch",
-        "description": "调用此工具在谷歌上执行搜索。\n参数:\n- query (字符串, 必需): 需要在谷歌上搜索的关键词。\n调用格式:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」GoogleSearch「末」,\nquery:「始」VCP插件开发「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "调用此工具在谷歌上执行搜索。\n参数:\n- query (字符串, 必需): 需要在谷歌上搜索的关键词。\n调用格式:",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」GoogleSearch「末」,\nquery:「始」VCP插件开发「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "injectCommand": false
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "Google 搜索关键词"
+            }
+          }
+        },
+        "shortDescription": "通过 Google 搜索关键词并返回网页结果摘要"
       }
     ]
   }

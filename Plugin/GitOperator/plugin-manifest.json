@@ -26,105 +26,751 @@
     "invocationCommands": [
       {
         "command": "Status",
-        "description": "查看 Git 仓库当前状态（工作区变更、暂存区状态等）。\n参数: profile (可选, 仓库配置档名称，不填使用 defaultProfile)"
+        "description": "查看 Git 仓库当前状态（工作区变更、暂存区状态等）。\n参数: profile (可选, 仓库配置档名称，不填使用 defaultProfile)",
+        "invocation": {
+          "routeKey": "command",
+          "command": "Status",
+          "injectCommand": true,
+          "numberedBatch": "command1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "profile": {
+              "type": "string",
+              "description": "仓库配置档名称（省略则用 defaultProfile）"
+            }
+          }
+        },
+        "shortDescription": "查看指定 Git 仓库当前工作区与暂存区变更状态"
       },
       {
         "command": "Log",
-        "description": "查看 Git 提交历史，返回结构化 JSON。\n参数: profile (可选), maxCount (可选, 默认20, 最大提交数), branch (可选, 指定分支)"
+        "description": "查看 Git 提交历史，返回结构化 JSON。\n参数: profile (可选), maxCount (可选, 默认20, 最大提交数), branch (可选, 指定分支)",
+        "invocation": {
+          "routeKey": "command",
+          "command": "Log",
+          "injectCommand": true,
+          "numberedBatch": "command1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "profile": {
+              "type": "string",
+              "description": "仓库配置档名称"
+            },
+            "maxCount": {
+              "type": "integer",
+              "description": "最大返回提交条数",
+              "default": 20
+            },
+            "branch": {
+              "type": "string",
+              "description": "指定查询的分支或引用名"
+            }
+          }
+        },
+        "shortDescription": "查看 Git 仓库提交历史并返回结构化日志数组"
       },
       {
         "command": "Diff",
-        "description": "查看 Git 变更差异，支持与远程分支或历史提交对比，输出自动截断。\n参数: profile (可选), target (可选, 对比目标如 upstream/main 或 HEAD~3，默认为工作区diff), maxLines (可选, 默认200)"
+        "description": "查看 Git 变更差异，支持与远程分支或历史提交对比，输出自动截断。\n参数: profile (可选), target (可选, 对比目标如 upstream/main 或 HEAD~3，默认为工作区diff), maxLines (可选, 默认200)",
+        "invocation": {
+          "routeKey": "command",
+          "command": "Diff",
+          "injectCommand": true,
+          "numberedBatch": "command1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "profile": {
+              "type": "string",
+              "description": "仓库配置档名称"
+            },
+            "target": {
+              "type": "string",
+              "description": "对比目标（如 upstream/main 或 HEAD~3，省略则查工作区变更）"
+            },
+            "maxLines": {
+              "type": "integer",
+              "description": "返回差异最大行数（超出自动截断）",
+              "default": 200
+            }
+          }
+        },
+        "shortDescription": "查看工作区或相对目标分支/提交的 Git 代码差异"
       },
       {
         "command": "BranchList",
-        "description": "列出仓库所有本地和远程分支。\n参数: profile (可选)"
+        "description": "列出仓库所有本地和远程分支。\n参数: profile (可选)",
+        "invocation": {
+          "routeKey": "command",
+          "command": "BranchList",
+          "injectCommand": true,
+          "numberedBatch": "command1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "profile": {
+              "type": "string",
+              "description": "仓库配置档名称"
+            }
+          }
+        },
+        "shortDescription": "列出仓库所有本地与远程跟踪分支"
       },
       {
         "command": "RemoteInfo",
-        "description": "查看仓库配置的远程仓库信息 (git remote -v)。\n参数: profile (可选)"
+        "description": "查看仓库配置的远程仓库信息 (git remote -v)。\n参数: profile (可选)",
+        "invocation": {
+          "routeKey": "command",
+          "command": "RemoteInfo",
+          "injectCommand": true,
+          "numberedBatch": "command1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "profile": {
+              "type": "string",
+              "description": "仓库配置档名称"
+            }
+          }
+        },
+        "shortDescription": "查看仓库配置的远程仓库地址列表（自动脱敏凭证）"
       },
       {
         "command": "StashList",
-        "description": "列出仓库所有 stash 暂存记录。\n参数: profile (可选)"
+        "description": "列出仓库所有 stash 暂存记录。\n参数: profile (可选)",
+        "invocation": {
+          "routeKey": "command",
+          "command": "StashList",
+          "injectCommand": true,
+          "numberedBatch": "command1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "profile": {
+              "type": "string",
+              "description": "仓库配置档名称"
+            }
+          }
+        },
+        "shortDescription": "列出仓库当前保存的所有 git stash 暂存条目"
       },
       {
         "command": "TagList",
-        "description": "列出仓库所有标签。\n参数: profile (可选)"
+        "description": "列出仓库所有标签。\n参数: profile (可选)",
+        "invocation": {
+          "routeKey": "command",
+          "command": "TagList",
+          "injectCommand": true,
+          "numberedBatch": "command1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "profile": {
+              "type": "string",
+              "description": "仓库配置档名称"
+            }
+          }
+        },
+        "shortDescription": "列出仓库中的所有 Git 标签"
       },
       {
         "command": "ProfileList",
-        "description": "列出 repos.json 中所有已配置的仓库 Profile 及基本信息（不含敏感凭证）。\n参数: 无"
+        "description": "列出 repos.json 中所有已配置的仓库 Profile 及基本信息（不含敏感凭证）。\n参数: 无",
+        "invocation": {
+          "routeKey": "command",
+          "command": "ProfileList",
+          "injectCommand": true,
+          "numberedBatch": "command1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "列出 repos.json 中已配置的全部仓库配置档及默认档位"
       },
       {
         "command": "Add",
-        "description": "暂存文件到 Git 索引 (git add)。\n参数: profile (可选), files (必需, 文件路径，用 . 表示全部，多个文件空格分隔)"
+        "description": "暂存文件到 Git 索引 (git add)。\n参数: profile (可选), files (必需, 文件路径，用 . 表示全部，多个文件空格分隔)",
+        "invocation": {
+          "routeKey": "command",
+          "command": "Add",
+          "injectCommand": true,
+          "numberedBatch": "command1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "files"
+          ],
+          "properties": {
+            "profile": {
+              "type": "string",
+              "description": "仓库配置档名称"
+            },
+            "files": {
+              "type": "string",
+              "description": "待暂存路径（'.' 表示全部，多文件以空格分隔）"
+            }
+          }
+        },
+        "shortDescription": "将指定文件或全部变更暂存至 Git 索引 (git add)"
       },
       {
         "command": "Commit",
-        "description": "提交暂存区变更 (git commit)。\n参数: profile (可选), message (必需, 提交信息)"
+        "description": "提交暂存区变更 (git commit)。\n参数: profile (可选), message (必需, 提交信息)",
+        "invocation": {
+          "routeKey": "command",
+          "command": "Commit",
+          "injectCommand": true,
+          "numberedBatch": "command1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "message"
+          ],
+          "properties": {
+            "profile": {
+              "type": "string",
+              "description": "仓库配置档名称"
+            },
+            "message": {
+              "type": "string",
+              "description": "Git 提交说明信息"
+            }
+          }
+        },
+        "shortDescription": "将暂存区变更提交到本地仓库历史 (git commit)"
       },
       {
         "command": "Pull",
-        "description": "从远程仓库拉取更新，默认走 repos.json 的 pull 配置(上游仓库)。\n参数: profile (可选), source (可选, 'pull'=上游仓库 或 'push'=自己仓库，默认pull)"
+        "description": "从远程仓库拉取更新，默认走 repos.json 的 pull 配置(上游仓库)。\n参数: profile (可选), source (可选, 'pull'=上游仓库 或 'push'=自己仓库，默认pull)",
+        "invocation": {
+          "routeKey": "command",
+          "command": "Pull",
+          "injectCommand": true,
+          "numberedBatch": "command1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "profile": {
+              "type": "string",
+              "description": "仓库配置档名称"
+            },
+            "source": {
+              "type": "string",
+              "description": "远端来源：pull 对应上游仓库，push 对应个人推送仓库",
+              "enum": [
+                "pull",
+                "push"
+              ],
+              "default": "pull"
+            }
+          }
+        },
+        "shortDescription": "从上游或个人远程仓库拉取并合并更新 (git pull)"
       },
       {
         "command": "Push",
-        "description": "推送本地提交到远程仓库，走 repos.json 的 push 配置，自动注入凭证。\n参数: profile (可选)"
+        "description": "推送本地提交到远程仓库，走 repos.json 的 push 配置，自动注入凭证。\n参数: profile (可选)",
+        "invocation": {
+          "routeKey": "command",
+          "command": "Push",
+          "injectCommand": true,
+          "numberedBatch": "command1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "profile": {
+              "type": "string",
+              "description": "仓库配置档名称"
+            }
+          }
+        },
+        "shortDescription": "将本地当前分支提交推送到配置的 push 远程仓库"
       },
       {
         "command": "Fetch",
-        "description": "获取远程仓库最新引用(不合并)。\n参数: profile (可选), source (可选, 'pull'=上游 或 'push'=自己仓库，默认pull)"
+        "description": "获取远程仓库最新引用(不合并)。\n参数: profile (可选), source (可选, 'pull'=上游 或 'push'=自己仓库，默认pull)",
+        "invocation": {
+          "routeKey": "command",
+          "command": "Fetch",
+          "injectCommand": true,
+          "numberedBatch": "command1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "profile": {
+              "type": "string",
+              "description": "仓库配置档名称"
+            },
+            "source": {
+              "type": "string",
+              "description": "远端来源：pull 对应上游仓库，push 对应个人推送仓库",
+              "enum": [
+                "pull",
+                "push"
+              ],
+              "default": "pull"
+            }
+          }
+        },
+        "shortDescription": "获取上游或个人远程仓库最新引用而不自动合并 (git fetch)"
       },
       {
         "command": "BranchCreate",
-        "description": "创建新的本地分支。\n参数: profile (可选), branchName (必需), startPoint (可选, 起点commit或分支名，默认HEAD)"
+        "description": "创建新的本地分支。\n参数: profile (可选), branchName (必需), startPoint (可选, 起点commit或分支名，默认HEAD)",
+        "invocation": {
+          "routeKey": "command",
+          "command": "BranchCreate",
+          "injectCommand": true,
+          "numberedBatch": "command1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "branchName"
+          ],
+          "properties": {
+            "profile": {
+              "type": "string",
+              "description": "仓库配置档名称"
+            },
+            "branchName": {
+              "type": "string",
+              "description": "新本地分支名称"
+            },
+            "startPoint": {
+              "type": "string",
+              "description": "起点提交哈希或分支名",
+              "default": "HEAD"
+            }
+          }
+        },
+        "shortDescription": "基于指定起点创建新的本地分支"
       },
       {
         "command": "Checkout",
-        "description": "切换到指定分支。\n参数: profile (可选), branch (必需)"
+        "description": "切换到指定分支。\n参数: profile (可选), branch (必需)",
+        "invocation": {
+          "routeKey": "command",
+          "command": "Checkout",
+          "injectCommand": true,
+          "numberedBatch": "command1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "branch"
+          ],
+          "properties": {
+            "profile": {
+              "type": "string",
+              "description": "仓库配置档名称"
+            },
+            "branch": {
+              "type": "string",
+              "description": "目标分支名称"
+            }
+          }
+        },
+        "shortDescription": "切换仓库当前工作分支 (git checkout)"
       },
       {
         "command": "Merge",
-        "description": "将指定分支合并到当前分支。\n参数: profile (可选), branch (必需, 源分支名)"
+        "description": "将指定分支合并到当前分支。\n参数: profile (可选), branch (必需, 源分支名)",
+        "invocation": {
+          "routeKey": "command",
+          "command": "Merge",
+          "injectCommand": true,
+          "numberedBatch": "command1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "branch"
+          ],
+          "properties": {
+            "profile": {
+              "type": "string",
+              "description": "仓库配置档名称"
+            },
+            "branch": {
+              "type": "string",
+              "description": "待合并的源分支名称"
+            }
+          }
+        },
+        "shortDescription": "将指定源分支合并入当前分支（遇冲突自动中止并列出冲突文件）"
       },
       {
         "command": "Clone",
-        "description": "克隆远程仓库到本地。\n参数: url (必需, 远程仓库URL), localPath (必需, 本地路径), profile (可选, 自动创建的Profile名)"
+        "description": "克隆远程仓库到本地。\n参数: url (必需, 远程仓库URL), localPath (必需, 本地路径), profile (可选, 自动创建的Profile名)",
+        "invocation": {
+          "routeKey": "command",
+          "command": "Clone",
+          "injectCommand": true,
+          "numberedBatch": "command1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "url",
+            "localPath"
+          ],
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "远程 Git 仓库 URL"
+            },
+            "localPath": {
+              "type": "string",
+              "description": "本地目标目录路径"
+            },
+            "profile": {
+              "type": "string",
+              "description": "克隆成功后自动登记的配置档名称"
+            }
+          }
+        },
+        "shortDescription": "克隆远程 Git 仓库到本地路径并可选注册为新 Profile"
       },
-      
       {
         "command": "ForcePush",
-        "description": "危险操作: 强制推送 (git push --force)。需要管理员验证码。\n参数: profile (可选), requireAdmin (必需, 6位验证码)"
+        "description": "危险操作: 强制推送 (git push --force)。需要管理员验证码。\n参数: profile (可选), requireAdmin (必需, 6位验证码)",
+        "invocation": {
+          "routeKey": "command",
+          "command": "ForcePush",
+          "injectCommand": true,
+          "numberedBatch": "command1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "requireAdmin"
+          ],
+          "properties": {
+            "profile": {
+              "type": "string",
+              "description": "仓库配置档名称"
+            },
+            "requireAdmin": {
+              "type": "string",
+              "description": "用户授权的 6 位动态管理员验证码"
+            }
+          }
+        },
+        "shortDescription": "凭管理员验证码执行强制推送 (git push --force)"
       },
       {
         "command": "ResetHard",
-        "description": "危险操作: 硬重置到指定提交 (git reset --hard)，未提交更改将永久丢弃。需要管理员验证码。\n参数: profile (可选), target (可选, 如HEAD~1，默认HEAD), requireAdmin (必需, 6位验证码)"
+        "description": "危险操作: 硬重置到指定提交 (git reset --hard)，未提交更改将永久丢弃。需要管理员验证码。\n参数: profile (可选), target (可选, 如HEAD~1，默认HEAD), requireAdmin (必需, 6位验证码)",
+        "invocation": {
+          "routeKey": "command",
+          "command": "ResetHard",
+          "injectCommand": true,
+          "numberedBatch": "command1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "requireAdmin"
+          ],
+          "properties": {
+            "profile": {
+              "type": "string",
+              "description": "仓库配置档名称"
+            },
+            "target": {
+              "type": "string",
+              "description": "重置目标引用或提交（如 HEAD~1）",
+              "default": "HEAD"
+            },
+            "requireAdmin": {
+              "type": "string",
+              "description": "用户授权的 6 位动态管理员验证码"
+            }
+          }
+        },
+        "shortDescription": "凭管理员验证码将当前分支硬重置到目标提交 (git reset --hard)"
       },
       {
         "command": "BranchDelete",
-        "description": "危险操作: 删除本地分支。需要管理员验证码。\n参数: profile (可选), branchName (必需), requireAdmin (必需, 6位验证码)"
+        "description": "危险操作: 删除本地分支。需要管理员验证码。\n参数: profile (可选), branchName (必需), requireAdmin (必需, 6位验证码)",
+        "invocation": {
+          "routeKey": "command",
+          "command": "BranchDelete",
+          "injectCommand": true,
+          "numberedBatch": "command1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "branchName",
+            "requireAdmin"
+          ],
+          "properties": {
+            "profile": {
+              "type": "string",
+              "description": "仓库配置档名称"
+            },
+            "branchName": {
+              "type": "string",
+              "description": "待删除的本地分支名"
+            },
+            "requireAdmin": {
+              "type": "string",
+              "description": "用户授权的 6 位动态管理员验证码"
+            }
+          }
+        },
+        "shortDescription": "凭管理员验证码强制删除指定本地分支 (git branch -D)"
       },
       {
         "command": "Rebase",
-        "description": "危险操作: 变基当前分支到指定目标。需要管理员验证码。\n参数: profile (可选), onto (必需, 变基目标), requireAdmin (必需, 6位验证码)"
+        "description": "危险操作: 变基当前分支到指定目标。需要管理员验证码。\n参数: profile (可选), onto (必需, 变基目标), requireAdmin (必需, 6位验证码)",
+        "invocation": {
+          "routeKey": "command",
+          "command": "Rebase",
+          "injectCommand": true,
+          "numberedBatch": "command1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "onto",
+            "requireAdmin"
+          ],
+          "properties": {
+            "profile": {
+              "type": "string",
+              "description": "仓库配置档名称"
+            },
+            "onto": {
+              "type": "string",
+              "description": "变基目标分支或提交引用"
+            },
+            "requireAdmin": {
+              "type": "string",
+              "description": "用户授权的 6 位动态管理员验证码"
+            }
+          }
+        },
+        "shortDescription": "凭管理员验证码将当前分支变基到目标分支（冲突时自动中止并回报）"
       },
       {
         "command": "CherryPick",
-        "description": "危险操作: 摘取指定提交应用到当前分支。需要管理员验证码。\n参数: profile (可选), commitHash (必需), requireAdmin (必需, 6位验证码)"
+        "description": "危险操作: 摘取指定提交应用到当前分支。需要管理员验证码。\n参数: profile (可选), commitHash (必需), requireAdmin (必需, 6位验证码)",
+        "invocation": {
+          "routeKey": "command",
+          "command": "CherryPick",
+          "injectCommand": true,
+          "numberedBatch": "command1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "commitHash",
+            "requireAdmin"
+          ],
+          "properties": {
+            "profile": {
+              "type": "string",
+              "description": "仓库配置档名称"
+            },
+            "commitHash": {
+              "type": "string",
+              "description": "待摘取的提交哈希"
+            },
+            "requireAdmin": {
+              "type": "string",
+              "description": "用户授权的 6 位动态管理员验证码"
+            }
+          }
+        },
+        "shortDescription": "凭管理员验证码摘取指定提交应用到当前分支 (git cherry-pick)"
       },
       {
         "command": "ProfileAdd",
-        "description": "向 repos.json 添加新的仓库配置档。\n参数: profileName (必需), localPath (必需), pushUrl (可选), pushRemote (可选,默认origin), pushBranch (可选,默认main), pullUrl (可选), pullRemote (可选,默认upstream), pullBranch (可选,默认main), email (可选), username (可选), token (可选), mergeStrategy (可选,默认merge)"
+        "description": "向 repos.json 添加新的仓库配置档。\n参数: profileName (必需), localPath (必需), pushUrl (可选), pushRemote (可选,默认origin), pushBranch (可选,默认main), pullUrl (可选), pullRemote (可选,默认upstream), pullBranch (可选,默认main), email (可选), username (可选), token (可选), mergeStrategy (可选,默认merge)",
+        "invocation": {
+          "routeKey": "command",
+          "command": "ProfileAdd",
+          "injectCommand": true,
+          "numberedBatch": "command1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "profileName",
+            "localPath"
+          ],
+          "properties": {
+            "profileName": {
+              "type": "string",
+              "description": "仓库配置档唯一名称"
+            },
+            "localPath": {
+              "type": "string",
+              "description": "本地 Git 仓库绝对路径"
+            },
+            "pushUrl": {
+              "type": "string",
+              "description": "推送远程仓库 URL"
+            },
+            "pushRemote": {
+              "type": "string",
+              "description": "推送远程别名",
+              "default": "origin"
+            },
+            "pushBranch": {
+              "type": "string",
+              "description": "推送目标分支名",
+              "default": "main"
+            },
+            "pullUrl": {
+              "type": "string",
+              "description": "拉取上游仓库 URL"
+            },
+            "pullRemote": {
+              "type": "string",
+              "description": "拉取远程别名",
+              "default": "upstream"
+            },
+            "pullBranch": {
+              "type": "string",
+              "description": "拉取上游分支名",
+              "default": "main"
+            },
+            "email": {
+              "type": "string",
+              "description": "Git 提交邮箱"
+            },
+            "username": {
+              "type": "string",
+              "description": "Git 提交用户名"
+            },
+            "token": {
+              "type": "string",
+              "description": "远程仓库访问令牌（输出日志时自动脱敏）"
+            },
+            "mergeStrategy": {
+              "type": "string",
+              "description": "合并策略",
+              "default": "merge"
+            }
+          }
+        },
+        "shortDescription": "在 repos.json 中新增 Git 仓库配置档并自动同步远端地址"
       },
       {
         "command": "ProfileEdit",
-        "description": "编辑 repos.json 中已有的配置档字段，只传需要修改的字段即可。\n参数: profileName (必需), 其他字段同 ProfileAdd"
+        "description": "编辑 repos.json 中已有的配置档字段，只传需要修改的字段即可。\n参数: profileName (必需), 其他字段同 ProfileAdd",
+        "invocation": {
+          "routeKey": "command",
+          "command": "ProfileEdit",
+          "injectCommand": true,
+          "numberedBatch": "command1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "profileName"
+          ],
+          "properties": {
+            "profileName": {
+              "type": "string",
+              "description": "仓库配置档唯一名称"
+            },
+            "localPath": {
+              "type": "string",
+              "description": "更新后的本地 Git 仓库路径"
+            },
+            "pushUrl": {
+              "type": "string",
+              "description": "推送远程仓库 URL"
+            },
+            "pushRemote": {
+              "type": "string",
+              "description": "推送远程别名",
+              "default": "origin"
+            },
+            "pushBranch": {
+              "type": "string",
+              "description": "推送目标分支名",
+              "default": "main"
+            },
+            "pullUrl": {
+              "type": "string",
+              "description": "拉取上游仓库 URL"
+            },
+            "pullRemote": {
+              "type": "string",
+              "description": "拉取远程别名",
+              "default": "upstream"
+            },
+            "pullBranch": {
+              "type": "string",
+              "description": "拉取上游分支名",
+              "default": "main"
+            },
+            "email": {
+              "type": "string",
+              "description": "Git 提交邮箱"
+            },
+            "username": {
+              "type": "string",
+              "description": "Git 提交用户名"
+            },
+            "token": {
+              "type": "string",
+              "description": "远程仓库访问令牌（输出日志时自动脱敏）"
+            },
+            "mergeStrategy": {
+              "type": "string",
+              "description": "合并策略",
+              "default": "merge"
+            }
+          }
+        },
+        "shortDescription": "增量更新 repos.json 中已有仓库配置档的指定字段"
       },
       {
         "command": "ProfileRemove",
-        "description": "从 repos.json 中删除一个仓库配置档。\n参数: profileName (必需)"
+        "description": "从 repos.json 中删除一个仓库配置档。\n参数: profileName (必需)",
+        "invocation": {
+          "routeKey": "command",
+          "command": "ProfileRemove",
+          "injectCommand": true,
+          "numberedBatch": "command1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "profileName"
+          ],
+          "properties": {
+            "profileName": {
+              "type": "string",
+              "description": "待移除的仓库配置档名称"
+            }
+          }
+        },
+        "shortDescription": "从 repos.json 中移除指定的仓库配置档记录"
       }
     ]
-  }
+  },
+  "infDescription": "核心契约: 仓库目标通过 `repos.json` 配置档 `profile` 定位（省略时采用 `defaultProfile`）；`Pull` 与 `Fetch` 默认读取上游 `source='pull'`（`upstream`），拉取自身推送远端时传 `source='push'`；高风险改写历史操作（`ForcePush, ResetHard, BranchDelete, Rebase, CherryPick`）需传入用户授权的 6 位动态验证码 `requireAdmin`；支持 `command1/files1, command2/message2...` 串行批处理并自动继承顶层 `profile`。"
 }

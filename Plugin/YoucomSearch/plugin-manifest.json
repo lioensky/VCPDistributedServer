@@ -21,8 +21,47 @@
     "invocationCommands": [
       {
         "commandIdentifier": "YoucomSearch",
-        "description": "调用此工具使用 You.com API 进行网络搜索，返回网页及新闻结果。重要提示：请优先使用中文词作为检索词，并带上即时信息（如当前年份、月份等）进行检索，以获得更准确的结果。请在您的回复中，使用以下精确格式来请求搜索，确保所有参数值都用「始」和「末」准确包裹：\n\n\n重要提示给AI：\n当此工具执行完毕后，您将收到包含搜索结果的JSON对象。请基于这些结果回答用户的问题或完成相关任务。\n请优先使用中文词作为检索词，并带上即时信息（如当前年份、月份等）进行检索，以获得更准确的结果。",
-        "example": "```text\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」YoucomSearch「末」,\nquery:「始」最近一周的AI技术进展「末」,\ncount:「始」5「末」,\nfreshness:「始」week「末」\n<<<[END_TOOL_REQUEST]>>>\n```"
+        "description": "调用此工具使用 You.com API 进行网络搜索，返回网页及新闻结果。重要提示：请优先使用中文词作为检索词，并带上即时信息（如当前年份、月份等）进行检索，以获得更准确的结果。请在您的回复中，使用以下精确格式来请求搜索，确保所有参数值都用「始」和「末」准确包裹：\n\n重要提示给AI：\n当此工具执行完毕后，您将收到包含搜索结果的JSON对象。请基于这些结果回答用户的问题或完成相关任务。\n请优先使用中文词作为检索词，并带上即时信息（如当前年份、月份等）进行检索，以获得更准确的结果。",
+        "example": "```text\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」YoucomSearch「末」,\nquery:「始」最近一周的AI技术进展「末」,\ncount:「始」5「末」,\nfreshness:「始」week「末」\n<<<[END_TOOL_REQUEST]>>>\n```",
+        "invocation": {
+          "injectCommand": false
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "搜索查询词（支持用 '||' 分隔多个子查询并发检索）"
+            },
+            "count": {
+              "type": "integer",
+              "description": "每个查询返回条数上限（1-20）",
+              "default": 10
+            },
+            "freshness": {
+              "type": "string",
+              "description": "结果时效范围",
+              "enum": [
+                "day",
+                "week",
+                "month",
+                "year"
+              ]
+            },
+            "country": {
+              "type": "string",
+              "description": "国家或地区代码（如 CN, US, JP）"
+            },
+            "language": {
+              "type": "string",
+              "description": "结果语言代码（如 zh, en, ja）"
+            }
+          }
+        },
+        "shortDescription": "调用 You.com API 检索网页与新闻摘要（支持 || 分隔多查询并发搜索与时效过滤）"
       }
     ]
   },
@@ -38,7 +77,11 @@
       {
         "commandIdentifier": "YoucomSearch",
         "description": "执行 You.com 综合网络搜索",
-        "aliases": ["You搜索", "Youcom", "优搜"],
+        "aliases": [
+          "You搜索",
+          "Youcom",
+          "优搜"
+        ],
         "parameters": {
           "query": {
             "type": "text",
@@ -59,18 +102,43 @@
               "all": "不限发布时间（全部历史结果）"
             },
             "aliases": {
-              "day": ["一天内", "24小时", "今日", "最新"],
-              "week": ["一周内", "最近一周", "本周"],
-              "month": ["一月内", "最近一月", "本月"],
-              "year": ["一年内", "最近一年", "本年"],
-              "all": ["不限", "全部"]
+              "day": [
+                "一天内",
+                "24小时",
+                "今日",
+                "最新"
+              ],
+              "week": [
+                "一周内",
+                "最近一周",
+                "本周"
+              ],
+              "month": [
+                "一月内",
+                "最近一月",
+                "本月"
+              ],
+              "year": [
+                "一年内",
+                "最近一年",
+                "本年"
+              ],
+              "all": [
+                "不限",
+                "全部"
+              ]
             },
             "default": "all"
           },
           "count": {
             "type": "text",
             "source": "constraints",
-            "prefixes": ["条数", "数量", "返回", "条"],
+            "prefixes": [
+              "条数",
+              "数量",
+              "返回",
+              "条"
+            ],
             "maxLength": 3
           }
         }

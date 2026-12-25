@@ -62,7 +62,49 @@
             "type": "boolean",
             "description": "为 true 时仅返回写入预览，不修改 Anki。"
           }
-        ]
+        ],
+        "invocation": {
+          "routeKey": "command",
+          "command": "anki_add_note",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "fields"
+          ],
+          "properties": {
+            "fields": {
+              "type": "object",
+              "description": "笔记字段键值对对象（或 JSON 字符串，如 {\"Front\":\"...\",\"Back\":\"...\"}）"
+            },
+            "deck": {
+              "type": "string",
+              "default": "Default",
+              "description": "目标牌组名称（默认 Default）"
+            },
+            "model": {
+              "type": "string",
+              "default": "Basic",
+              "description": "笔记模板名称（默认 Basic）"
+            },
+            "tags": {
+              "type": "array",
+              "description": "附加标签数组或逗号分隔标签字符串"
+            },
+            "allowDuplicate": {
+              "type": "boolean",
+              "default": false,
+              "description": "是否允许创建重复首字段笔记"
+            },
+            "dryRun": {
+              "type": "boolean",
+              "default": false,
+              "description": "是否仅预演请求负载而不实际写入 Anki"
+            }
+          }
+        },
+        "shortDescription": "向指定 Anki 牌组与笔记模板添加新卡片笔记"
       },
       {
         "command": "anki_update_note",
@@ -83,7 +125,35 @@
             "type": "boolean",
             "description": "为 true 时仅返回写入预览，不修改 Anki。"
           }
-        ]
+        ],
+        "invocation": {
+          "routeKey": "command",
+          "command": "anki_update_note",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "note_id",
+            "fields"
+          ],
+          "properties": {
+            "note_id": {
+              "type": "integer",
+              "description": "目标 Anki 笔记唯一 ID"
+            },
+            "fields": {
+              "type": "object",
+              "description": "待更新的笔记字段键值对对象或 JSON 字符串"
+            },
+            "dryRun": {
+              "type": "boolean",
+              "default": false,
+              "description": "是否仅预演而不实际修改"
+            }
+          }
+        },
+        "shortDescription": "按 note_id 更新现有 Anki 笔记的字段内容"
       },
       {
         "command": "anki_suspend",
@@ -104,7 +174,35 @@
             "type": "boolean",
             "description": "为 true 时仅返回操作预览，不修改 Anki。"
           }
-        ]
+        ],
+        "invocation": {
+          "routeKey": "command",
+          "command": "anki_suspend",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "card_ids"
+          ],
+          "properties": {
+            "card_ids": {
+              "type": "array",
+              "description": "目标卡片 ID 数组（或逗号分隔 ID 字符串）"
+            },
+            "suspend": {
+              "type": "boolean",
+              "default": true,
+              "description": "设为 true 挂起卡片，false 取消挂起恢复复习"
+            },
+            "dryRun": {
+              "type": "boolean",
+              "default": false,
+              "description": "是否仅预演而不实际执行"
+            }
+          }
+        },
+        "shortDescription": "批量挂起或恢复指定 Anki 卡片"
       },
       {
         "command": "anki_reschedule",
@@ -125,8 +223,37 @@
             "type": "boolean",
             "description": "为 true 时仅返回操作预览，不修改 Anki。"
           }
-        ]
+        ],
+        "invocation": {
+          "routeKey": "command",
+          "command": "anki_reschedule",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "card_ids"
+          ],
+          "properties": {
+            "card_ids": {
+              "type": "array",
+              "description": "目标卡片 ID 数组（或逗号分隔 ID 字符串）"
+            },
+            "days": {
+              "type": "integer",
+              "default": 0,
+              "description": "距今多少天后到期复习（0 表示今日到期）"
+            },
+            "dryRun": {
+              "type": "boolean",
+              "default": false,
+              "description": "是否仅预演而不实际调度"
+            }
+          }
+        },
+        "shortDescription": "重新设定指定 Anki 卡片的到期复习天数间隔"
       }
     ]
-  }
+  },
+  "infDescription": "核心契约: 通过 AnkiConnect 接口写入或调度卡片；所有子命令均支持 dryRun=true 预演变更。"
 }

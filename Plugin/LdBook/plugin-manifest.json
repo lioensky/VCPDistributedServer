@@ -50,19 +50,131 @@
     "invocationCommands": [
       {
         "commandIdentifier": "SearchBooks",
-        "description": "检索图书目录。自动聚合去重同名图书的所有可用格式（如 epub, pdf, mobi, txt 等），并提供最佳 MD5 标识供决策。\n参数:\n- query (字符串, 必需): 检索关键词，如书名、作者或 ISBN 编号。\n- format (字符串, 可选): 指定目标文件格式过滤（例如 'epub', 'pdf', 'mobi', 'txt', 'azw3'）。留空则展示全部可用格式。\n- searchField (字符串, 可选, 默认'def'): 检索匹配字段。可选值: 'def' (综合默认/模糊搜索), 'title' (按书名精确或前缀匹配), 'author' (按作者匹配), 'isbn' (按国际标准书号精确匹配)。\n- count (整数, 可选, 默认10): 最大返回的去重图书数量。\n调用格式:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」LdBook「末」,\ncommand:「始」SearchBooks「末」,\nquery:「始」刘慈欣「末」,\nsearchField:「始」author「末」,\nformat:「始」epub「末」,\ncount:「始」5「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "检索图书目录。自动聚合去重同名图书的所有可用格式（如 epub, pdf, mobi, txt 等），并提供最佳 MD5 标识供决策。\n参数:\n- query (字符串, 必需): 检索关键词，如书名、作者或 ISBN 编号。\n- format (字符串, 可选): 指定目标文件格式过滤（例如 'epub', 'pdf', 'mobi', 'txt', 'azw3'）。留空则展示全部可用格式。\n- searchField (字符串, 可选, 默认'def'): 检索匹配字段。可选值: 'def' (综合默认/模糊搜索), 'title' (按书名精确或前缀匹配), 'author' (按作者匹配), 'isbn' (按国际标准书号精确匹配)。\n- count (整数, 可选, 默认10): 最大返回的去重图书数量。\n调用格式:",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」LdBook「末」,\ncommand:「始」SearchBooks「末」,\nquery:「始」刘慈欣「末」,\nsearchField:「始」author「末」,\nformat:「始」epub「末」,\ncount:「始」5「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "SearchBooks",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "书名、作者或 ISBN 检索词"
+            },
+            "format": {
+              "type": "string",
+              "description": "可选目标格式过滤（如 epub、pdf、mobi、txt、azw3）"
+            },
+            "searchField": {
+              "type": "string",
+              "enum": [
+                "def",
+                "title",
+                "author",
+                "isbn"
+              ],
+              "default": "def",
+              "description": "检索匹配字段"
+            },
+            "count": {
+              "type": "integer",
+              "default": 10,
+              "description": "最大返回去重图书条数"
+            }
+          }
+        },
+        "shortDescription": "跨镜像检索并聚合去重图书目录、可用格式（epub/pdf/mobi/txt）与优选 MD5",
+        "command": "SearchBooks"
       },
       {
         "commandIdentifier": "DownloadBook",
-        "description": "直接凭书名和格式一步完成图书检索、加权排序和高速下载落盘（最常用的一键获取工具）。\n参数:\n- title (字符串, 必需): 要下载的书籍名称（例如 '三体 Ⅲ'、'Effective Java'）。\n- format (字符串, 可选, 默认'epub'): 目标文件格式（例如 'epub', 'pdf', 'mobi', 'txt' 等）。\n- searchField (字符串, 可选, 默认'title'): 检索匹配字段。可选值: 'title', 'def', 'author', 'isbn'。\n- outputDir (字符串, 可选, 默认'./downloads'): 本地文件落盘保存目录。\n调用格式:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」LdBook「末」,\ncommand:「始」DownloadBook「末」,\ntitle:「始」三体 Ⅲ「末」,\nformat:「始」epub「末」,\noutputDir:「始」./downloads「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "直接凭书名和格式一步完成图书检索、加权排序和高速下载落盘（最常用的一键获取工具）。\n参数:\n- title (字符串, 必需): 要下载的书籍名称（例如 '三体 Ⅲ'、'Effective Java'）。\n- format (字符串, 可选, 默认'epub'): 目标文件格式（例如 'epub', 'pdf', 'mobi', 'txt' 等）。\n- searchField (字符串, 可选, 默认'title'): 检索匹配字段。可选值: 'title', 'def', 'author', 'isbn'。\n- outputDir (字符串, 可选, 默认'./downloads'): 本地文件落盘保存目录。\n调用格式:",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」LdBook「末」,\ncommand:「始」DownloadBook「末」,\ntitle:「始」三体 Ⅲ「末」,\nformat:「始」epub「末」,\noutputDir:「始」./downloads「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "DownloadBook",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "title"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "description": "待下载书籍名称"
+            },
+            "format": {
+              "type": "string",
+              "default": "epub",
+              "description": "目标文件格式（默认 epub）"
+            },
+            "searchField": {
+              "type": "string",
+              "enum": [
+                "title",
+                "def",
+                "author",
+                "isbn"
+              ],
+              "default": "title",
+              "description": "检索匹配字段"
+            },
+            "outputDir": {
+              "type": "string",
+              "default": "./downloads",
+              "description": "本地落盘保存目录"
+            }
+          }
+        },
+        "shortDescription": "凭书名与目标格式一步完成检索优选与分块高速下载落盘",
+        "command": "DownloadBook"
       },
       {
         "commandIdentifier": "DownloadByMD5",
-        "description": "已知具体图书文件的 32 位 MD5 哈希时的底层高速断点下载。支持 Range 分块加速、网络抖动自愈重试和严格格式防挂羊头校验。\n参数:\n- md5 (字符串, 必需): 图书文件的 32 位 MD5 哈希。\n- title (字符串, 可选): 保存文件时使用的书名（留空则默认以 md5 命名）。\n- format (字符串, 可选): 预期文件格式（例如 'epub', 'pdf'）。若实际文件格式与预期不符将安全拒绝下载。\n- outputDir (字符串, 可选, 默认'./downloads'): 本地保存目录。\n调用格式:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」LdBook「末」,\ncommand:「始」DownloadByMD5「末」,\nmd5:「始」51ab5c04ec6963438e2300766efee00d「末」,\ntitle:「始」流浪地球「末」,\nformat:「始」epub「末」,\noutputDir:「始」./downloads「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "已知具体图书文件的 32 位 MD5 哈希时的底层高速断点下载。支持 Range 分块加速、网络抖动自愈重试和严格格式防挂羊头校验。\n参数:\n- md5 (字符串, 必需): 图书文件的 32 位 MD5 哈希。\n- title (字符串, 可选): 保存文件时使用的书名（留空则默认以 md5 命名）。\n- format (字符串, 可选): 预期文件格式（例如 'epub', 'pdf'）。若实际文件格式与预期不符将安全拒绝下载。\n- outputDir (字符串, 可选, 默认'./downloads'): 本地保存目录。\n调用格式:",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」LdBook「末」,\ncommand:「始」DownloadByMD5「末」,\nmd5:「始」51ab5c04ec6963438e2300766efee00d「末」,\ntitle:「始」流浪地球「末」,\nformat:「始」epub「末」,\noutputDir:「始」./downloads「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "DownloadByMD5",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "md5"
+          ],
+          "properties": {
+            "md5": {
+              "type": "string",
+              "description": "图书文件的 32 位 MD5 哈希值"
+            },
+            "title": {
+              "type": "string",
+              "description": "可选保存文件名（省略时以 MD5 命名）"
+            },
+            "format": {
+              "type": "string",
+              "description": "可选预期格式校验（如 epub、pdf）"
+            },
+            "outputDir": {
+              "type": "string",
+              "default": "./downloads",
+              "description": "本地落盘保存目录"
+            }
+          }
+        },
+        "shortDescription": "凭 32 位图书文件 MD5 执行带格式防伪校验的 Range 分块断点下载",
+        "command": "DownloadByMD5"
       }
     ]
-  }
+  },
+  "infDescription": "核心契约: 按书名/作者/ISBN 探索可用版本与 MD5 时调 `SearchBooks(query, searchField?, format?, count?)`；直接按书名一键优选下载落盘调 `DownloadBook(title, format?, outputDir?)`；已知精确 32 位 MD5 时调 `DownloadByMD5(md5, title?, format?, outputDir?)` 高速断点下载。"
 }

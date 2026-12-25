@@ -31,17 +31,55 @@
       {
         "command": "status",
         "description": "查看 VCPQQBotServer 连接状态、最近消息与配置摘要。仅用于排障，不用于正常聊天回复。注意：QQ 单聊/群聊回复都不需要工具调用，AI 只需正常输出自然语言；插件会自动把非流式回复拆分为 QQ 文本与图片消息发回用户。",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」VCPQQBotServer「末」,\ncommand:「始」status「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」VCPQQBotServer「末」,\ncommand:「始」status「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "status",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "查看 VCPQQBotServer 网关连接状态、最近收发消息与配置摘要"
       },
       {
         "command": "broadcast_to_groups",
         "description": "主动向 QQ 群发消息（不是回复用户，是 AI 自己发起，如早报/提醒/通知）。\n- content(必需): 消息内容，纯文本\n推送目标：默认发给所有“自动注册的群”(bot收到过消息的群会被自动记录)；也可在 config.env 的 QQBotBroadcastGroups 指定固定群 openid 列表(逗号分隔)，配置了就只发给这些群。",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」VCPQQBotServer「末」,\ncommand:「始」broadcast_to_groups「末」,\ncontent:「始」早上好！今天是2026年6月27日，祝大家工作顺利～「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」VCPQQBotServer「末」,\ncommand:「始」broadcast_to_groups「末」,\ncontent:「始」早上好！今天是2026年6月27日，祝大家工作顺利～「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "broadcast_to_groups",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "content"
+          ],
+          "properties": {
+            "content": {
+              "type": "string",
+              "description": "待广播发送到目标 QQ 群的纯文本内容"
+            }
+          }
+        },
+        "shortDescription": "主动向所有已注册或指定白名单 QQ 群推送纯文本广播消息"
       },
       {
         "command": "broadcast_draft_file",
         "description": "读取固定草稿文件（绝对路径 <VCP根目录>/Plugin/VCPQQBotServer/draft_morning_brief.txt）的内容，发送到所有已注册QQ群。无需任何参数，用于两步式早报流程的第二步（发送）——第一步要先用别的工具（如 ServerFileOperator/DevFileOperator 的 WriteFile）把早报文案写入该绝对路径文件，这一步只管发送，不管撰写。\n⚠️ 两步必须分在【不同的两轮AI消息】里：第一轮只调用WriteFile、等结果真正返回；第二轮再调用broadcast_draft_file。绝对不能在同一轮消息里把WriteFile和broadcast_draft_file一起发出——VCP对同一轮内的多个工具调用是并发执行的(Promise.all)，写文件和读文件会赛跑，读可能先于写完成而报ENOENT找不到文件。",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」VCPQQBotServer「末」,\ncommand:「始」broadcast_draft_file「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」VCPQQBotServer「末」,\ncommand:「始」broadcast_draft_file「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "broadcast_draft_file",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "读取预落盘的 draft_morning_brief.txt 草稿文件并广播发送至目标 QQ 群（须在写文件下一轮调用）"
       }
     ],
     "services": [
@@ -176,5 +214,6 @@
     "QQBotImageVariantSpecs": "探测的spec候选,逗号分隔。",
     "QQBotImageProbeMaxCandidates": "探测最多额外候选数。",
     "QQBotInboundEventAudit": "入站事件审计,默认关闭,脱敏记录事件结构。"
-  }
+  },
+  "infDescription": "核心契约: QQ 单聊与群聊被动回复由网关自动拆分为文本与图片回传（无需调工具）；主动排障查状态调 `status()`；单轮主动群推短消息调 `broadcast_to_groups(content)`；长篇早报采用跨轮两步流——前一轮先用文件写入工具落盘 `Plugin/VCPQQBotServer/draft_morning_brief.txt` 并等待回执，下一轮再单独调 `broadcast_draft_file()` 广播。"
 }

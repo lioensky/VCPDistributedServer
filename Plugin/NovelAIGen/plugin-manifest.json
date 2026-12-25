@@ -6,8 +6,14 @@
   "description": "NovelAI 六端点多渠道全参数网关。",
   "author": "VCP-Assistant; infinite-vector",
   "pluginType": "synchronous",
-  "entryPoint": { "type": "nodejs", "command": "node NovelAIGen.js" },
-  "communication": { "protocol": "stdio", "timeout": 300000 },
+  "entryPoint": {
+    "type": "nodejs",
+    "command": "node NovelAIGen.js"
+  },
+  "communication": {
+    "protocol": "stdio",
+    "timeout": 300000
+  },
   "configSchema": {
     "NOVELAI_API_KEY": {
       "type": "string",
@@ -183,42 +189,485 @@
       {
         "commandIdentifier": "NovelAIGenerate",
         "description": "文生图。必需 prompt；可选 model、resolution、steps、scale、sampler、noise_schedule、seed、n_samples(1-4)、uc、vibe、characters。示例使用 command=generate。返回后用 img 标签展示。",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」NovelAIGen「末」,\ncommand:「始」generate「末」,\nprompt:「始」1girl, blue eyes「末」,\nresolution:「始」1024x1024「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」NovelAIGen「末」,\ncommand:「始」generate「末」,\nprompt:「始」1girl, blue eyes「末」,\nresolution:「始」1024x1024「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "generate",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "prompt"
+          ],
+          "properties": {
+            "prompt": {
+              "type": "string",
+              "description": "英文标签式正向提示词（支持权重语法与多角色协同）"
+            },
+            "model": {
+              "type": "string",
+              "description": "NovelAI 模型名称或配置别名（如 nai-diffusion-4-5-full）"
+            },
+            "resolution": {
+              "type": "string",
+              "description": "图像尺寸规格（如 832x1216, 1216x832, 1024x1024）"
+            },
+            "steps": {
+              "type": "integer",
+              "description": "采样步数（1-50）"
+            },
+            "scale": {
+              "type": "number",
+              "description": "提示词引导系数 CFG Scale（0-20）"
+            },
+            "cfg_rescale": {
+              "type": "number",
+              "description": "CFG Rescale 修正系数（0-1）",
+              "default": 0
+            },
+            "sampler": {
+              "type": "string",
+              "description": "采样器名称（如 k_euler_ancestral, k_dpmpp_2s_ancestral）"
+            },
+            "noise_schedule": {
+              "type": "string",
+              "description": "噪声调度策略（如 karras, native, exponential）"
+            },
+            "seed": {
+              "type": "integer",
+              "description": "随机种子（省略则随机生成）"
+            },
+            "n_samples": {
+              "type": "integer",
+              "description": "单次生成张数（1-4）",
+              "default": 1
+            },
+            "uc": {
+              "type": "string",
+              "description": "反向提示词 (Undesired Content)"
+            },
+            "vibe": {
+              "type": "array",
+              "description": "Vibe Transfer 参考项数组（V4/V4.5 支持，最多 16 项）",
+              "items": {
+                "type": "object"
+              }
+            },
+            "characters": {
+              "type": "array",
+              "description": "V4 多角色独立提示词与坐标数组 [{prompt, uc, x, y}]",
+              "items": {
+                "type": "object"
+              }
+            },
+            "showbase64": {
+              "type": "boolean",
+              "description": "是否在回执中附带 Base64 图像供多模态直读",
+              "default": false
+            }
+          }
+        },
+        "shortDescription": "调用 NovelAI 模型执行文生图（支持 V4 多角色坐标与 Vibe Transfer）",
+        "command": "generate"
       },
       {
         "commandIdentifier": "NovelAIImg2Img",
         "description": "图生图。必需 image；可选 prompt、model、resolution、strength(0.01-0.99，默认0.7)、noise(0-0.99，默认0)。返回后用 <img src=\"URL\" width=\"300\"> 展示。",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」NovelAIGen「末」,\ncommand:「始」img2img「末」,\nimage:「始」path/to/image.png「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」NovelAIGen「末」,\ncommand:「始」img2img「末」,\nimage:「始」path/to/image.png「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "img2img",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "image"
+          ],
+          "properties": {
+            "image": {
+              "type": "string",
+              "description": "源图片路径、HTTP(S) URL 或 data:image Base64"
+            },
+            "prompt": {
+              "type": "string",
+              "description": "英文标签式正向提示词（支持权重语法与多角色协同）"
+            },
+            "model": {
+              "type": "string",
+              "description": "NovelAI 模型名称或配置别名（如 nai-diffusion-4-5-full）"
+            },
+            "resolution": {
+              "type": "string",
+              "description": "图像尺寸规格（如 832x1216, 1216x832, 1024x1024）"
+            },
+            "steps": {
+              "type": "integer",
+              "description": "采样步数（1-50）"
+            },
+            "scale": {
+              "type": "number",
+              "description": "提示词引导系数 CFG Scale（0-20）"
+            },
+            "cfg_rescale": {
+              "type": "number",
+              "description": "CFG Rescale 修正系数（0-1）",
+              "default": 0
+            },
+            "sampler": {
+              "type": "string",
+              "description": "采样器名称（如 k_euler_ancestral, k_dpmpp_2s_ancestral）"
+            },
+            "noise_schedule": {
+              "type": "string",
+              "description": "噪声调度策略（如 karras, native, exponential）"
+            },
+            "seed": {
+              "type": "integer",
+              "description": "随机种子（省略则随机生成）"
+            },
+            "n_samples": {
+              "type": "integer",
+              "description": "单次生成张数（1-4）",
+              "default": 1
+            },
+            "uc": {
+              "type": "string",
+              "description": "反向提示词 (Undesired Content)"
+            },
+            "vibe": {
+              "type": "array",
+              "description": "Vibe Transfer 参考项数组（V4/V4.5 支持，最多 16 项）",
+              "items": {
+                "type": "object"
+              }
+            },
+            "characters": {
+              "type": "array",
+              "description": "V4 多角色独立提示词与坐标数组 [{prompt, uc, x, y}]",
+              "items": {
+                "type": "object"
+              }
+            },
+            "showbase64": {
+              "type": "boolean",
+              "description": "是否在回执中附带 Base64 图像供多模态直读",
+              "default": false
+            },
+            "strength": {
+              "type": "number",
+              "description": "重绘幅度（0.01-0.99）",
+              "default": 0.7
+            },
+            "noise": {
+              "type": "number",
+              "description": "附加噪声强度（0-0.99）",
+              "default": 0
+            }
+          }
+        },
+        "shortDescription": "基于参考图片执行 NovelAI 图生图风格重绘",
+        "command": "img2img"
       },
       {
         "commandIdentifier": "NovelAIInpaint",
         "description": "局部重绘。必需 image、mask；action 固定使用 infill。本命令会自动切换到对应的 inpainting 专用模型；没有变体时沿版本链降级并告知。可选 prompt、model、strength、noise、add_original_image。角色 prompt 支持 source#动作 / target#动作 / mutual#动作。返回后用 <img src=\"URL\" width=\"300\"> 展示。",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」NovelAIGen「末」,\ncommand:「始」inpaint「末」,\nimage:「始」input.png「末」,\nmask:「始」mask.png「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」NovelAIGen「末」,\ncommand:「始」inpaint「末」,\nimage:「始」input.png「末」,\nmask:「始」mask.png「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "inpaint",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "image",
+            "mask"
+          ],
+          "properties": {
+            "image": {
+              "type": "string",
+              "description": "源图片路径、URL 或 data:image Base64"
+            },
+            "mask": {
+              "type": "string",
+              "description": "局部重绘蒙版图（白色为重绘区，黑色为保留区）"
+            },
+            "prompt": {
+              "type": "string",
+              "description": "英文标签式正向提示词（支持权重语法与多角色协同）"
+            },
+            "model": {
+              "type": "string",
+              "description": "NovelAI 模型名称或配置别名（如 nai-diffusion-4-5-full）"
+            },
+            "resolution": {
+              "type": "string",
+              "description": "图像尺寸规格（如 832x1216, 1216x832, 1024x1024）"
+            },
+            "steps": {
+              "type": "integer",
+              "description": "采样步数（1-50）"
+            },
+            "scale": {
+              "type": "number",
+              "description": "提示词引导系数 CFG Scale（0-20）"
+            },
+            "cfg_rescale": {
+              "type": "number",
+              "description": "CFG Rescale 修正系数（0-1）",
+              "default": 0
+            },
+            "sampler": {
+              "type": "string",
+              "description": "采样器名称（如 k_euler_ancestral, k_dpmpp_2s_ancestral）"
+            },
+            "noise_schedule": {
+              "type": "string",
+              "description": "噪声调度策略（如 karras, native, exponential）"
+            },
+            "seed": {
+              "type": "integer",
+              "description": "随机种子（省略则随机生成）"
+            },
+            "n_samples": {
+              "type": "integer",
+              "description": "单次生成张数（1-4）",
+              "default": 1
+            },
+            "uc": {
+              "type": "string",
+              "description": "反向提示词 (Undesired Content)"
+            },
+            "vibe": {
+              "type": "array",
+              "description": "Vibe Transfer 参考项数组（V4/V4.5 支持，最多 16 项）",
+              "items": {
+                "type": "object"
+              }
+            },
+            "characters": {
+              "type": "array",
+              "description": "V4 多角色独立提示词与坐标数组 [{prompt, uc, x, y}]",
+              "items": {
+                "type": "object"
+              }
+            },
+            "showbase64": {
+              "type": "boolean",
+              "description": "是否在回执中附带 Base64 图像供多模态直读",
+              "default": false
+            },
+            "strength": {
+              "type": "number",
+              "description": "局部重绘强度（0.01-0.99）",
+              "default": 0.7
+            },
+            "noise": {
+              "type": "number",
+              "description": "附加噪声强度（0-0.99）",
+              "default": 0
+            },
+            "add_original_image": {
+              "type": "boolean",
+              "description": "是否叠加原图底色保护非蒙版边缘",
+              "default": false
+            }
+          }
+        },
+        "shortDescription": "使用原图与黑白蒙版执行 NovelAI 局部重绘（自动匹配 inpainting 变体模型）",
+        "command": "inpaint"
       },
       {
         "commandIdentifier": "NovelAIUpscale",
         "description": "图片放大。必需 image；scale 允许2或4，默认4；可选 width、height、resolution。返回后用 img 标签展示。",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」NovelAIGen「末」,\ncommand:「始」upscale「末」,\nimage:「始」input.png「末」,\nscale:「始」2「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」NovelAIGen「末」,\ncommand:「始」upscale「末」,\nimage:「始」input.png「末」,\nscale:「始」2「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "upscale",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "image"
+          ],
+          "properties": {
+            "image": {
+              "type": "string",
+              "description": "待放大的源图片路径、URL 或 Base64"
+            },
+            "scale": {
+              "type": "integer",
+              "description": "放大倍率（2 或 4）",
+              "enum": [
+                2,
+                4
+              ],
+              "default": 4
+            },
+            "width": {
+              "type": "integer",
+              "description": "源图宽度像素（可选，默认自动识别）"
+            },
+            "height": {
+              "type": "integer",
+              "description": "源图高度像素（可选，默认自动识别）"
+            },
+            "resolution": {
+              "type": "string",
+              "description": "源图尺寸规格字符串（如 832x1216）"
+            },
+            "showbase64": {
+              "type": "boolean",
+              "description": "是否附带 Base64 数据",
+              "default": false
+            }
+          }
+        },
+        "shortDescription": "对输入图片执行 2 倍或 4 倍 NovelAI 超分辨率放大",
+        "command": "upscale"
       },
       {
         "commandIdentifier": "NovelAIAugment",
         "description": "Director 工具。必需 image、req_type；req_type 为 emotion/colorize/lineart/sketch/declutter/bg-removal，emotion 可选 emotion/prompt，colorize 可选 defry。返回后用 img 标签展示。",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」NovelAIGen「末」,\ncommand:「始」augment「末」,\nreq_type:「始」colorize「末」,\nimage:「始」input.png「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」NovelAIGen「末」,\ncommand:「始」augment「末」,\nreq_type:「始」colorize「末」,\nimage:「始」input.png「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "augment",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "image",
+            "req_type"
+          ],
+          "properties": {
+            "image": {
+              "type": "string",
+              "description": "待处理的源图片路径、URL 或 Base64"
+            },
+            "req_type": {
+              "type": "string",
+              "description": "Director 工具类型",
+              "enum": [
+                "emotion",
+                "colorize",
+                "lineart",
+                "sketch",
+                "declutter",
+                "bg-removal"
+              ]
+            },
+            "prompt": {
+              "type": "string",
+              "description": "补充提示词（emotion 或 colorize 模式使用）"
+            },
+            "emotion": {
+              "type": "string",
+              "description": "目标表情名称（req_type='emotion' 时使用，如 happy, sad, angry, surprised）"
+            },
+            "defry": {
+              "type": "integer",
+              "description": "去噪/减弱幅度（0-5，req_type='colorize' 时使用）",
+              "default": 0
+            },
+            "width": {
+              "type": "integer",
+              "description": "图像宽度像素（可选）"
+            },
+            "height": {
+              "type": "integer",
+              "description": "图像高度像素（可选）"
+            },
+            "resolution": {
+              "type": "string",
+              "description": "尺寸规格字符串（可选）"
+            },
+            "showbase64": {
+              "type": "boolean",
+              "description": "是否附带 Base64 数据",
+              "default": false
+            }
+          }
+        },
+        "shortDescription": "调用 NovelAI Director Tools 执行表情调整、上色、线稿提取、去背景等图像增强",
+        "command": "augment"
       },
       {
         "commandIdentifier": "NovelAIEncodeVibe",
         "description": "编码 Vibe。必需 image；information_extracted 为数字，默认1；可选 model。编码消耗 2 Anlas。相同图片与相同 information_extracted 值命中本地缓存，不重复消耗。V5 系不支持 Vibe Transfer。",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」NovelAIGen「末」,\ncommand:「始」encode_vibe「末」,\nimage:「始」input.png「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」NovelAIGen「末」,\ncommand:「始」encode_vibe「末」,\nimage:「始」input.png「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "encode_vibe",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "image"
+          ],
+          "properties": {
+            "image": {
+              "type": "string",
+              "description": "参考图片路径、URL 或 Base64"
+            },
+            "information_extracted": {
+              "type": "number",
+              "description": "特征信息提取强度（0.01-1.0）",
+              "default": 1
+            },
+            "model": {
+              "type": "string",
+              "description": "目标模型名称（支持 V3/V4/V4.5 系列）"
+            }
+          }
+        },
+        "shortDescription": "将参考图片编码为 NovelAI Vibe Transfer 特征数据并本地缓存复用",
+        "command": "encode_vibe"
       },
       {
         "commandIdentifier": "NovelAISuggestTags",
         "description": "标签建议。必需 prompt；返回纯文本标签列表。",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」NovelAIGen「末」,\ncommand:「始」suggest_tags「末」,\nprompt:「始」blue eyes「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」NovelAIGen「末」,\ncommand:「始」suggest_tags「末」,\nprompt:「始」blue eyes「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "suggest_tags",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "prompt"
+          ],
+          "properties": {
+            "prompt": {
+              "type": "string",
+              "description": "待补全的标签前缀或关键词"
+            }
+          }
+        },
+        "shortDescription": "按前缀或词根查询 NovelAI Danbooru 绘画标签补全建议与热度计数",
+        "command": "suggest_tags"
       },
       {
         "commandIdentifier": "NovelAISubscription",
         "description": "查询订阅等级、Anlas 余额与配额状态；未知字段原样返回 JSON。",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」NovelAIGen「末」,\ncommand:「始」subscription「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」NovelAIGen「末」,\ncommand:「始」subscription「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "subscription",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "查询所有已配置 NovelAI 渠道账户的订阅等级与 Anlas 点数余额",
+        "command": "subscription"
       }
     ]
   },
@@ -234,7 +683,13 @@
       {
         "commandIdentifier": "NovelAIGenerate",
         "description": "使用 NovelAI 进行二次元文生图创作",
-        "aliases": ["文生图", "绘制", "画图", "生成插画", "NovelAI生图"],
+        "aliases": [
+          "文生图",
+          "绘制",
+          "画图",
+          "生成插画",
+          "NovelAI生图"
+        ],
         "parameters": {
           "prompt": {
             "type": "text",
@@ -253,16 +708,37 @@
               "1024x1024": "标准正方形画幅，适合头像与对称构图"
             },
             "aliases": {
-              "832x1216": ["竖屏", "竖版", "立绘", "人像", "832x1216"],
-              "1216x832": ["横屏", "横版", "风景", "壁纸", "1216x832"],
-              "1024x1024": ["方图", "正方形", "头像", "1024x1024"]
+              "832x1216": [
+                "竖屏",
+                "竖版",
+                "立绘",
+                "人像",
+                "832x1216"
+              ],
+              "1216x832": [
+                "横屏",
+                "横版",
+                "风景",
+                "壁纸",
+                "1216x832"
+              ],
+              "1024x1024": [
+                "方图",
+                "正方形",
+                "头像",
+                "1024x1024"
+              ]
             },
             "default": "832x1216"
           },
           "uc": {
             "type": "text",
             "source": "constraints",
-            "prefixes": ["负面", "排除", "uc"],
+            "prefixes": [
+              "负面",
+              "排除",
+              "uc"
+            ],
             "maxLength": 500
           }
         }
@@ -270,7 +746,11 @@
       {
         "commandIdentifier": "NovelAIImg2Img",
         "description": "基于参考图进行二次元图生图重绘",
-        "aliases": ["图生图", "重绘", "垫图"],
+        "aliases": [
+          "图生图",
+          "重绘",
+          "垫图"
+        ],
         "parameters": {
           "image": {
             "type": "text",
@@ -290,7 +770,11 @@
       {
         "commandIdentifier": "NovelAIUpscale",
         "description": "对图片进行超分辨率高清放大",
-        "aliases": ["放大图片", "高清放大", "超分"],
+        "aliases": [
+          "放大图片",
+          "高清放大",
+          "超分"
+        ],
         "parameters": {
           "image": {
             "type": "text",
@@ -303,7 +787,11 @@
       {
         "commandIdentifier": "NovelAISuggestTags",
         "description": "根据词根推荐 NovelAI 标准英文标签",
-        "aliases": ["标签建议", "推荐标签", "查标签"],
+        "aliases": [
+          "标签建议",
+          "推荐标签",
+          "查标签"
+        ],
         "parameters": {
           "prompt": {
             "type": "text",
@@ -316,8 +804,13 @@
       {
         "commandIdentifier": "NovelAISubscription",
         "description": "查询当前 NovelAI 订阅等级与 Anlas 余额",
-        "aliases": ["查询余额", "订阅状态", "Anlas余额"]
+        "aliases": [
+          "查询余额",
+          "订阅状态",
+          "Anlas余额"
+        ]
       }
     ]
-  }
+  },
+  "infDescription": "核心契约: 8 个指令分别映射运行时 `command` 为 `generate / img2img / inpaint / upscale / augment / encode_vibe / suggest_tags / subscription`；`inpaint` 自动切换对应模型的 `-inpainting` 专用变体，V4 多角色分区互动支持 `characters` 数组及 `source#动作 / target#动作 / mutual#动作` 语法；`encode_vibe` 对相同图片与 `information_extracted` 参数自动命中本地缓存复用；生成结果持久化保存至本地图床，回复用户时使用回执 URL 以 `<img src=\"URL\" width=\"300\">` 呈现。"
 }

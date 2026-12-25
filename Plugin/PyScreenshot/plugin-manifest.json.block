@@ -35,8 +35,16 @@
     "invocationCommands": [
       {
         "commandIdentifier": "TakeScreenshot",
-        "description": "调用此工具从你的电脑屏幕截取一张图片。\n参数:\n(暂无)\n调用格式:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」PyScreenshot「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "调用此工具从你的电脑屏幕截取一张图片。\n参数:\n(暂无)\n调用格式:",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」PyScreenshot「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "injectCommand": false
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "截取当前主机屏幕画面并按配置返回图像链接及多模态视觉描述"
       }
     ]
   }

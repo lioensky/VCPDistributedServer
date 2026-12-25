@@ -1,7 +1,7 @@
 {
   "manifestVersion": "1.0.0",
   "name": "XiaohongshuFetch",
-  "version": "3.0.0",
+  "version": "5.0.0",
   "displayName": "小红书爬虫",
   "description": "用于抓取小红书图文/视频笔记内容的专属爬虫。",
   "author": "VCP",
@@ -18,7 +18,99 @@
     "invocationCommands": [
       {
         "commandIdentifier": "fetch",
-        "description": "抓取小红书笔记内容。参数: url (字符串, 必需) - 小红书笔记的完整URL链接。"
+        "command": "fetch",
+        "invocation": {
+          "routeKey": "command",
+          "command": "fetch",
+          "injectCommand": true
+        },
+        "shortDescription": "抓取指定小红书图文或视频笔记的正文、作者、标签、互动数据，支持短链解析与配图下载",
+        "description": "抓取小红书笔记内容。参数: url (字符串, 必需) - 小红书笔记的完整URL链接。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」XiaohongshuFetch「末」,\ncommand:「始」fetch「末」,\nurl:「始」https://www.xiaohongshu.com/explore/66a1b2c3d4e5f60000000001「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "url"
+          ],
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "小红书笔记完整链接或分享短链（建议保留 xsec_token 查询串）"
+            },
+            "download_images": {
+              "type": "boolean",
+              "default": false,
+              "description": "是否将笔记配图下载落盘至本地"
+            },
+            "download_dir": {
+              "type": "string",
+              "description": "可选本地图片保存目录路径"
+            },
+            "a1": {
+              "type": "string",
+              "description": "可选覆盖小红书 Cookie a1 字段"
+            },
+            "web_session": {
+              "type": "string",
+              "description": "可选覆盖小红书 Cookie web_session 字段"
+            },
+            "web_id": {
+              "type": "string",
+              "description": "可选覆盖小红书 Cookie webId 字段"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "search",
+        "command": "search",
+        "invocation": {
+          "routeKey": "command",
+          "command": "search",
+          "injectCommand": true
+        },
+        "shortDescription": "按关键词搜索小红书笔记并返回带 xsec_token 的笔记链接与摘要列表",
+        "description": "按关键词检索小红书笔记列表（需已配置有效登录 Cookie）。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」XiaohongshuFetch「末」,\ncommand:「始」search「末」,\nkeyword:「始」露营装备清单「末」,\nlimit:「始」10「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "keyword"
+          ],
+          "properties": {
+            "keyword": {
+              "type": "string",
+              "description": "搜索关键词"
+            },
+            "limit": {
+              "type": "integer",
+              "default": 10,
+              "description": "返回笔记条数上限（默认 10）"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "feed",
+        "command": "feed",
+        "invocation": {
+          "routeKey": "command",
+          "command": "feed",
+          "injectCommand": true
+        },
+        "shortDescription": "拉取小红书发现页推荐流（Explore Feed）热门笔记列表",
+        "description": "获取小红书首页发现推荐流笔记。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」XiaohongshuFetch「末」,\ncommand:「始」feed「末」,\nlimit:「始」15「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "default": 15,
+              "description": "返回推荐流笔记条数（默认 15）"
+            }
+          }
+        }
       }
     ]
   },
@@ -34,7 +126,12 @@
       {
         "commandIdentifier": "fetch",
         "description": "抓取小红书笔记内容详情",
-        "aliases": ["抓取笔记", "小红书笔记", "读取小红书", "小红书详情"],
+        "aliases": [
+          "抓取笔记",
+          "小红书笔记",
+          "读取小红书",
+          "小红书详情"
+        ],
         "parameters": {
           "url": {
             "type": "text",
@@ -46,5 +143,6 @@
         }
       }
     ]
-  }
+  },
+  "infDescription": "核心契约: 已知笔记链接调 `fetch(url, download_images?)` 提取正文与配图（保留 URL 中的 `xsec_token` 可提升直通率）；按词找笔记先调 `search(keyword, limit?)` 获取带 `xsec_token` 的链接再调 `fetch` 深读，浏览推荐流调 `feed(limit?)`。"
 }

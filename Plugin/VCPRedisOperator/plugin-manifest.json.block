@@ -20,8 +20,39 @@
         "command": "ExecuteRedis",
         "commandIdentifier": "ExecuteRedis",
         "description": "安全执行一条 Redis 命令。\n\n参数:\n- redis_command (字符串, 必需): Redis 命令名，大写，如 INCR / GET / SET / DEL / HSET / EXPIRE 等。\n- key (字符串, 必需): 目标 Key，必须匹配 config.env 中配置的 REDIS_KEY_PREFIX_N 前缀之一。\n- args (数组, 可选): 命令附加参数，如 SET 的 value、INCRBY 的步长、EXPIRE 的秒数等。省略则为 []。\n- maid (字符串, 可选): 调用方 Agent 名称，用于限频分桶。\n\n安全限制:\n- 命令白名单：禁止 FLUSHDB / FLUSHALL / EVAL / KEYS / CONFIG / SHUTDOWN 等危险指令\n- Key 前缀白名单：若配置了 REDIS_KEY_PREFIX_N，只允许操作匹配前缀的 Key\n- 限频：写操作和总操作分别有每分钟次数上限，超出返回 RATE_LIMIT_EXCEEDED\n\n返回结构:\n- 成功 -> { status:'ok', command, key, result, type } (type: 数字/字符串/数组/null等)\n- 安全拒绝 -> { plugin_error:'COMMAND_NOT_ALLOWED/KEY_PREFIX_NOT_ALLOWED/RATE_LIMIT_EXCEEDED', message }\n- 执行错误 -> { status:'error', command, key, error }\n\n常见用法:\n- 通知未读 +1:   redis_command=INCR,  key=user:unread:42\n- 通知未读清零:   redis_command=DEL,   key=user:unread:42\n- 查未读数:       redis_command=GET,   key=user:unread:42\n- 禁言标记写入:   redis_command=SET,   key=user:ban:42, args=[\"1\",\"EX\",\"86400\"]\n- 查询 TTL:       redis_command=TTL,   key=user:ban:42",
-        "example": "示例1·通知未读计数 +1（最常用）:\n<<<[TOOL_REQUEST_EXP]>>>\ntool_name:「始exp」VCPRedisOperator「末exp」,\ncommand:「始exp」ExecuteRedis「末exp」,\nmaid:「始exp」SQL大师「末exp」,\nredis_command:「始exp」INCR「末exp」,\nkey:「始exp」user:unread:42「末exp」\n<<<[END_TOOL_REQUEST_EXP]>>>\n\n示例2·SET 带过期时间:\n<<<[TOOL_REQUEST_EXP]>>>\ntool_name:「始exp」VCPRedisOperator「末exp」,\ncommand:「始exp」ExecuteRedis「末exp」,\nmaid:「始exp」SQL大师「末exp」,\nredis_command:「始exp」SET「末exp」,\nkey:「始exp」user:ban:42「末exp」,\nargs:「始exp」[\"1\", \"EX\", \"86400\"]「末exp」\n<<<[END_TOOL_REQUEST_EXP]>>>\n\n示例3·查询未读数:\n<<<[TOOL_REQUEST_EXP]>>>\ntool_name:「始exp」VCPRedisOperator「末exp」,\ncommand:「始exp」ExecuteRedis「末exp」,\nmaid:「始exp」SQL大师「末exp」,\nredis_command:「始exp」GET「末exp」,\nkey:「始exp」user:unread:42「末exp」\n<<<[END_TOOL_REQUEST_EXP]>>>\n\n示例4·删除 Key（清零未读）:\n<<<[TOOL_REQUEST_EXP]>>>\ntool_name:「始exp」VCPRedisOperator「末exp」,\ncommand:「始exp」ExecuteRedis「末exp」,\nmaid:「始exp」SQL大师「末exp」,\nredis_command:「始exp」DEL「末exp」,\nkey:「始exp」user:unread:42「末exp」\n<<<[END_TOOL_REQUEST_EXP]>>>"
+        "example": "示例1·通知未读计数 +1（最常用）:\n<<<[TOOL_REQUEST_EXP]>>>\ntool_name:「始exp」VCPRedisOperator「末exp」,\ncommand:「始exp」ExecuteRedis「末exp」,\nmaid:「始exp」SQL大师「末exp」,\nredis_command:「始exp」INCR「末exp」,\nkey:「始exp」user:unread:42「末exp」\n<<<[END_TOOL_REQUEST_EXP]>>>\n\n示例2·SET 带过期时间:\n<<<[TOOL_REQUEST_EXP]>>>\ntool_name:「始exp」VCPRedisOperator「末exp」,\ncommand:「始exp」ExecuteRedis「末exp」,\nmaid:「始exp」SQL大师「末exp」,\nredis_command:「始exp」SET「末exp」,\nkey:「始exp」user:ban:42「末exp」,\nargs:「始exp」[\"1\", \"EX\", \"86400\"]「末exp」\n<<<[END_TOOL_REQUEST_EXP]>>>\n\n示例3·查询未读数:\n<<<[TOOL_REQUEST_EXP]>>>\ntool_name:「始exp」VCPRedisOperator「末exp」,\ncommand:「始exp」ExecuteRedis「末exp」,\nmaid:「始exp」SQL大师「末exp」,\nredis_command:「始exp」GET「末exp」,\nkey:「始exp」user:unread:42「末exp」\n<<<[END_TOOL_REQUEST_EXP]>>>\n\n示例4·删除 Key（清零未读）:\n<<<[TOOL_REQUEST_EXP]>>>\ntool_name:「始exp」VCPRedisOperator「末exp」,\ncommand:「始exp」ExecuteRedis「末exp」,\nmaid:「始exp」SQL大师「末exp」,\nredis_command:「始exp」DEL「末exp」,\nkey:「始exp」user:unread:42「末exp」\n<<<[END_TOOL_REQUEST_EXP]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "ExecuteRedis",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "redis_command",
+            "key"
+          ],
+          "properties": {
+            "redis_command": {
+              "type": "string",
+              "description": "大写 Redis 命令名（如 GET, SET, INCR, INCRBY, DEL, HSET, HGET, EXPIRE, TTL）"
+            },
+            "key": {
+              "type": "string",
+              "description": "匹配已授权前缀白名单的目标 Redis Key（如 'user:unread:42'）"
+            },
+            "args": {
+              "type": "array",
+              "description": "Redis 命令附加参数数组（如 ['1', 'EX', '86400']）",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "shortDescription": "在命令与 Key 前缀白名单及限频保护下安全执行单条 Redis 指令"
       }
     ]
-  }
+  },
+  "infDescription": "核心契约: 受命令白名单、Key 前缀白名单（须匹配 `config.env` 中配置的 `REDIS_KEY_PREFIX_N`）与按 `maid` 分桶的分钟级读写频率三道安全闸保护；附加命令参数统一放入 `args` 字符串数组（如 `SET` 带过期传 `[\"1\", \"EX\", \"86400\"]`）。"
 }

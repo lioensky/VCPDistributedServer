@@ -37,10 +37,127 @@
     "invocationCommands": [
       {
         "commandIdentifier": "GodotBridge",
-        "description": "通过 command 字段选择子命令来操作 Godot 项目。为节约上下文，请遵循渐进式发现：先 list_domains 看领域，再 discover_tools 看某领域工具，需要时 get_tool_schema 查参数，最后 call_tool 执行。\n\n【子命令】\n- status: 检查与 Godot MCP 的连接及可用工具总数。无需其它参数。\n- list_domains: 列出所有工具领域（node/script/scene/editor/debug/runtime/project/other）及各自工具数量。\n- discover_tools: 列出指定领域的工具名与简介。参数 domain (字符串, 必需)。\n- get_tool_schema: 查看单个工具的完整参数 Schema。参数 tool (字符串, 必需)。\n- call_tool: 调用任意 Godot MCP 工具。参数 tool (字符串, 必需)、arguments (JSON 字符串或对象, 可选)。\n\n【示例：查看场景树】\n\n\n【示例：修改节点属性】\n",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」GodotBridge「末」,\ncommand:「始」call_tool「末」,\ntool:「始」get-scene-tree「末」,\narguments:「始」{}「末」\n<<<[END_TOOL_REQUEST]>>>\n\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」GodotBridge「末」,\ncommand:「始」call_tool「末」,\ntool:「始」update-node-property「末」,\narguments:「始」{\"node_path\":\"/root/Player\",\"property\":\"speed\",\"value\":300}「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "command": "status",
+        "invocation": {
+          "routeKey": "command",
+          "command": "status",
+          "injectCommand": true
+        },
+        "shortDescription": "检查与 Godot MCP Native 服务的连接状态、可用工具总数与各领域数量分布",
+        "description": "通过 command 字段选择子命令来操作 Godot 项目。为节约上下文，请遵循渐进式发现：先 list_domains 看领域，再 discover_tools 看某领域工具，需要时 get_tool_schema 查参数，最后 call_tool 执行。\n\n【子命令】\n- status: 检查与 Godot MCP 的连接及可用工具总数。无需其它参数。\n- list_domains: 列出所有工具领域（node/script/scene/editor/debug/runtime/project/other）及各自工具数量。\n- discover_tools: 列出指定领域的工具名与简介。参数 domain (字符串, 必需)。\n- get_tool_schema: 查看单个工具的完整参数 Schema。参数 tool (字符串, 必需)。\n- call_tool: 调用任意 Godot MCP 工具。参数 tool (字符串, 必需)、arguments (JSON 字符串或对象, 可选)。\n\n【示例：查看场景树】\n\n【示例：修改节点属性】",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」GodotBridge「末」,\ncommand:「始」status「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "commandIdentifier": "list_domains",
+        "command": "list_domains",
+        "invocation": {
+          "routeKey": "command",
+          "command": "list_domains",
+          "injectCommand": true
+        },
+        "shortDescription": "列出 Godot MCP 全部工具领域（node/script/scene/editor/debug/runtime/project/other）及数量",
+        "description": "列出所有工具领域及各自工具数量。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」GodotBridge「末」,\ncommand:「始」list_domains「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "commandIdentifier": "discover_tools",
+        "command": "discover_tools",
+        "invocation": {
+          "routeKey": "command",
+          "command": "discover_tools",
+          "injectCommand": true
+        },
+        "shortDescription": "按领域名称列出该领域下所有 Godot MCP 工具名与一行简介",
+        "description": "列出指定领域的工具名与简介。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」GodotBridge「末」,\ncommand:「始」discover_tools「末」,\ndomain:「始」scene「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "domain"
+          ],
+          "properties": {
+            "domain": {
+              "type": "string",
+              "enum": [
+                "node",
+                "script",
+                "scene",
+                "editor",
+                "debug",
+                "runtime",
+                "project",
+                "other"
+              ],
+              "description": "目标工具领域名称（可先用 list_domains 查看）"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "get_tool_schema",
+        "command": "get_tool_schema",
+        "invocation": {
+          "routeKey": "command",
+          "command": "get_tool_schema",
+          "injectCommand": true
+        },
+        "shortDescription": "查询指定 Godot MCP 工具的完整描述与 inputSchema 参数结构",
+        "description": "查看单个 Godot MCP 工具的完整参数 Schema。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」GodotBridge「末」,\ncommand:「始」get_tool_schema「末」,\ntool:「始」update-node-property「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "tool"
+          ],
+          "properties": {
+            "tool": {
+              "type": "string",
+              "description": "Godot MCP 工具名称（由 discover_tools 返回）"
+            }
+          }
+        }
+      },
+      {
+        "commandIdentifier": "call_tool",
+        "command": "call_tool",
+        "invocation": {
+          "routeKey": "command",
+          "command": "call_tool",
+          "injectCommand": true
+        },
+        "shortDescription": "调用指定 Godot MCP 工具读写场景、脚本、节点或控制编辑器与运行时调试",
+        "description": "调用任意 Godot MCP 工具并传入 JSON 参数对象。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」GodotBridge「末」,\ncommand:「始」call_tool「末」,\ntool:「始」get-scene-tree「末」,\narguments:「始」{}「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "tool"
+          ],
+          "properties": {
+            "tool": {
+              "type": "string",
+              "description": "目标 Godot MCP 工具名"
+            },
+            "arguments": {
+              "type": [
+                "string",
+                "object"
+              ],
+              "description": "传递给目标工具的 JSON 参数对象或 JSON 字符串"
+            }
+          }
+        }
       }
     ],
     "responseFormatToAI": "Godot MCP 返回：\n{result}"
-  }
+  },
+  "infDescription": "渐进发现契约: 操作运行中的 Godot 编辑器时，按 `list_domains` ➔ `discover_tools(domain)` ➔ `get_tool_schema(tool)` ➔ `call_tool(tool, arguments?)` 顺序调用，确保远端工具名与参数结构精确匹配。"
 }

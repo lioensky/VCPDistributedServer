@@ -40,18 +40,160 @@
     "invocationCommands": [
       {
         "command": "submit",
-        "description": "提交音乐生成任务\n\n**重要提示：音乐生成需要1-3分钟，请在调用成功后告知用户任务已提交，稍后会自动更新结果。**\n\n**🎵 音频展示提示：当获取到音频链接后，请使用HTML的 `<audio>` 标签将其优雅地呈现给用户，格式如下：**\n```html\n<audio controls>\n  <source src=\"音频链接\" type=\"audio/mpeg\">\n  您的浏览器不支持音频播放。\n</audio>\n```\n**同时提供下载链接：**\n```html\n<a href=\"音频链接\" download=\"歌曲标题.mp3\">💾 下载音频</a>\n```\n\n**基础参数:**\n- tool_name:「始」SunoMusicGen「末」\n- command:「始」submit「末」\n\n**模式一：描述模式(简单)**\n- prompt:「始」音乐描述，如'一首宁静的原声吉他旋律配柔和人声，民谣风格'「末」(必需)\n- instrumental:「始」true/false「末」(可选，是否纯音乐，默认false)\n- model:「始」V3_5/V4/V4_5/V4_5PLUS/V5「末」(可选，默认V5)\n\n**模式二：自定义模式(高级)**\n- customMode:「始」true「末」(必需)\n- prompt:「始」歌词内容，可包含[Verse],[Chorus]等标记「末」(必需)\n- style:「始」音乐风格，如'民谣流行'「末」(必需)\n- title:「始」歌曲标题「末」(必需)\n- instrumental:「始」true/false「末」(可选)\n- model:「始」V3_5/V4/V4_5/V4_5PLUS/V5/V5.5「末」(可选)\n\n**模型说明:**\n- V5: 🔥 **最新版本！** 更卓越的音乐表现力，生成速度更快\n- V4_5PLUS: V4.5+ 音色更丰富，新的创作方式，最长8分钟\n- V4_5: V4.5 更智能的提示词，更快的生成速度，最长8分钟\n- V4: V4 改进的人声质量，最长4分钟\n- V3_5: V3.5 更好的歌曲结构，最长4分钟\n\n**成功时将返回一个动态上下文占位符，请在你的回复中包含占位符原文：{{VCP_ASYNC_RESULT::SunoMusicGen::{taskId}}}**\n\n**调用示例(描述模式):**\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」SunoMusicGen「末」,\ncommand:「始」submit「末」,\nprompt:「始」一首充满活力的电子舞曲，带有合成器主音「末」,\nmodel:「始」V5「末」\n<<<[END_TOOL_REQUEST]>>>\n\n**调用示例(自定义模式):**\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」SunoMusicGen「末」,\ncommand:「始」submit「末」,\ncustomMode:「始」true「末」,\nprompt:「始」[Verse 1]\\n阳光洒在脸上\\n温暖的拥抱\\n[Chorus]\\n美好的一天「末」,\nstyle:「始」民谣流行「末」,\ntitle:「始」阳光之歌「末」,\nmodel:「始」V5「末」\n<<<[END_TOOL_REQUEST]>>>",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SunoMusicGen「末」,\ncommand:「始」submit「末」,\nprompt:「始」一首宁静的钢琴曲，适合冥想「末」,\ninstrumental:「始」true「末」,\nmodel:「始」V4「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "提交音乐生成任务\n\n**重要提示：音乐生成需要1-3分钟，请在调用成功后告知用户任务已提交，稍后会自动更新结果。**\n\n**🎵 音频展示提示：当获取到音频链接后，请使用HTML的 `<audio>` 标签将其优雅地呈现给用户，格式如下：**\n```html\n<audio controls>\n  <source src=\"音频链接\" type=\"audio/mpeg\">\n  您的浏览器不支持音频播放。\n</audio>\n```\n**同时提供下载链接：**\n```html\n<a href=\"音频链接\" download=\"歌曲标题.mp3\">💾 下载音频</a>\n```\n\n**基础参数:**\n- tool_name:「始」SunoMusicGen「末」\n- command:「始」submit「末」\n\n**模式一：描述模式(简单)**\n- prompt:「始」音乐描述，如'一首宁静的原声吉他旋律配柔和人声，民谣风格'「末」(必需)\n- instrumental:「始」true/false「末」(可选，是否纯音乐，默认false)\n- model:「始」V3_5/V4/V4_5/V4_5PLUS/V5「末」(可选，默认V5)\n\n**模式二：自定义模式(高级)**\n- customMode:「始」true「末」(必需)\n- prompt:「始」歌词内容，可包含[Verse],[Chorus]等标记「末」(必需)\n- style:「始」音乐风格，如'民谣流行'「末」(必需)\n- title:「始」歌曲标题「末」(必需)\n- instrumental:「始」true/false「末」(可选)\n- model:「始」V3_5/V4/V4_5/V4_5PLUS/V5/V5.5「末」(可选)\n\n**模型说明:**\n- V5: 🔥 **最新版本！** 更卓越的音乐表现力，生成速度更快\n- V4_5PLUS: V4.5+ 音色更丰富，新的创作方式，最长8分钟\n- V4_5: V4.5 更智能的提示词，更快的生成速度，最长8分钟\n- V4: V4 改进的人声质量，最长4分钟\n- V3_5: V3.5 更好的歌曲结构，最长4分钟\n\n**成功时将返回一个动态上下文占位符，请在你的回复中包含占位符原文：{{VCP_ASYNC_RESULT::SunoMusicGen::{taskId}}}**",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SunoMusicGen「末」,\ncommand:「始」submit「末」,\nprompt:「始」一首宁静的钢琴曲，适合冥想「末」,\ninstrumental:「始」true「末」,\nmodel:「始」V4「末」\n<<<[END_TOOL_REQUEST]>>>\n\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」SunoMusicGen「末」,\ncommand:「始」submit「末」,\nprompt:「始」一首充满活力的电子舞曲，带有合成器主音「末」,\nmodel:「始」V5「末」\n<<<[END_TOOL_REQUEST]>>>\n\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」SunoMusicGen「末」,\ncommand:「始」submit「末」,\ncustomMode:「始」true「末」,\nprompt:「始」[Verse 1]\\n阳光洒在脸上\\n温暖的拥抱\\n[Chorus]\\n美好的一天「末」,\nstyle:「始」民谣流行「末」,\ntitle:「始」阳光之歌「末」,\nmodel:「始」V5「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "submit",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "prompt"
+          ],
+          "properties": {
+            "prompt": {
+              "type": "string",
+              "description": "音乐风格描述（简单模式）或带 [Verse]/[Chorus] 的完整歌词（自定义模式）"
+            },
+            "customMode": {
+              "type": "boolean",
+              "default": false,
+              "description": "是否开启高级自定义歌词与风格模式"
+            },
+            "style": {
+              "type": "string",
+              "description": "音乐曲风标签（customMode=true 时必填）"
+            },
+            "title": {
+              "type": "string",
+              "description": "歌曲标题（customMode=true 时必填）"
+            },
+            "instrumental": {
+              "type": "boolean",
+              "default": false,
+              "description": "是否生成纯音乐无词伴奏"
+            },
+            "model": {
+              "type": "string",
+              "enum": [
+                "V5",
+                "V4_5PLUS",
+                "V4_5",
+                "V4",
+                "V3_5"
+              ],
+              "default": "V5",
+              "description": "Suno 音乐模型版本"
+            }
+          }
+        },
+        "shortDescription": "异步提交 Suno V5/V4 AI 歌曲或纯音乐伴奏创作任务"
       },
       {
         "command": "extend",
-        "description": "延长或修改现有音乐作品\n\n**重要提示：音乐延长需要1-3分钟，请在调用成功后告知用户任务已提交。**\n\n**🎵 音频展示提示：完成后请使用HTML `<audio>` 标签展示结果。**\n\n**基础参数:**\n- tool_name:「始」SunoMusicGen「末」\n- command:「始」extend「末」\n- audioId:「始」要延长的音频ID「末」(必需)\n- defaultParamFlag:「始」true/false「末」(必需，控制参数模式)\n- model:「始」V3_5/V4/V4_5/V4_5PLUS/V5/V5.5「末」(必需，需与原音频一致)\n\n**模式一：使用原始参数(简单)**\n- defaultParamFlag:「始」false「末」\n- audioId:「始」音频ID「末」\n- model:「始」模型版本「末」\n\n**模式二：自定义参数(高级)**\n- defaultParamFlag:「始」true「末」\n- audioId:「始」音频ID「末」\n- continueAt:「始」开始延长的时间点(秒)「末」(必需，如60表示从第60秒开始)\n- prompt:「始」描述如何延长音乐「末」(必需)\n- style:「始」音乐风格「末」(必需)\n- title:「始」延长版标题「末」(必需)\n- negativeTags:「始」需要排除的风格「末」(可选)\n- vocalGender:「始」m/f「末」(可选，人声性别)\n\n**高级参数(可选):**\n- styleWeight:「始」0.00-1.00「末」(风格权重)\n- weirdnessConstraint:「始」0.00-1.00「末」(创意约束)\n- audioWeight:「始」0.00-1.00「末」(原音频影响力)\n\n**模型说明（使用的模型版本必须与源音频保持一致）:**\n- V5: 🔥 **最新版本！** 更卓越的音乐表现力，生成速度更快\n- V4_5PLUS: V4.5+ 音色更丰富，新的创作方式，最长8分钟\n- V4_5: V4.5 更智能的提示词，更快的生成速度，最长8分钟\n- V4: V4 改进的人声质量，最长4分钟\n- V3_5: V3.5 更好的歌曲结构，最长4分钟\n\n**调用示例(使用原始参数):**\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」SunoMusicGen「末」,\ncommand:「始」extend「末」,\ndefaultParamFlag:「始」false「末」,\naudioId:「始」e231xxxx-xxxx-xxxx「末」,\nmodel:「始」V5「末」\n<<<[END_TOOL_REQUEST]>>>\n\n**调用示例(自定义参数):**\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」SunoMusicGen「末」,\ncommand:「始」extend「末」,\ndefaultParamFlag:「始」true「末」,\naudioId:「始」e231xxxx-xxxx-xxxx「末」,\ncontinueAt:「始」60「末」,\nprompt:「始」添加一段优美的吉他独奏作为尾奏「末」,\nstyle:「始」古典流行「末」,\ntitle:「始」晨光之歌-延长版「末」,\nmodel:「始」V5「末」\n<<<[END_TOOL_REQUEST]>>>",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SunoMusicGen「末」,\ncommand:「始」extend「末」,\ndefaultParamFlag:「始」true「末」,\naudioId:「始」your_audio_id「末」,\ncontinueAt:「始」120「末」,\nprompt:「始」用更多舒缓的音符延长音乐「末」,\nstyle:「始」古典「末」,\ntitle:「始」宁静钢琴延长版「末」,\nmodel:「始」V3_5「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "延长或修改现有音乐作品\n\n**重要提示：音乐延长需要1-3分钟，请在调用成功后告知用户任务已提交。**\n\n**🎵 音频展示提示：完成后请使用HTML `<audio>` 标签展示结果。**\n\n**基础参数:**\n- tool_name:「始」SunoMusicGen「末」\n- command:「始」extend「末」\n- audioId:「始」要延长的音频ID「末」(必需)\n- defaultParamFlag:「始」true/false「末」(必需，控制参数模式)\n- model:「始」V3_5/V4/V4_5/V4_5PLUS/V5/V5.5「末」(必需，需与原音频一致)\n\n**模式一：使用原始参数(简单)**\n- defaultParamFlag:「始」false「末」\n- audioId:「始」音频ID「末」\n- model:「始」模型版本「末」\n\n**模式二：自定义参数(高级)**\n- defaultParamFlag:「始」true「末」\n- audioId:「始」音频ID「末」\n- continueAt:「始」开始延长的时间点(秒)「末」(必需，如60表示从第60秒开始)\n- prompt:「始」描述如何延长音乐「末」(必需)\n- style:「始」音乐风格「末」(必需)\n- title:「始」延长版标题「末」(必需)\n- negativeTags:「始」需要排除的风格「末」(可选)\n- vocalGender:「始」m/f「末」(可选，人声性别)\n\n**高级参数(可选):**\n- styleWeight:「始」0.00-1.00「末」(风格权重)\n- weirdnessConstraint:「始」0.00-1.00「末」(创意约束)\n- audioWeight:「始」0.00-1.00「末」(原音频影响力)\n\n**模型说明（使用的模型版本必须与源音频保持一致）:**\n- V5: 🔥 **最新版本！** 更卓越的音乐表现力，生成速度更快\n- V4_5PLUS: V4.5+ 音色更丰富，新的创作方式，最长8分钟\n- V4_5: V4.5 更智能的提示词，更快的生成速度，最长8分钟\n- V4: V4 改进的人声质量，最长4分钟\n- V3_5: V3.5 更好的歌曲结构，最长4分钟",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SunoMusicGen「末」,\ncommand:「始」extend「末」,\ndefaultParamFlag:「始」true「末」,\naudioId:「始」your_audio_id「末」,\ncontinueAt:「始」120「末」,\nprompt:「始」用更多舒缓的音符延长音乐「末」,\nstyle:「始」古典「末」,\ntitle:「始」宁静钢琴延长版「末」,\nmodel:「始」V3_5「末」\n<<<[END_TOOL_REQUEST]>>>\n\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」SunoMusicGen「末」,\ncommand:「始」extend「末」,\ndefaultParamFlag:「始」false「末」,\naudioId:「始」e231xxxx-xxxx-xxxx「末」,\nmodel:「始」V5「末」\n<<<[END_TOOL_REQUEST]>>>\n\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」SunoMusicGen「末」,\ncommand:「始」extend「末」,\ndefaultParamFlag:「始」true「末」,\naudioId:「始」e231xxxx-xxxx-xxxx「末」,\ncontinueAt:「始」60「末」,\nprompt:「始」添加一段优美的吉他独奏作为尾奏「末」,\nstyle:「始」古典流行「末」,\ntitle:「始」晨光之歌-延长版「末」,\nmodel:「始」V5「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "extend",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "audioId",
+            "defaultParamFlag",
+            "model"
+          ],
+          "properties": {
+            "audioId": {
+              "type": "string",
+              "description": "待延长续写的源音频 ID"
+            },
+            "defaultParamFlag": {
+              "type": "boolean",
+              "description": "true 使用自定义续写歌词与时间点，false 沿用原曲参数自然延伸"
+            },
+            "model": {
+              "type": "string",
+              "enum": [
+                "V5",
+                "V4_5PLUS",
+                "V4_5",
+                "V4",
+                "V3_5"
+              ],
+              "default": "V5",
+              "description": "与源音频一致的模型版本"
+            },
+            "continueAt": {
+              "type": "number",
+              "description": "切入续写的起始秒数（defaultParamFlag=true 时必填）"
+            },
+            "prompt": {
+              "type": "string",
+              "description": "续写段落歌词或音乐走向描述"
+            },
+            "style": {
+              "type": "string",
+              "description": "续写段落曲风标签"
+            },
+            "title": {
+              "type": "string",
+              "description": "延长版歌曲标题"
+            },
+            "negativeTags": {
+              "type": "string",
+              "description": "需规避的曲风或音色特征标签"
+            },
+            "vocalGender": {
+              "type": "string",
+              "enum": [
+                "m",
+                "f"
+              ],
+              "description": "人声性别偏好"
+            },
+            "styleWeight": {
+              "type": "number",
+              "description": "风格遵循权重 (0.00..1.00)"
+            },
+            "weirdnessConstraint": {
+              "type": "number",
+              "description": "创意发散度约束 (0.00..1.00)"
+            },
+            "audioWeight": {
+              "type": "number",
+              "description": "源音频连贯性权重 (0.00..1.00)"
+            }
+          }
+        },
+        "shortDescription": "从指定秒数时间点续写延长已有 Suno 音乐作品（保持与源音频一致的 model）"
       },
       {
         "command": "query",
-        "description": "查询音乐生成任务状态\n\n**参数:**\n- tool_name:「始」SunoMusicGen「末」\n- command:「始」query「末」\n- taskId:「始」任务ID「末」(必需)\n\n**重要提示：如果状态是 'GENERATING' 或 'PENDING'，请告知用户仍在生成中。如果状态是 'SUCCESS'，将显示音频链接。**\n\n**🎵 音频展示提示：当状态为SUCCESS并获取到音频链接后，请使用HTML的 `<audio>` 标签将其呈现给用户：**\n```html\n<audio controls>\n  <source src=\"音频链接\" type=\"audio/mpeg\">\n  您的浏览器不支持音频播放。\n</audio>\n<a href=\"音频链接\" download=\"音乐.mp3\">💾 下载音频</a>\n```\n\n**调用示例:**\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」SunoMusicGen「末」,\ncommand:「始」query「末」,\ntaskId:「始」suno_task_abc123「末」\n<<<[END_TOOL_REQUEST]>>>",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SunoMusicGen「末」,\ncommand:「始」query「末」,\ntaskId:「始」your_task_id「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "查询音乐生成任务状态\n\n**参数:**\n- tool_name:「始」SunoMusicGen「末」\n- command:「始」query「末」\n- taskId:「始」任务ID「末」(必需)\n\n**重要提示：如果状态是 'GENERATING' 或 'PENDING'，请告知用户仍在生成中。如果状态是 'SUCCESS'，将显示音频链接。**\n\n**🎵 音频展示提示：当状态为SUCCESS并获取到音频链接后，请使用HTML的 `<audio>` 标签将其呈现给用户：**\n```html\n<audio controls>\n  <source src=\"音频链接\" type=\"audio/mpeg\">\n  您的浏览器不支持音频播放。\n</audio>\n<a href=\"音频链接\" download=\"音乐.mp3\">💾 下载音频</a>\n```",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SunoMusicGen「末」,\ncommand:「始」query「末」,\ntaskId:「始」your_task_id「末」\n<<<[END_TOOL_REQUEST]>>>\n\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」SunoMusicGen「末」,\ncommand:「始」query「末」,\ntaskId:「始」suno_task_abc123「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "query",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "taskId"
+          ],
+          "properties": {
+            "taskId": {
+              "type": "string",
+              "description": "提交音乐任务时返回的 taskId"
+            }
+          }
+        },
+        "shortDescription": "按 taskId 查询已提交 Suno 音乐任务的生成进度与音频下载链接"
       }
     ]
   },
@@ -73,7 +215,12 @@
       {
         "commandIdentifier": "submit",
         "description": "提交 Suno 异步音乐生成任务",
-        "aliases": ["创作音乐", "生成音乐", "写歌", "提交音乐"],
+        "aliases": [
+          "创作音乐",
+          "生成音乐",
+          "写歌",
+          "提交音乐"
+        ],
         "parameters": {
           "prompt": {
             "type": "text",
@@ -86,8 +233,18 @@
             "type": "boolean",
             "required": false,
             "description": "是否为不含人声的纯音乐伴奏",
-            "trueAliases": ["纯音乐", "伴奏", "无歌词", "纯乐器", "轻音乐"],
-            "falseAliases": ["有人声", "带人声", "人声演唱"],
+            "trueAliases": [
+              "纯音乐",
+              "伴奏",
+              "无歌词",
+              "纯乐器",
+              "轻音乐"
+            ],
+            "falseAliases": [
+              "有人声",
+              "带人声",
+              "人声演唱"
+            ],
             "default": false
           },
           "model": {
@@ -101,10 +258,25 @@
               "V3_5": "Suno V3.5 均衡模型"
             },
             "aliases": {
-              "V5": ["V5", "v5", "最新版"],
-              "V4_5": ["V4.5", "v4.5", "V4_5"],
-              "V4": ["V4", "v4"],
-              "V3_5": ["V3.5", "v3.5", "V3_5"]
+              "V5": [
+                "V5",
+                "v5",
+                "最新版"
+              ],
+              "V4_5": [
+                "V4.5",
+                "v4.5",
+                "V4_5"
+              ],
+              "V4": [
+                "V4",
+                "v4"
+              ],
+              "V3_5": [
+                "V3.5",
+                "v3.5",
+                "V3_5"
+              ]
             },
             "default": "V5"
           }
@@ -113,7 +285,12 @@
       {
         "commandIdentifier": "query",
         "description": "查询指定 taskId 的音乐生成状态",
-        "aliases": ["查询进度", "音乐状态", "查询结果", "查任务"],
+        "aliases": [
+          "查询进度",
+          "音乐状态",
+          "查询结果",
+          "查任务"
+        ],
         "parameters": {
           "taskId": {
             "type": "text",
@@ -124,5 +301,6 @@
         }
       }
     ]
-  }
+  },
+  "infDescription": "核心契约: `submit` 简单描述模式传 `prompt` + 可选 `instrumental/model`，自定义歌词模式设 `customMode=true` 并传 `prompt`（歌词）、`style`、`title`；异步提交后将回执中的 `VCP_ASYNC_RESULT` 占位符原样保留在回复正文中，音频就绪后可用 HTML `<audio controls>` 呈现。"
 }
