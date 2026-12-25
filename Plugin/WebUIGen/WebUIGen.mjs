@@ -12,6 +12,8 @@ const {
     SERVER_PORT,
     IMAGESERVER_IMAGE_KEY,
     VAR_HTTP_URL,
+    VAR_HTTPS_URL,
+    USE_PUBLIC_URL,
     WEBUI_API_KEY,
     HTTPS_PROXY
 } = (() => {
@@ -20,6 +22,8 @@ const {
         SERVER_PORT: process.env.SERVER_PORT || '3000',
         IMAGESERVER_IMAGE_KEY: process.env.IMAGESERVER_IMAGE_KEY || 'default_key',
         VAR_HTTP_URL: process.env.VarHttpUrl || 'http://localhost',
+        VAR_HTTPS_URL: process.env.VarHttpsUrl || '',
+        USE_PUBLIC_URL: ['true', '1'].includes(String(process.env.USE_PUBLIC_URL || 'false').trim().toLowerCase()),
         WEBUI_API_KEY: process.env.WEBUI_API_KEY,
         HTTPS_PROXY: process.env.HTTPS_PROXY || process.env.https_proxy || process.env.HTTP_PROXY || process.env.http_proxy
     };
@@ -32,6 +36,15 @@ if (HTTPS_PROXY) {
 }
 
 const API_URL = 'https://sd.exacg.cc/api/v1/generate_image';
+
+// Qwen Image Edit 模型索引列表
+const QWEN_EDIT_MODELS = [18, 19];
+
+function resolveModelIndex(args) {
+    const raw = args.model_index ?? args.modelIndex;
+    const parsed = raw !== undefined && raw !== '' ? parseInt(raw, 10) : NaN;
+    return Number.isNaN(parsed) ? 0 : parsed;
+}
 
 // --- 2. 核心功能函数 ---
 
@@ -74,18 +87,33 @@ async function callWebUIAPI(args) {
         throw new Error("未配置有效的 WEBUI_API_KEY，请在 config.env 中设置。");
     }
 
-    const { width, height } = parseResolution(args.resolution || args.size);
-    
-    const payload = {
-        prompt: args.prompt,
-        negative_prompt: args.negative_prompt || args.negativePrompt || "",
-        width: width,
-        height: height,
-        steps: parseInt(args.steps) || 20,
-        cfg: parseFloat(args.cfg) || 7.0,
-        model_index: parseInt(args.model_index) || parseInt(args.modelIndex) || 0,
-        seed: parseInt(args.seed) || -1
-    };
+    const modelIndex = resolveModelIndex(args);
+    const isQwenEdit = QWEN_EDIT_MODELS.includes(modelIndex);
+
+    let payload;
+    if (isQwenEdit) {
+        const imageSource = args.image_source || args.imageSource;
+        if (!imageSource) {
+            throw new Error("Qwen Image Edit 模型 (index 18/19) 需要提供 image_source 参数（可访问的原始图片URL）。");
+        }
+        payload = {
+            prompt: args.prompt,
+            model_index: modelIndex,
+            image_source: imageSource
+        };
+    } else {
+        const { width, height } = parseResolution(args.resolution || args.size);
+        payload = {
+            prompt: args.prompt,
+            negative_prompt: args.negative_prompt || args.negativePrompt || "",
+            width: width,
+            height: height,
+            steps: parseInt(args.steps) || 20,
+            cfg: parseFloat(args.cfg) || 7.0,
+            model_index: modelIndex,
+            seed: parseInt(args.seed) || -1
+        };
+    }
 
     const response = await fetch(API_URL, {
         method: 'POST',
@@ -136,7 +164,10 @@ async function saveImage(imageUrl) {
     await fs.writeFile(localImagePath, buffer);
 
     const relativePathForUrl = path.join('webuigen', generatedFileName).replace(/\\/g, '/');
-    const accessibleImageUrl = `${VAR_HTTP_URL}:${SERVER_PORT}/pw=${IMAGESERVER_IMAGE_KEY}/images/${relativePathForUrl}`;
+    const baseUrl = USE_PUBLIC_URL && (VAR_HTTPS_URL || VAR_HTTP_URL)
+        ? String(VAR_HTTPS_URL || VAR_HTTP_URL).trim().replace(/\/+$/, '')
+        : `${String(VAR_HTTP_URL).trim().replace(/\/+$/, '')}:${SERVER_PORT}`;
+    const accessibleImageUrl = `${baseUrl}/pw=${IMAGESERVER_IMAGE_KEY}/images/${relativePathForUrl}`;
 
     return {
         serverPath: `image/webuigen/${generatedFileName}`,
@@ -164,8 +195,16 @@ async function generateImage(args) {
     const savedImage = await saveImage(apiResult.image_url);
 
     // 3. 构造返回结果
-    const { width, height } = parseResolution(args.resolution);
-    const finalResponseText = `图片已成功生成！\n\n**图片详情:**\n- 模型: ${apiResult.model_name}\n- 分辨率: ${width}x${height}\n- 消耗点数: ${apiResult.points_used}\n- 剩余点数: ${apiResult.remaining_points}\n- 可访问URL: ${savedImage.imageUrl}\n\n请利用可访问url将图片转发给用户`;
+    const modelIndex = resolveModelIndex(args);
+    const isQwenEdit = QWEN_EDIT_MODELS.includes(modelIndex);
+    let resolutionInfo;
+    if (isQwenEdit) {
+        resolutionInfo = "由模型自动决定";
+    } else {
+        const { width, height } = parseResolution(args.resolution);
+        resolutionInfo = `${width}x${height}`;
+    }
+    const finalResponseText = `图片已成功生成！\n\n**图片详情:**\n- 模型: ${apiResult.model_name}\n- 分辨率: ${resolutionInfo}\n- 消耗点数: ${apiResult.points_used}\n- 剩余点数: ${apiResult.remaining_points}\n- 可访问URL: ${savedImage.imageUrl}\n\n请利用可访问url将图片转发给用户`;
 
     const content = [
         {

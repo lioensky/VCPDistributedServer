@@ -78,13 +78,18 @@
               "type": "boolean",
               "default": false,
               "description": "是否在回执中附带 Base64 图像数据"
+            },
+            "image_source": {
+              "type": "string",
+              "description": "原始参考图片可访问 URL（选用 Qwen Image Edit 模型 index 18/19 时必填）"
             }
           }
         },
-        "shortDescription": "调用 Stable Diffusion WebUI 云算力接口按提示词与采样参数生成图像"
+        "shortDescription": "调用 Stable Diffusion WebUI 云算力接口执行文生图或 Qwen 图像编辑"
       }
     ]
   },
+  "infDescription": "核心契约: 常规文生图传 `prompt` 与 `resolution / steps / cfg / model_index`；选用 Qwen Image Edit 模型（`model_index=18` 或 `19`）时传入 `prompt` 与可访问的参考图 `image_source`。",
   "jev": {
     "schemaVersion": 1,
     "enabled": true,
