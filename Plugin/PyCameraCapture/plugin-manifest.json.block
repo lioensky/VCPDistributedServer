@@ -35,8 +35,22 @@
     "invocationCommands": [
       {
         "commandIdentifier": "CaptureImage",
-        "description": "调用此工具从你的电脑摄像头捕获一张图片。\n参数:\n- camera_index (数字, 可选, 默认 0): 摄像头的索引号。如果你的电脑有多个摄像头，可以尝试 0, 1, 2, ...\n调用格式:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」PyCameraCapture「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "调用此工具从你的电脑摄像头捕获一张图片。\n参数:\n- camera_index (数字, 可选, 默认 0): 摄像头的索引号。如果你的电脑有多个摄像头，可以尝试 0, 1, 2, ...\n调用格式:",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」PyCameraCapture「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "injectCommand": false
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "camera_index": {
+              "type": "integer",
+              "default": 0,
+              "description": "摄像头设备索引号（从 0 开始）"
+            }
+          }
+        },
+        "shortDescription": "从本机指定索引的摄像头实时拍摄并返回一张图片"
       }
     ]
   }

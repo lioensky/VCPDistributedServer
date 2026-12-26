@@ -47,28 +47,97 @@
       {
         "command": "auth_status",
         "description": "Check if the Fitbit API authorization is valid.\nReturns authentication status.",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」HealthQuery「末」,\ncommand:「始」auth_status「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」HealthQuery「末」,\ncommand:「始」auth_status「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "auth_status",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "检查本地 Fitbit OAuth2 授权令牌是否有效"
       },
       {
         "command": "trigger_auth",
         "description": "Trigger the Fitbit OAuth2 authorization flow. Opens a browser window for the user to log in.\nUse this if 'auth_status' returns false or invalid.",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」HealthQuery「末」,\ncommand:「始」trigger_auth「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」HealthQuery「末」,\ncommand:「始」trigger_auth「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "trigger_auth",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "拉起浏览器执行 Fitbit OAuth2 登录授权流程"
       },
       {
         "command": "query_daily_summary",
         "description": "Get daily activity summary (Steps, Calories, Distance, Active Minutes).\nParams:\n- date (string, optional): 'YYYY-MM-DD' or 'today'. Default 'today'.",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」HealthQuery「末」,\ncommand:「始」query_daily_summary「末」,\ndate:「始」today「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」HealthQuery「末」,\ncommand:「始」query_daily_summary「末」,\ndate:「始」today「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "query_daily_summary",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string",
+              "default": "today",
+              "description": "目标日期（YYYY-MM-DD 或 today）"
+            }
+          }
+        },
+        "shortDescription": "查询指定日期的日常活动汇总（步数、消耗卡路里、距离与活跃分钟数）"
       },
       {
         "command": "query_heart_rate_trend",
         "description": "Get heart rate data including Resting HR, Zones, and detailed stats.\nParams:\n- date (string, optional): 'YYYY-MM-DD' or 'today'. Default 'today'.",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」HealthQuery「末」,\ncommand:「始」query_heart_rate_trend「末」,\ndate:「始」today「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」HealthQuery「末」,\ncommand:「始」query_heart_rate_trend「末」,\ndate:「始」today「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "query_heart_rate_trend",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string",
+              "default": "today",
+              "description": "目标日期（YYYY-MM-DD 或 today）"
+            }
+          }
+        },
+        "shortDescription": "查询指定日期的静息心率、心率区间分布与逐时采样统计"
       },
       {
         "command": "query_sleep_analysis",
         "description": "Get sleep logs and stage analysis (Deep, Light, REM, Awake).\nParams:\n- date (string, optional): 'YYYY-MM-DD' or 'today'. Default 'today'.",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」HealthQuery「末」,\ncommand:「始」query_sleep_analysis「末」,\ndate:「始」today「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」HealthQuery「末」,\ncommand:「始」query_sleep_analysis「末」,\ndate:「始」today「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "query_sleep_analysis",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string",
+              "default": "today",
+              "description": "目标日期（YYYY-MM-DD 或 today）"
+            }
+          }
+        },
+        "shortDescription": "查询指定日期的总睡眠时长、卧床时长与深睡/浅睡/REM/清醒分期明细"
       }
     ]
-  }
+  },
+  "infDescription": "核心契约: 首次查询先调 `auth_status()` 核验 Fitbit OAuth2 令牌状态（未授权时调 `trigger_auth()` 引导登录）；授权就绪后按 `date`（`YYYY-MM-DD` 或 `today`）调用 `query_daily_summary`、`query_heart_rate_trend` 或 `query_sleep_analysis`。"
 }

@@ -24,39 +24,137 @@
     "invocationCommands": [
       {
         "commandIdentifier": "list_midi_files",
-        "description": "列出midi-input目录中可用的所有MIDI文件。\n参数:\n- maidname (字符串, 可选): 调用此插件的AI女仆的署名。\n调用格式:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」MIDITranslator「末」,\ncommand:「始」list_midi_files「末」,\nmaidname:「始」AI-Assistant「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "列出midi-input目录中可用的所有MIDI文件。\n参数:\n- maidname (字符串, 可选): 调用此插件的AI女仆的署名。\n调用格式:",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」MIDITranslator「末」,\ncommand:「始」list_midi_files「末」,\nmaidname:「始」AI-Assistant「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "list_midi_files",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "列出 midi-input 输入目录中的所有可用 MIDI 文件",
+        "command": "list_midi_files"
       },
       {
         "commandIdentifier": "parse_midi",
-        "description": "解析midi-input目录中的一个MIDI文件，并将其内容转换为结构化的DSL格式。\n参数:\n- fileName (字符串, 必需): 需要解析的MIDI文件名（位于midi-input目录中）。\n- maidname (字符串, 可选): 调用此插件的AI女仆的署名。\n- outputDSLPath (字符串, 可选): 指定DSL文件的输出路径。如果不提供，将只返回DSL字符串。\n调用格式:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」MIDITranslator「末」,\ncommand:「始」parse_midi「末」,\nfileName:「始」twinkle.mid「末」,\nmaidname:「始」AI-Assistant「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "解析midi-input目录中的一个MIDI文件，并将其内容转换为结构化的DSL格式。\n参数:\n- fileName (字符串, 必需): 需要解析的MIDI文件名（位于midi-input目录中）。\n- maidname (字符串, 可选): 调用此插件的AI女仆的署名。\n- outputDSLPath (字符串, 可选): 指定DSL文件的输出路径。如果不提供，将只返回DSL字符串。\n调用格式:",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」MIDITranslator「末」,\ncommand:「始」parse_midi「末」,\nfileName:「始」twinkle.mid「末」,\nmaidname:「始」AI-Assistant「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "parse_midi",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "fileName": {
+              "type": "string",
+              "description": "midi-input 目录下的文件名或绝对路径（与 hexData 二选一）"
+            },
+            "hexData": {
+              "type": "string",
+              "description": "MIDI 二进制内容的十六进制字符串（与 fileName 二选一）"
+            }
+          }
+        },
+        "shortDescription": "将 midi-input 中的 MIDI 文件或 hexData 字节流量化解析为结构化音乐 DSL",
+        "command": "parse_midi"
       },
       {
         "commandIdentifier": "generate_midi",
-        "description": "根据提供的DSL字符串生成一个MIDI文件到midi-output目录。\n参数:\n- dslContent (字符串, 必需): 描述音乐的DSL内容，格式为:\n  Timeline: [0-总ticks]BPM|拍号|TPB每四分音符ticks数\n  Track0: [音符名,起始拍位,力度,ch通道号] [~音符名,结束拍位,ch通道号]\n  Track1: [cc,控制器号,拍位,值,ch通道号] [lyric,拍位,\"歌词\"]\n- outputFileName (字符串, 可选): 生成的MIDI文件的文件名。如果不提供，将使用默认名称。\n- maidname (字符串, 可选): 调用此插件的AI女仆的署名。\n调用格式:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」MIDITranslator「末」,\ncommand:「始」generate_midi「末」,\ndslContent:「始」Timeline: [0-1920]120|4/4|TPB480\\nTrack0: [c4,0.0,100,ch0] [~c4,4.0,ch0] [e4,1.0,100,ch0] [~e4,5.0,ch0] [g4,2.0,100,ch0] [~g4,6.0,ch0]「末」,\noutputFileName:「始」generated.mid「末」,\nmaidname:「始」AI-Assistant「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "根据提供的DSL字符串生成一个MIDI文件到midi-output目录。\n参数:\n- dslContent (字符串, 必需): 描述音乐的DSL内容，格式为:\n  Timeline: [0-总ticks]BPM|拍号|TPB每四分音符ticks数\n  Track0: [音符名,起始拍位,力度,ch通道号] [~音符名,结束拍位,ch通道号]\n  Track1: [cc,控制器号,拍位,值,ch通道号] [lyric,拍位,\"歌词\"]\n- outputFileName (字符串, 可选): 生成的MIDI文件的文件名。如果不提供，将使用默认名称。\n- maidname (字符串, 可选): 调用此插件的AI女仆的署名。\n调用格式:",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」MIDITranslator「末」,\ncommand:「始」generate_midi「末」,\ndslContent:「始」Timeline: [0-1920]120|4/4|TPB480\\nTrack0: [c4,0.0,100,ch0] [~c4,4.0,ch0] [e4,1.0,100,ch0] [~e4,5.0,ch0] [g4,2.0,100,ch0] [~g4,6.0,ch0]「末」,\noutputFileName:「始」generated.mid「末」,\nmaidname:「始」AI-Assistant「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "generate_midi",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "dslContent"
+          ],
+          "properties": {
+            "dslContent": {
+              "type": "string",
+              "description": "包含 Timeline 头与 Track 音符/控制器/歌词序列的音乐 DSL 内容"
+            },
+            "outputFileName": {
+              "type": "string",
+              "description": "可选输出 .mid 文件名（默认自动按时间戳命名）"
+            }
+          }
+        },
+        "shortDescription": "将结构化音乐 DSL 字符串编译生成为标准 MIDI 文件并保存至输出目录",
+        "command": "generate_midi"
       },
       {
         "commandIdentifier": "validate_dsl",
-        "description": "验证DSL语法是否正确，返回验证结果。\n参数:\n- dslContent (字符串, 必需): 需要验证的DSL内容\n调用格式:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」MIDITranslator「末」,\ncommand:「始」validate_dsl「末」,\ndslContent:「始」Timeline: [0-1920]120|4/4|TPB480\\nTrack0: [c4,0.0,100,ch0] [~c4,4.0,ch0]「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "验证DSL语法是否正确，返回验证结果。\n参数:\n- dslContent (字符串, 必需): 需要验证的DSL内容\n调用格式:",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」MIDITranslator「末」,\ncommand:「始」validate_dsl「末」,\ndslContent:「始」Timeline: [0-1920]120|4/4|TPB480\\nTrack0: [c4,0.0,100,ch0] [~c4,4.0,ch0]「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "validate_dsl",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "dslContent"
+          ],
+          "properties": {
+            "dslContent": {
+              "type": "string",
+              "description": "待校验的音乐 DSL 内容"
+            }
+          }
+        },
+        "shortDescription": "快速校验音乐 DSL 字符串语法是否合法",
+        "command": "validate_dsl"
       },
       {
         "commandIdentifier": "validate_dsl_with_details",
-        "description": "验证DSL语法并返回详细的错误信息列表。\n参数:\n- dslContent (字符串, 必需): 需要验证的DSL内容\n调用格式:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」MIDITranslator「末」,\ncommand:「始」validate_dsl_with_details「末」,\ndslContent:「始」Timeline: [0-1920]120|4/4|TPB480\\nTrack0: [c4,0.0,100,ch0] [~c4,4.0,ch0]「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "验证DSL语法并返回详细的错误信息列表。\n参数:\n- dslContent (字符串, 必需): 需要验证的DSL内容\n调用格式:",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」MIDITranslator「末」,\ncommand:「始」validate_dsl_with_details「末」,\ndslContent:「始」Timeline: [0-1920]120|4/4|TPB480\\nTrack0: [c4,0.0,100,ch0] [~c4,4.0,ch0]「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "tutorialOnly": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "详细 DSL 校验预留卡（当前运行时请使用 validate_dsl）"
       },
       {
         "commandIdentifier": "extract_events",
-        "description": "从DSL中提取特定类型的事件。\n参数:\n- dslContent (字符串, 必需): DSL内容\n- eventType (字符串, 必需): 事件类型，如\"note_on\", \"lyric\", \"cc\"等\n调用格式:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」MIDITranslator「末」,\ncommand:「始」extract_events「末」,\ndslContent:「始」Timeline: [0-1920]120|4/4|TPB480\\nTrack0: [c4,0.0,100,ch0] [~c4,4.0,ch0] [lyric,2.0,\"hello\"]「末」,\neventType:「始」lyric「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "从DSL中提取特定类型的事件。\n参数:\n- dslContent (字符串, 必需): DSL内容\n- eventType (字符串, 必需): 事件类型，如\"note_on\", \"lyric\", \"cc\"等\n调用格式:",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」MIDITranslator「末」,\ncommand:「始」extract_events「末」,\ndslContent:「始」Timeline: [0-1920]120|4/4|TPB480\\nTrack0: [c4,0.0,100,ch0] [~c4,4.0,ch0] [lyric,2.0,\"hello\"]「末」,\neventType:「始」lyric「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "tutorialOnly": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "DSL 事件提取预留卡（当前运行时请使用 parse_midi 读取完整 DSL）"
       },
       {
         "commandIdentifier": "list_output_files",
-        "description": "列出midi-output目录中所有已生成的MIDI文件。\n参数:\n- maidname (字符串, 可选): 调用此插件的AI女仆的署名。\n调用格式:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」MIDITranslator「末」,\ncommand:「始」list_output_files「末」,\nmaidname:「始」AI-Assistant「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "列出midi-output目录中所有已生成的MIDI文件。\n参数:\n- maidname (字符串, 可选): 调用此插件的AI女仆的署名。\n调用格式:",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」MIDITranslator「末」,\ncommand:「始」list_output_files「末」,\nmaidname:「始」AI-Assistant「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "tutorialOnly": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "输出目录枚举预留卡"
       }
     ]
-  }
+  },
+  "infDescription": "核心契约: 读取 `midi-input` 目录可用文件调 `list_midi_files()`，将 MIDI 文件或十六进制流解析为结构化乐谱 DSL 调 `parse_midi(fileName?, hexData?)`，校验 DSL 语法调 `validate_dsl(dslContent)`，将 DSL 编译落盘为 `.mid` 文件调 `generate_midi(dslContent, outputFileName?)`。"
 }

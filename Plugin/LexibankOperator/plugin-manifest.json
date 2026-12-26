@@ -59,33 +59,140 @@
     "invocationCommands": [
       {
         "commandIdentifier": "sync",
-        "description": "检测上游 CLDF 数据源指纹并按需增量/全量编译 SQLite 索引库，完成蓝绿无缝切换。\n参数:\n- force (布尔, 可选, 默认false): 是否强制重建索引。\n\n调用示例:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」LexibankOperator「末」,\\ncommand:「始」sync「末」,\\nforce:「始」false「末」\\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "检测上游 CLDF 数据源指纹并按需增量/全量编译 SQLite 索引库，完成蓝绿无缝切换。\n参数:\n- force (布尔, 可选, 默认false): 是否强制重建索引。\n\n调用示例:",
+        "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」LexibankOperator「末」,\\ncommand:「始」sync「末」,\\nforce:「始」false「末」\\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "sync",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "force": {
+              "type": "boolean",
+              "default": false,
+              "description": "是否强制全量重建 SQLite 索引库"
+            }
+          }
+        },
+        "shortDescription": "检测上游 Lexibank CLDF 数据源指纹并增量或全量编译切换蓝绿 SQLite 索引库",
+        "command": "sync"
       },
       {
         "commandIdentifier": "concept_lookup",
-        "description": "跨语系/语族检索指定概念（如 water/fire/sun）在全球数千种语言中的词形、音标切分与同源标识。\n参数:\n- concept (字符串, 必需): 概念英语关键词或 Concepticon Gloss，如 water。\n- family (字符串, 可选): 限定语系，如 Indo-European / Sino-Tibetan / Austronesian。\n- limit (数字, 可选, 默认50): 返回条数限制。\n- jev (布尔/数字/字符串, 可选, 默认false): 启用 Jev 精排。true=纯精排；rrf/rrf0.7/0~1数字=与原排名做 RRF；与 rerank 同时启用时仅执行 Jev。\n- rerank (布尔/数字/字符串, 可选, 默认false): 传统 Rerank，语义同 LightMemo。\n\n调用示例:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」LexibankOperator「末」,\\ncommand:「始」concept_lookup「末」,\\nconcept:「始」water「末」,\\nfamily:「始」Indo-European「末」,\\njev:「始」rrf0.7「末」\\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "跨语系/语族检索指定概念（如 water/fire/sun）在全球数千种语言中的词形、音标切分与同源标识。\n参数:\n- concept (字符串, 必需): 概念英语关键词或 Concepticon Gloss，如 water。\n- family (字符串, 可选): 限定语系，如 Indo-European / Sino-Tibetan / Austronesian。\n- limit (数字, 可选, 默认50): 返回条数限制。\n- jev (布尔/数字/字符串, 可选, 默认false): 启用 Jev 精排。true=纯精排；rrf/rrf0.7/0~1数字=与原排名做 RRF；与 rerank 同时启用时仅执行 Jev。\n- rerank (布尔/数字/字符串, 可选, 默认false): 传统 Rerank，语义同 LightMemo。\n\n调用示例:",
+        "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」LexibankOperator「末」,\\ncommand:「始」concept_lookup「末」,\\nconcept:「始」water「末」,\\nfamily:「始」Indo-European「末」,\\njev:「始」rrf0.7「末」\\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "concept_lookup",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "concept"
+          ],
+          "properties": {
+            "concept": {
+              "type": "string",
+              "description": "基础概念英文关键词或 Concepticon Gloss（如 water）"
+            },
+            "family": {
+              "type": "string",
+              "description": "可选限定语系名称（如 Indo-European、Sino-Tibetan）"
+            },
+            "limit": {
+              "type": "integer",
+              "default": 50,
+              "description": "返回条数上限"
+            }
+          }
+        },
+        "shortDescription": "按英文基础概念词（如 water/fire）跨语系检索各国语言词形、音标切分与同源集",
+        "command": "concept_lookup"
       },
       {
         "commandIdentifier": "cognate_trace",
-        "description": "追溯特定词形或值在全球语言库中的同源分布与音变对应。\n参数:\n- word (字符串, 必需): 待查询的词形表达。\n- limit (数字, 可选, 默认50): 返回上限。\n- jev (布尔/数字/字符串, 可选, 默认false): 启用 Jev 精排，语义同 concept_lookup。\n- rerank (布尔/数字/字符串, 可选, 默认false): 传统 Rerank。\n\n调用示例:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」LexibankOperator「末」,\\ncommand:「始」cognate_trace「末」,\\nword:「始」wasser「末」,\\njev:「始」true「末」\\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "追溯特定词形或值在全球语言库中的同源分布与音变对应。\n参数:\n- word (字符串, 必需): 待查询的词形表达。\n- limit (数字, 可选, 默认50): 返回上限。\n- jev (布尔/数字/字符串, 可选, 默认false): 启用 Jev 精排，语义同 concept_lookup。\n- rerank (布尔/数字/字符串, 可选, 默认false): 传统 Rerank。\n\n调用示例:",
+        "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」LexibankOperator「末」,\\ncommand:「始」cognate_trace「末」,\\nword:「始」wasser「末」,\\njev:「始」true「末」\\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "cognate_trace",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "word"
+          ],
+          "properties": {
+            "word": {
+              "type": "string",
+              "description": "待追溯的词形拼写（如 wasser）"
+            },
+            "limit": {
+              "type": "integer",
+              "default": 50,
+              "description": "返回条数上限"
+            }
+          }
+        },
+        "shortDescription": "追溯特定词形在全球语系库中的同源词分布与音变对应关系",
+        "command": "cognate_trace"
       },
       {
         "commandIdentifier": "lang_profile",
-        "description": "查询特定语言或变体的语系归属、Glottocode、坐标以及总词元量。\n参数:\n- code (字符串, 必需): 语言名称、ISO编码或 Glottocode。\n\n调用示例:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」LexibankOperator「末」,\\ncommand:「始」lang_profile「末」,\\ncode:「始」deu「末」\\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "查询特定语言或变体的语系归属、Glottocode、坐标以及总词元量。\n参数:\n- code (字符串, 必需): 语言名称、ISO编码或 Glottocode。\n\n调用示例:",
+        "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」LexibankOperator「末」,\\ncommand:「始」lang_profile「末」,\\ncode:「始」deu「末」\\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "lang_profile",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "code"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "语言名称、ISO 639-3 编码或 Glottocode（如 deu）"
+            }
+          }
+        },
+        "shortDescription": "查询指定语言的语系归属、Glottocode、地理坐标与收录词元总量",
+        "command": "lang_profile"
       },
       {
         "commandIdentifier": "status",
-        "description": "查看当前索引库就绪状态、活跃版本指纹与上游挂载路径。\n无参数。\n\n调用示例:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」LexibankOperator「末」,\\ncommand:「始」status「末」\\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "查看当前索引库就绪状态、活跃版本指纹与上游挂载路径。\n无参数。\n\n调用示例:",
+        "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」LexibankOperator「末」,\\ncommand:「始」status「末」\\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "status",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "查看当前活跃蓝绿索引库就绪状态、版本指纹与上游数据源挂载路径",
+        "command": "status"
       },
       {
         "commandIdentifier": "JevRoute",
-        "description": "LexibankOperator 功能决策精排专用入口：先由 Jev 决策检索轨道（concept/form/cognate/phoneme/family），再对融合候选做语言学价值精排。\n参数:\n- query (字符串, 必需): 自然语言查询，例如「日耳曼语系里 water 的同源词音变路径」。\n- mode (字符串, 可选, 默认route): route=仅决策轨道；full=轨道决策+候选精排+同源一致性裁决。\n- k (数字, 可选, 默认10): 每轨候选窗口。\n- family (字符串, 可选): 限定语系。\n- limit (数字, 可选, 默认50): 最终返回条数。\n- jev (布尔/数字/字符串, 可选, 默认true): 本命令默认启用 Jev。\n- compare (布尔, 可选, 默认false): 输出各轨道对照表与 Top-K 重合率。\n\n调用示例:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」LexibankOperator「末」,\\ncommand:「始」JevRoute「末」,\\nquery:「始」日耳曼语系里 water 的同源词音变路径「末」,\\nmode:「始」full「末」,\\nk:「始」10「末」,\\nlimit:「始」50「末」\\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "LexibankOperator 功能决策精排专用入口：先由 Jev 决策检索轨道（concept/form/cognate/phoneme/family），再对融合候选做语言学价值精排。\n参数:\n- query (字符串, 必需): 自然语言查询，例如「日耳曼语系里 water 的同源词音变路径」。\n- mode (字符串, 可选, 默认route): route=仅决策轨道；full=轨道决策+候选精排+同源一致性裁决。\n- k (数字, 可选, 默认10): 每轨候选窗口。\n- family (字符串, 可选): 限定语系。\n- limit (数字, 可选, 默认50): 最终返回条数。\n- jev (布尔/数字/字符串, 可选, 默认true): 本命令默认启用 Jev。\n- compare (布尔, 可选, 默认false): 输出各轨道对照表与 Top-K 重合率。\n\n调用示例:",
+        "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」LexibankOperator「末」,\\ncommand:「始」JevRoute「末」,\\nquery:「始」日耳曼语系里 water 的同源词音变路径「末」,\\nmode:「始」full「末」,\\nk:「始」10「末」,\\nlimit:「始」50「末」\\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "tutorialOnly": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "JEV 语义路由入口声明卡（直调请使用 concept_lookup / cognate_trace / lang_profile / status）"
       }
     ]
   },
@@ -94,34 +201,18 @@
     "enabled": true,
     "category": "信息获取",
     "jevDescPrompt": "基于全球 Lexibank² 数据库进行跨语系词源追溯、同源词对比与音标概念查询。",
-    "jevPrompt": "用户以自然语言询问跨语系词源或音变规律时选择 JevRoute；按基础概念英语词检索各国词形时选择 concept_lookup；追溯特定单词同源分布时选择 cognate_trace；查看索引状态时选择 status。默认选择 JevRoute。",
+    "jevPrompt": "按基础概念英语词（如 water/fire/sun）检索各国语言词形与同源集时选择 concept_lookup；追溯特定单词同源分布与音变对应时选择 cognate_trace；查看索引库状态时选择 status。默认选择 concept_lookup。",
     "agentPrompt": "当需要查询全球语言词源、同源词音变或跨语系词汇对比时，使用 {信息获取} 中的 `LexibankOperator`，查询问题或概念放入【主要内容】：\nJEV:「始」请使用 {信息获取} 中的 `LexibankOperator`，追溯【印欧语系中 water 的同源词与音变规律】。「末」",
-    "defaultCommand": "JevRoute",
+    "defaultCommand": "concept_lookup",
     "commands": [
-      {
-        "commandIdentifier": "JevRoute",
-        "description": "自然语言跨语系词源与音系智能路由检索",
-        "aliases": ["词源追溯", "同源词查询", "语言学检索", "跨语系查询"],
-        "parameters": {
-          "query": {
-            "type": "text",
-            "required": true,
-            "source": "primary",
-            "maxLength": 300,
-            "description": "语言学词源或同源词自然语言查询"
-          },
-          "family": {
-            "type": "text",
-            "source": "constraints",
-            "prefixes": ["语系", "family"],
-            "maxLength": 60
-          }
-        }
-      },
       {
         "commandIdentifier": "concept_lookup",
         "description": "按基础概念检索全球语言的词形与音标",
-        "aliases": ["概念查词", "概念检索", "查概念"],
+        "aliases": [
+          "概念查词",
+          "概念检索",
+          "查概念"
+        ],
         "parameters": {
           "concept": {
             "type": "text",
@@ -133,16 +224,41 @@
           "family": {
             "type": "text",
             "source": "constraints",
-            "prefixes": ["语系", "family"],
+            "prefixes": [
+              "语系",
+              "family"
+            ],
             "maxLength": 60
+          }
+        }
+      },
+      {
+        "commandIdentifier": "cognate_trace",
+        "description": "追溯特定词形在全球语言库中的同源分布与音变对应",
+        "aliases": [
+          "同源词追溯",
+          "词源追溯",
+          "音变追溯"
+        ],
+        "parameters": {
+          "word": {
+            "type": "text",
+            "required": true,
+            "source": "primary",
+            "maxLength": 100,
+            "description": "待查询同源分布的词形（如 wasser）"
           }
         }
       },
       {
         "commandIdentifier": "status",
         "description": "查看 Lexibank 索引库就绪状态",
-        "aliases": ["词库状态", "索引状态"]
+        "aliases": [
+          "词库状态",
+          "索引状态"
+        ]
       }
     ]
-  }
+  },
+  "infDescription": "核心契约: 首次使用或上游 CLDF 数据变更时先调 `sync` 建立蓝绿 SQLite 索引库（可用 `status` 核验就绪）；已知英文基础概念词（如 water/fire）调 `concept_lookup(concept, family?, limit?)` 跨语系检索词形与音标切分，已知具体词形追同源分布调 `cognate_trace(word, limit?)`，查语种档案调 `lang_profile(code)`。"
 }

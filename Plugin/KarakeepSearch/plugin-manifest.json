@@ -3,7 +3,7 @@
   "name": "KarakeepSearch",
   "version": "0.1.0",
   "displayName": "Karakeep 搜索书签",
-  "description": "在 Karakeep 中全文搜索书签。参数:\\n- query (字符串, 必需): 搜索关键词，支持 is:fav, #tag 等高级语法。\\n- limit (数字, 可选, 默认 10): 返回结果数量。\\n- nextCursor (字符串, 可选): 用于分页的游标。\\n\\n调用格式示例:\\n<<<[TOOL_REQUEST]>>>\\ntool_name:「始」KarakeepSearch「末」,\\nquery:「始」machine learning is:fav「末」,\\nlimit:「始」5「末」\\n<<<[END_TOOL_REQUEST]>>>",
+  "description": "在 Karakeep 中全文搜索书签。参数:\n- query (字符串, 必需): 搜索关键词，支持 is:fav, #tag 等高级语法。\n- limit (数字, 可选, 默认 10): 返回结果数量。\n- nextCursor (字符串, 可选): 用于分页的游标。",
   "author": "Kilo Code",
   "pluginType": "synchronous",
   "entryPoint": {
@@ -28,8 +28,33 @@
     "invocationCommands": [
       {
         "commandIdentifier": "SearchBookmarks",
-        "description": "搜索书签。参数:\\n- query (字符串, 必需)\\n- limit (数字, 可选, 默认 10)\\n- nextCursor (字符串, 可选)\\n调用格式 (VCP TOOL_REQUEST 块):\\n\\n插件返回 JSON: { status: \"success\", result: { content: [...], nextCursor: \"...\" } } 或 { status: \"error\", code: \"...\", error: \"...\" }。",
-        "example": "<<<[TOOL_REQUEST]>>>\\nmaid:「始」Agent「末」,\\ntool_name:「始」KarakeepSearch「末」,\\nquery:「始」machine learning is:fav「末」,\\nlimit:「始」5「末」\\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "搜索书签。参数:\n- query (字符串, 必需)\n- limit (数字, 可选, 默认 10)\n- nextCursor (字符串, 可选)\\n调用格式 (VCP TOOL_REQUEST 块):\n\n插件返回 JSON: { status: \"success\", result: { content: [...], nextCursor: \"...\" } } 或 { status: \"error\", code: \"...\", error: \"...\" }。",
+        "example": "<<<[TOOL_REQUEST]>>>\\nmaid:「始」Agent「末」,\\ntool_name:「始」KarakeepSearch「末」,\\nquery:「始」machine learning is:fav「末」,\\nlimit:「始」5「末」\\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "injectCommand": false
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "书签搜索查询词（支持如 'machine learning is:fav' 过滤语法）"
+            },
+            "limit": {
+              "type": "integer",
+              "description": "单次返回书签条数上限",
+              "default": 10
+            },
+            "nextCursor": {
+              "type": "string",
+              "description": "上次响应返回的分页游标字符串"
+            }
+          }
+        },
+        "shortDescription": "在 Karakeep 书签库中按关键词与高级过滤语法检索书签并支持游标翻页"
       }
     ]
   }

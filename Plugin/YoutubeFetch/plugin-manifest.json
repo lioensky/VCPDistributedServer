@@ -22,33 +22,281 @@
     "invocationCommands": [
       {
         "commandIdentifier": "YoutubeFetch",
-        "description": "获取 YouTube 视频的详细信息，包括标题、频道、发布时间、时长、播放/点赞/评论数、简介、字幕/自动字幕与可选评论。字幕获取不依赖 cookie；视频元数据与评论使用 YouTube Data API v3。\n\n参数:\n- url (字符串, 必需): YouTube 视频 URL 或 videoId。支持 youtube.com/watch?v=、youtu.be、/shorts/、/embed/、/live/ 与直接 11 位 videoId。\n- lang (字符串, 可选): 字幕语言代码，例如 'zh-Hans'、'zh-Hant'、'zh-CN'、'en'、'ja'。可用逗号指定多个优先级，例如 'zh-Hans,en'。未指定时按优先级自动选择：中文简体/繁体 > 英文 > 任意可用字幕。\n- comment_num (数字, 可选, 默认0): 获取评论数量，最大100。大于0时会自动启用评论获取。\n- comment_order (字符串, 可选, 默认'relevance'): 评论排序，支持 'relevance'（热门/相关）或 'time'（最新）。\n- need_subs (布尔值, 可选, 默认true): 是否获取字幕/自动字幕。\n- need_comments (布尔值, 可选): 是否获取评论。不传时由 comment_num 是否大于0自动决定。\n\n调用格式:\n\n\n重要提示：\n1. 需要在 Plugin/YoutubeFetch/config.env 中配置 YoutubeAPI。\n2. 如当前网络环境无法直连 YouTube，可配置 YoutubeProxyPort，例如 7890 或 http://127.0.0.1:7890。\n3. 字幕来自 YouTube 字幕/自动字幕，可能存在识别或翻译误差。",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」YoutubeFetch「末」,\nurl:「始」https://youtu.be/dQw4w9WgXcQ「末」,\nlang:「始」zh-Hans,en「末」,\ncomment_num:「始」5「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "获取 YouTube 视频的详细信息，包括标题、频道、发布时间、时长、播放/点赞/评论数、简介、字幕/自动字幕与可选评论。字幕获取不依赖 cookie；视频元数据与评论使用 YouTube Data API v3。\n\n参数:\n- url (字符串, 必需): YouTube 视频 URL 或 videoId。支持 youtube.com/watch?v=、youtu.be、/shorts/、/embed/、/live/ 与直接 11 位 videoId。\n- lang (字符串, 可选): 字幕语言代码，例如 'zh-Hans'、'zh-Hant'、'zh-CN'、'en'、'ja'。可用逗号指定多个优先级，例如 'zh-Hans,en'。未指定时按优先级自动选择：中文简体/繁体 > 英文 > 任意可用字幕。\n- comment_num (数字, 可选, 默认0): 获取评论数量，最大100。大于0时会自动启用评论获取。\n- comment_order (字符串, 可选, 默认'relevance'): 评论排序，支持 'relevance'（热门/相关）或 'time'（最新）。\n- need_subs (布尔值, 可选, 默认true): 是否获取字幕/自动字幕。\n- need_comments (布尔值, 可选): 是否获取评论。不传时由 comment_num 是否大于0自动决定。\n\n调用格式:\n\n重要提示：\n1. 需要在 Plugin/YoutubeFetch/config.env 中配置 YoutubeAPI。\n2. 如当前网络环境无法直连 YouTube，可配置 YoutubeProxyPort，例如 7890 或 http://127.0.0.1:7890。\n3. 字幕来自 YouTube 字幕/自动字幕，可能存在识别或翻译误差。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」YoutubeFetch「末」,\nurl:「始」https://youtu.be/dQw4w9WgXcQ「末」,\nlang:「始」zh-Hans,en「末」,\ncomment_num:「始」5「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "action",
+          "command": "fetch_video",
+          "injectCommand": true,
+          "numberedBatch": "url1..N / action1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "url"
+          ],
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "YouTube 视频 URL 或 11 位 videoId"
+            },
+            "lang": {
+              "type": "string",
+              "description": "逗号分隔的字幕语言优先级（如 'zh-Hans,en,ja'）"
+            },
+            "comment_num": {
+              "type": "integer",
+              "description": "拉取评论条数（0-100，大于 0 时自动启用评论拉取）",
+              "default": 0
+            },
+            "comment_order": {
+              "type": "string",
+              "description": "评论排序方式",
+              "enum": [
+                "relevance",
+                "time"
+              ],
+              "default": "relevance"
+            },
+            "need_subs": {
+              "type": "boolean",
+              "description": "是否提取视频字幕或自动字幕",
+              "default": true
+            },
+            "need_comments": {
+              "type": "boolean",
+              "description": "是否显式拉取评论列表"
+            }
+          }
+        },
+        "shortDescription": "获取单个 YouTube 视频的元数据、多语言字幕及可选热门或最新评论"
       },
       {
         "commandIdentifier": "YoutubeSearch",
-        "description": "关键词搜索 YouTube 视频。基于 YouTube Data API v3 的 search.list，返回结构化搜索结果，支持分页、排序、地区、频道、时长、发布时间与字幕筛选。\n\n参数:\n- action (字符串, 必需): 固定为 'search'。\n- keyword 或 query (字符串, 必需): 搜索关键词。\n- max_results (数字, 可选, 默认10): 返回数量，范围1-50。\n- order (字符串, 可选, 默认'relevance'): 排序方式，支持 relevance、date、rating、viewCount、title。\n- page_token (字符串, 可选): 下一页 token。上次结果末尾会返回下一页 page_token。\n- region_code (字符串, 可选): ISO 3166-1 alpha-2 地区代码，例如 US、JP、TW。\n- channel_id (字符串, 可选): 限定频道 ID。\n- video_duration (字符串, 可选): short、medium、long。\n- published_after / published_before (字符串, 可选): RFC3339 时间，例如 2026-01-01T00:00:00Z。\n- video_caption (字符串, 可选): closedCaption 或 none。\n\n调用格式:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」YoutubeFetch「末」,\naction:「始」search「末」,\nkeyword:「始」AI agent tutorial「末」,\nmax_results:「始」5「末」,\nregion_code:「始」US「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "关键词搜索 YouTube 视频。基于 YouTube Data API v3 的 search.list，返回结构化搜索结果，支持分页、排序、地区、频道、时长、发布时间与字幕筛选。\n\n参数:\n- action (字符串, 必需): 固定为 'search'。\n- keyword 或 query (字符串, 必需): 搜索关键词。\n- max_results (数字, 可选, 默认10): 返回数量，范围1-50。\n- order (字符串, 可选, 默认'relevance'): 排序方式，支持 relevance、date、rating、viewCount、title。\n- page_token (字符串, 可选): 下一页 token。上次结果末尾会返回下一页 page_token。\n- region_code (字符串, 可选): ISO 3166-1 alpha-2 地区代码，例如 US、JP、TW。\n- channel_id (字符串, 可选): 限定频道 ID。\n- video_duration (字符串, 可选): short、medium、long。\n- published_after / published_before (字符串, 可选): RFC3339 时间，例如 2026-01-01T00:00:00Z。\n- video_caption (字符串, 可选): closedCaption 或 none。\n\n调用格式:",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」YoutubeFetch「末」,\naction:「始」search「末」,\nkeyword:「始」AI agent tutorial「末」,\nmax_results:「始」5「末」,\nregion_code:「始」US「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "action",
+          "command": "search",
+          "injectCommand": true,
+          "numberedBatch": "url1..N / action1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "keyword"
+          ],
+          "properties": {
+            "keyword": {
+              "type": "string",
+              "description": "视频搜索关键词（兼容 query 别名）"
+            },
+            "query": {
+              "type": "string",
+              "description": "搜索关键词兼容字段"
+            },
+            "max_results": {
+              "type": "integer",
+              "description": "单页返回数量（1-50）",
+              "default": 10
+            },
+            "order": {
+              "type": "string",
+              "description": "搜索结果排序方式",
+              "enum": [
+                "relevance",
+                "date",
+                "rating",
+                "viewCount",
+                "title"
+              ],
+              "default": "relevance"
+            },
+            "page_token": {
+              "type": "string",
+              "description": "分页下一页游标 token"
+            },
+            "region_code": {
+              "type": "string",
+              "description": "ISO 3166-1 二位地区代码（如 US, JP, TW）"
+            },
+            "channel_id": {
+              "type": "string",
+              "description": "限定特定频道的 Channel ID"
+            },
+            "video_duration": {
+              "type": "string",
+              "description": "视频时长过滤",
+              "enum": [
+                "any",
+                "short",
+                "medium",
+                "long"
+              ]
+            },
+            "published_after": {
+              "type": "string",
+              "description": "起始发布时间（RFC3339，如 2026-01-01T00:00:00Z）"
+            },
+            "published_before": {
+              "type": "string",
+              "description": "截止发布时间（RFC3339）"
+            },
+            "video_caption": {
+              "type": "string",
+              "description": "字幕可用性过滤",
+              "enum": [
+                "any",
+                "closedCaption",
+                "none"
+              ]
+            }
+          }
+        },
+        "shortDescription": "按关键词、排序、时长、地区与发布时间搜索 YouTube 视频列表"
       },
       {
         "commandIdentifier": "YoutubeChannel",
-        "description": "获取 YouTube 频道信息。返回频道名、ChannelID、订阅数、视频数、总播放、创建时间、链接与简介。\n\n参数:\n- action (字符串, 必需): 固定为 'get_channel'。\n- channel_id / channel (字符串, 必需): YouTube Channel ID 或 /channel/UC... URL。\n\n调用格式:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」YoutubeFetch「末」,\naction:「始」get_channel「末」,\nchannel_id:「始」UC_x5XG1OV2P6uZZ5FSM9Ttw「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "获取 YouTube 频道信息。返回频道名、ChannelID、订阅数、视频数、总播放、创建时间、链接与简介。\n\n参数:\n- action (字符串, 必需): 固定为 'get_channel'。\n- channel_id / channel (字符串, 必需): YouTube Channel ID 或 /channel/UC... URL。\n\n调用格式:",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」YoutubeFetch「末」,\naction:「始」get_channel「末」,\nchannel_id:「始」UC_x5XG1OV2P6uZZ5FSM9Ttw「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "action",
+          "command": "get_channel",
+          "injectCommand": true,
+          "numberedBatch": "url1..N / action1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "channel_id"
+          ],
+          "properties": {
+            "channel_id": {
+              "type": "string",
+              "description": "YouTube Channel ID（UC 开头）或 /channel/UC... URL"
+            }
+          }
+        },
+        "shortDescription": "按 Channel ID 或频道链接获取 YouTube 频道统计数据与简介"
       },
       {
         "commandIdentifier": "YoutubeChannelVideos",
-        "description": "获取指定 YouTube 频道的投稿视频列表（按频道上传列表顺序）。常用于获取频道最新投稿。返回标题、VideoID、发布日期、链接、简介，并在有下一页时返回 page_token。\n\n参数:\n- action (字符串, 必需): 固定为 'get_channel_videos'。\n- channel_id / channel (字符串, 必需): YouTube Channel ID 或 /channel/UC... URL。\n- max_results (数字, 可选, 默认10): 返回数量，范围1-50。\n- page_token (字符串, 可选): 下一页 token。\n\n调用格式:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」YoutubeFetch「末」,\naction:「始」get_channel_videos「末」,\nchannel_id:「始」UC_x5XG1OV2P6uZZ5FSM9Ttw「末」,\nmax_results:「始」5「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "获取指定 YouTube 频道的投稿视频列表（按频道上传列表顺序）。常用于获取频道最新投稿。返回标题、VideoID、发布日期、链接、简介，并在有下一页时返回 page_token。\n\n参数:\n- action (字符串, 必需): 固定为 'get_channel_videos'。\n- channel_id / channel (字符串, 必需): YouTube Channel ID 或 /channel/UC... URL。\n- max_results (数字, 可选, 默认10): 返回数量，范围1-50。\n- page_token (字符串, 可选): 下一页 token。\n\n调用格式:",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」YoutubeFetch「末」,\naction:「始」get_channel_videos「末」,\nchannel_id:「始」UC_x5XG1OV2P6uZZ5FSM9Ttw「末」,\nmax_results:「始」5「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "action",
+          "command": "get_channel_videos",
+          "injectCommand": true,
+          "numberedBatch": "url1..N / action1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "channel_id"
+          ],
+          "properties": {
+            "channel_id": {
+              "type": "string",
+              "description": "YouTube Channel ID（UC 开头）或 /channel/UC... URL"
+            },
+            "max_results": {
+              "type": "integer",
+              "description": "单页返回数量（1-50）",
+              "default": 10
+            },
+            "page_token": {
+              "type": "string",
+              "description": "分页下一页游标 token"
+            }
+          }
+        },
+        "shortDescription": "按上传时间倒序获取指定 YouTube 频道的投稿视频列表"
       },
       {
         "commandIdentifier": "YoutubeTrending",
-        "description": "获取 YouTube 指定地区热门视频。基于 videos.list chart=mostPopular。\n\n参数:\n- action (字符串, 必需): 固定为 'trending'。\n- region_code (字符串, 可选, 默认'US'): ISO 3166-1 alpha-2 地区代码，例如 US、JP、TW、KR。\n- max_results (数字, 可选, 默认10): 返回数量，范围1-50。\n\n调用格式:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」YoutubeFetch「末」,\naction:「始」trending「末」,\nregion_code:「始」US「末」,\nmax_results:「始」5「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "获取 YouTube 指定地区热门视频。基于 videos.list chart=mostPopular。\n\n参数:\n- action (字符串, 必需): 固定为 'trending'。\n- region_code (字符串, 可选, 默认'US'): ISO 3166-1 alpha-2 地区代码，例如 US、JP、TW、KR。\n- max_results (数字, 可选, 默认10): 返回数量，范围1-50。\n\n调用格式:",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」YoutubeFetch「末」,\naction:「始」trending「末」,\nregion_code:「始」US「末」,\nmax_results:「始」5「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "action",
+          "command": "trending",
+          "injectCommand": true,
+          "numberedBatch": "url1..N / action1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "region_code": {
+              "type": "string",
+              "description": "ISO 3166-1 二位地区代码（如 US, JP, KR, TW）",
+              "default": "US"
+            },
+            "max_results": {
+              "type": "integer",
+              "description": "返回条数（1-50）",
+              "default": 10
+            }
+          }
+        },
+        "shortDescription": "获取指定国家或地区的 YouTube 当前热门趋势视频榜单"
       },
       {
         "commandIdentifier": "YoutubeTranscript",
-        "description": "高级字幕提取。支持单个或多个视频、时间范围过滤、关键词过滤、纯文本合并或原始 JSON 输出。最多一次处理5个视频。\n\n参数:\n- action (字符串, 必需): 固定为 'transcript'。\n- video_ids / url / video_id (字符串或数组, 必需): videoId、URL，或逗号分隔的多个视频。\n- lang (字符串, 可选): 字幕语言优先级，例如 'zh-Hans,en'。\n- start_time (数字, 可选): 起始秒数。\n- end_time (数字, 可选): 结束秒数。\n- query (字符串, 可选): 仅保留包含该关键词的字幕片段。\n- format (字符串, 可选, 默认'timestamped'): timestamped、merged 或 raw。\n- include_metadata (布尔值, 可选, 默认true): 是否附带视频标题/频道等元数据。\n\n调用格式:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」YoutubeFetch「末」,\naction:「始」transcript「末」,\nurl:「始」https://www.youtube.com/watch?v=dQw4w9WgXcQ「末」,\nlang:「始」en「末」,\nformat:「始」merged「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "高级字幕提取。支持单个或多个视频、时间范围过滤、关键词过滤、纯文本合并或原始 JSON 输出。最多一次处理5个视频。\n\n参数:\n- action (字符串, 必需): 固定为 'transcript'。\n- video_ids / url / video_id (字符串或数组, 必需): videoId、URL，或逗号分隔的多个视频。\n- lang (字符串, 可选): 字幕语言优先级，例如 'zh-Hans,en'。\n- start_time (数字, 可选): 起始秒数。\n- end_time (数字, 可选): 结束秒数。\n- query (字符串, 可选): 仅保留包含该关键词的字幕片段。\n- format (字符串, 可选, 默认'timestamped'): timestamped、merged 或 raw。\n- include_metadata (布尔值, 可选, 默认true): 是否附带视频标题/频道等元数据。\n\n调用格式:",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」YoutubeFetch「末」,\naction:「始」transcript「末」,\nurl:「始」https://www.youtube.com/watch?v=dQw4w9WgXcQ「末」,\nlang:「始」en「末」,\nformat:「始」merged「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "action",
+          "command": "transcript",
+          "injectCommand": true,
+          "numberedBatch": "url1..N / action1..N"
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "单个或逗号分隔的多个 YouTube 视频 URL / videoId"
+            },
+            "video_ids": {
+              "type": "array",
+              "description": "待提取字幕的视频 URL 或 11 位 videoId 数组（最多 5 个，与 url 二选一）",
+              "items": {
+                "type": "string"
+              }
+            },
+            "lang": {
+              "type": "string",
+              "description": "逗号分隔的字幕语言优先级（如 'zh-Hans,en'）"
+            },
+            "start_time": {
+              "type": "number",
+              "description": "字幕截取起始秒数"
+            },
+            "end_time": {
+              "type": "number",
+              "description": "字幕截取结束秒数"
+            },
+            "query": {
+              "type": "string",
+              "description": "仅保留包含该关键词的字幕片段"
+            },
+            "format": {
+              "type": "string",
+              "description": "字幕输出格式",
+              "enum": [
+                "timestamped",
+                "merged",
+                "raw"
+              ],
+              "default": "timestamped"
+            },
+            "include_metadata": {
+              "type": "boolean",
+              "description": "是否附带视频标题与频道元数据头",
+              "default": true
+            }
+          }
+        },
+        "shortDescription": "批量提取 1-5 个 YouTube 视频的字幕，支持时间段截取、关键词筛选与多格式输出"
       }
     ]
   },
@@ -64,7 +312,12 @@
       {
         "commandIdentifier": "YoutubeFetch",
         "description": "获取 YouTube 视频详细元数据与字幕",
-        "aliases": ["视频详情", "视频信息", "油管视频", "获取视频"],
+        "aliases": [
+          "视频详情",
+          "视频信息",
+          "油管视频",
+          "获取视频"
+        ],
         "parameters": {
           "url": {
             "type": "text",
@@ -76,7 +329,11 @@
           "lang": {
             "type": "text",
             "source": "constraints",
-            "prefixes": ["字幕语言", "语言", "语种"],
+            "prefixes": [
+              "字幕语言",
+              "语言",
+              "语种"
+            ],
             "maxLength": 20
           }
         }
@@ -84,7 +341,12 @@
       {
         "commandIdentifier": "YoutubeTranscript",
         "description": "高级字幕与逐字稿提取",
-        "aliases": ["提取字幕", "视频字幕", "字幕文稿", "逐字稿"],
+        "aliases": [
+          "提取字幕",
+          "视频字幕",
+          "字幕文稿",
+          "逐字稿"
+        ],
         "fixedArgs": {
           "action": "transcript"
         },
@@ -105,8 +367,16 @@
               "raw": "原始 JSON 字幕结构"
             },
             "aliases": {
-              "merged": ["纯文本", "段落", "合并"],
-              "timestamped": ["时间戳", "带时间", "逐句"]
+              "merged": [
+                "纯文本",
+                "段落",
+                "合并"
+              ],
+              "timestamped": [
+                "时间戳",
+                "带时间",
+                "逐句"
+              ]
             },
             "default": "merged"
           }
@@ -115,7 +385,11 @@
       {
         "commandIdentifier": "YoutubeSearch",
         "description": "关键词搜索 YouTube 视频",
-        "aliases": ["搜索视频", "油管搜索", "视频搜索"],
+        "aliases": [
+          "搜索视频",
+          "油管搜索",
+          "视频搜索"
+        ],
         "fixedArgs": {
           "action": "search"
         },
@@ -130,11 +404,17 @@
           "max_results": {
             "type": "text",
             "source": "constraints",
-            "prefixes": ["条数", "数量", "返回", "条"],
+            "prefixes": [
+              "条数",
+              "数量",
+              "返回",
+              "条"
+            ],
             "maxLength": 3
           }
         }
       }
     ]
-  }
+  },
+  "infDescription": "核心契约: 默认通过 `action` 字段分发 6 类动作（单视频抓取 `fetch_video` 亦可直接传 `url` 触发）；`url` 支持标准 watch 链接、`youtu.be` 短链、`/shorts/`、`/live/` 及 11 位 `videoId`；多视频字幕合并与时间窗/关键词切片优先调用 `action='transcript'`（单次最多 5 个视频）；支持 `url1/lang1, action2/keyword2...` 递增编号批量请求。"
 }

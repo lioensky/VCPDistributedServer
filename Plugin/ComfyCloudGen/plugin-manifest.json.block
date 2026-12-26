@@ -33,7 +33,103 @@
       {
         "commandIdentifier": "GenerateImage",
         "description": "通过Comfy Cloud云端GPU生成图像或视频。\n三种模式：\n- auto(默认): 传unet或checkpoint模型名，自动匹配生态和最佳参数\n- template: 传workflow模板名，加载已有模板+覆盖参数\n- raw: 传workflow_json完整工作流JSON直接提交\n\n参数列表：\n- prompt (string, auto/template必需): 英文正面提示词\n- negative_prompt (string, 可选): 英文负面提示词\n- unet (string, 可选): UNet模型文件名，触发auto模式\n- checkpoint (string, 可选): Checkpoint模型文件名，触发auto模式\n- workflow (string, 可选): 模板名称，触发template模式\n- workflow_json (string, 可选): 完整工作流JSON，触发raw模式\n- steps (number, 可选): 采样步数\n- cfg (number, 可选): CFG引导强度\n- sampler (string, 可选): 采样器名称\n- scheduler (string, 可选): 调度器名称\n- width (number, 可选): 图像宽度，默认1024\n- height (number, 可选): 图像高度，默认1024\n- seed (number, 可选): 随机种子，-1为随机\n- lora (string, 可选): LoRA模型文件名\n- lora_strength (number, 可选): LoRA强度，默认0.8\n- weight_dtype (string, 可选): UNet精度\n- num_frames (number, 可选): 视频帧数\n- fps (number, 可选): 视频帧率\n- save_as (string, 可选): 保存工作流到缓存\n- load_cached (string, 可选): 从缓存加载工作流",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」ComfyCloudGen「末」,\ncommand:「始」GenerateImage「末」,\nprompt:「始」a beautiful anime girl with pink hair, masterpiece quality「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」ComfyCloudGen「末」,\ncommand:「始」GenerateImage「末」,\nprompt:「始」a beautiful anime girl with pink hair, masterpiece quality「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "GenerateImage",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "prompt": {
+              "type": "string",
+              "description": "英文正面画面提示词（auto 与 template 模式必填）"
+            },
+            "negative_prompt": {
+              "type": "string",
+              "description": "英文负面排除提示词"
+            },
+            "unet": {
+              "type": "string",
+              "description": "UNet 模型文件名（触发 auto 模式自动匹配生态）"
+            },
+            "checkpoint": {
+              "type": "string",
+              "description": "Checkpoint 大模型文件名（触发 auto 模式）"
+            },
+            "workflow": {
+              "type": "string",
+              "description": "预设工作流模板名称（触发 template 模式）"
+            },
+            "workflow_json": {
+              "type": "string",
+              "description": "完整 ComfyUI API 工作流 JSON 字符串（触发 raw 模式）"
+            },
+            "width": {
+              "type": "integer",
+              "default": 1024,
+              "description": "输出图像宽度像素"
+            },
+            "height": {
+              "type": "integer",
+              "default": 1024,
+              "description": "输出图像高度像素"
+            },
+            "steps": {
+              "type": "integer",
+              "description": "采样迭代步数"
+            },
+            "cfg": {
+              "type": "number",
+              "description": "CFG 提示词引导系数"
+            },
+            "sampler": {
+              "type": "string",
+              "description": "采样器名称"
+            },
+            "scheduler": {
+              "type": "string",
+              "description": "噪声调度器名称"
+            },
+            "seed": {
+              "type": "integer",
+              "default": -1,
+              "description": "随机种子（-1 为随机生成）"
+            },
+            "lora": {
+              "type": "string",
+              "description": "附加 LoRA 模型文件名"
+            },
+            "lora_strength": {
+              "type": "number",
+              "default": 0.8,
+              "description": "LoRA 权重强度"
+            },
+            "weight_dtype": {
+              "type": "string",
+              "description": "UNet 推理权重精度"
+            },
+            "num_frames": {
+              "type": "integer",
+              "description": "视频生成总帧数"
+            },
+            "fps": {
+              "type": "integer",
+              "description": "视频帧率"
+            },
+            "save_as": {
+              "type": "string",
+              "description": "将当前编译后的工作流保存至指定缓存名"
+            },
+            "load_cached": {
+              "type": "string",
+              "description": "从指定缓存名加载已保存的工作流"
+            }
+          }
+        },
+        "shortDescription": "通过 Comfy Cloud 云端 GPU 按自动模型生态、预设模板或原始 JSON 生成图像与视频",
+        "command": "GenerateImage"
       }
     ]
   },
@@ -49,7 +145,12 @@
       {
         "commandIdentifier": "GenerateImage",
         "description": "调用 Comfy Cloud 云端 GPU 生成高质量图像",
-        "aliases": ["云端生图", "Comfy云端", "ComfyCloud", "云端画图"],
+        "aliases": [
+          "云端生图",
+          "Comfy云端",
+          "ComfyCloud",
+          "云端画图"
+        ],
         "parameters": {
           "prompt": {
             "type": "text",
@@ -61,17 +162,24 @@
           "negative_prompt": {
             "type": "text",
             "source": "constraints",
-            "prefixes": ["负面", "排除"],
+            "prefixes": [
+              "负面",
+              "排除"
+            ],
             "maxLength": 500
           },
           "workflow": {
             "type": "text",
             "source": "constraints",
-            "prefixes": ["工作流", "模板"],
+            "prefixes": [
+              "工作流",
+              "模板"
+            ],
             "maxLength": 80
           }
         }
       }
     ]
-  }
+  },
+  "infDescription": "核心契约: 支持三种工作流驱动模式——默认 `auto`（传 `prompt` 及可选 `unet/checkpoint` 自动匹配参数）、`template`（传 `workflow` 模板名与覆盖参数）、`raw`（传完整 `workflow_json` 直接提交云端 GPU）。"
 }

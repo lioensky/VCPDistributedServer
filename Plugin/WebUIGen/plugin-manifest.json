@@ -30,8 +30,58 @@
     "invocationCommands": [
       {
         "commandIdentifier": "WebUIGenerate",
-        "description": "调用云算力API生成图像。\n参数:\n- prompt (字符串, 必需): 图像生成提示词。\n- negative_prompt (字符串, 可选): 负面提示词。\n- resolution (字符串, 可选): 分辨率，如 '512x512', '1024x1024', 'landscape', 'portrait'。默认 512x512。\n- steps (整数, 可选): 生成步数 (1-50)，默认 20。\n- cfg (浮点数, 可选): CFG引导强度 (1-10)，默认 7.0。\n- model_index (整数, 可选): 模型索引，默认 0。\n- seed (整数, 可选): 随机种子，-1为随机，默认 -1。\n- showbase64 (布尔值, 可选): 是否在返回结果中包含base64图片数据，默认为false。\n- image_source (字符串, 特殊): 仅Qwen Image Edit模型(index 18/19)需要，提供可访问的原始图片URL。\n\n模型列表 (2026-05-15更新):\n0: Miaomiao Harem vPred Dogma 1.1\n1: MiaoMiao Pixel 像素 1.0\n2: NoobAIXL V1.1\n3: illustrious_pencil 融合\n4: [全新模型] one_obsession\n5: MiaoMiao RealSkin EPS 1.3\n6: Newbie exp 0.1\n7: Newbie exp 0.1 (服务器2)\n8: MiaoMiao RealSkin vPred 1.1\n9: MiaoMiao RealSkin vPred 1.0\n10: Wainsfw illustrious v16 ✓已验证可用\n11: Wainsfw illustrious v15\n12: MiaoMiao Harem 1.75\n13: MiaoMiao Harem 1.6G\n14: (testa)服务器1 Wainsfw Illustrious v13\n15: [维护]服务器2 Wainsfw Illustrious v13\n16: [维护]Wainsfw Illustrious v11\n17: (testa)真人模型 Nsfw-Real\n18: Qwen Image Edit版 (需image_source参数)\n19: Qwen Image Edit2511版\n\n⚠️ 注意：部分模型可能处于维护状态，推荐使用 index 10 (Wainsfw v16)。\n\n调用格式:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」WebUIGen「末」,\nprompt:「始」a beautiful anime girl, detailed face, high quality「末」,\nnegative_prompt:「始」blurry, low quality, distorted「末」,\nresolution:「始」512x768「末」,\nmodel_index:「始」10「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "调用云算力API生成图像。\n参数:\n- prompt (字符串, 必需): 图像生成提示词。\n- negative_prompt (字符串, 可选): 负面提示词。\n- resolution (字符串, 可选): 分辨率，如 '512x512', '1024x1024', 'landscape', 'portrait'。默认 512x512。\n- steps (整数, 可选): 生成步数 (1-50)，默认 20。\n- cfg (浮点数, 可选): CFG引导强度 (1-10)，默认 7.0。\n- model_index (整数, 可选): 模型索引，默认 0。\n- seed (整数, 可选): 随机种子，-1为随机，默认 -1。\n- showbase64 (布尔值, 可选): 是否在返回结果中包含base64图片数据，默认为false。\n- image_source (字符串, 特殊): 仅Qwen Image Edit模型(index 18/19)需要，提供可访问的原始图片URL。\n\n模型列表 (2026-05-15更新):\n0: Miaomiao Harem vPred Dogma 1.1\n1: MiaoMiao Pixel 像素 1.0\n2: NoobAIXL V1.1\n3: illustrious_pencil 融合\n4: [全新模型] one_obsession\n5: MiaoMiao RealSkin EPS 1.3\n6: Newbie exp 0.1\n7: Newbie exp 0.1 (服务器2)\n8: MiaoMiao RealSkin vPred 1.1\n9: MiaoMiao RealSkin vPred 1.0\n10: Wainsfw illustrious v16 ✓已验证可用\n11: Wainsfw illustrious v15\n12: MiaoMiao Harem 1.75\n13: MiaoMiao Harem 1.6G\n14: (testa)服务器1 Wainsfw Illustrious v13\n15: [维护]服务器2 Wainsfw Illustrious v13\n16: [维护]Wainsfw Illustrious v11\n17: (testa)真人模型 Nsfw-Real\n18: Qwen Image Edit版 (需image_source参数)\n19: Qwen Image Edit2511版\n\n⚠️ 注意：部分模型可能处于维护状态，推荐使用 index 10 (Wainsfw v16)。\n\n调用格式:",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」WebUIGen「末」,\nprompt:「始」a beautiful anime girl, detailed face, high quality「末」,\nnegative_prompt:「始」blurry, low quality, distorted「末」,\nresolution:「始」512x768「末」,\nmodel_index:「始」10「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "injectCommand": false
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "prompt"
+          ],
+          "properties": {
+            "prompt": {
+              "type": "string",
+              "description": "正向图像生成提示词"
+            },
+            "negative_prompt": {
+              "type": "string",
+              "description": "反向排除特征提示词"
+            },
+            "resolution": {
+              "type": "string",
+              "default": "512x512",
+              "description": "图像分辨率（如 512x512、1024x1024、landscape、portrait）"
+            },
+            "steps": {
+              "type": "integer",
+              "default": 20,
+              "description": "采样迭代步数（1..50）"
+            },
+            "cfg": {
+              "type": "number",
+              "default": 7,
+              "description": "CFG 提示词引导系数（1..10）"
+            },
+            "model_index": {
+              "type": "integer",
+              "default": 0,
+              "description": "模型索引编号"
+            },
+            "seed": {
+              "type": "integer",
+              "default": -1,
+              "description": "随机种子（-1 表示随机）"
+            },
+            "showbase64": {
+              "type": "boolean",
+              "default": false,
+              "description": "是否在回执中附带 Base64 图像数据"
+            }
+          }
+        },
+        "shortDescription": "调用 Stable Diffusion WebUI 云算力接口按提示词与采样参数生成图像"
       }
     ]
   },
@@ -47,7 +97,12 @@
       {
         "commandIdentifier": "WebUIGenerate",
         "description": "调用 WebUI 算力生成图像",
-        "aliases": ["WebUI生图", "云算力生图", "SD生图", "WebUI画图"],
+        "aliases": [
+          "WebUI生图",
+          "云算力生图",
+          "SD生图",
+          "WebUI画图"
+        ],
         "injectCommand": false,
         "parameters": {
           "prompt": {
@@ -68,17 +123,38 @@
               "1024x1024": "高清大正方形分辨率"
             },
             "aliases": {
-              "512x768": ["竖屏", "竖版", "立绘", "512x768"],
-              "768x512": ["横屏", "横版", "风景", "768x512"],
-              "512x512": ["方图", "正方形", "512x512"],
-              "1024x1024": ["高清方图", "1024x1024", "大方图"]
+              "512x768": [
+                "竖屏",
+                "竖版",
+                "立绘",
+                "512x768"
+              ],
+              "768x512": [
+                "横屏",
+                "横版",
+                "风景",
+                "768x512"
+              ],
+              "512x512": [
+                "方图",
+                "正方形",
+                "512x512"
+              ],
+              "1024x1024": [
+                "高清方图",
+                "1024x1024",
+                "大方图"
+              ]
             },
             "default": "512x768"
           },
           "negative_prompt": {
             "type": "text",
             "source": "constraints",
-            "prefixes": ["负面", "排除"],
+            "prefixes": [
+              "负面",
+              "排除"
+            ],
             "maxLength": 500
           }
         }

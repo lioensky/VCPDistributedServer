@@ -22,19 +22,100 @@
     "invocationCommands": [
       {
         "commandIdentifier": "NanoBananaGenerateImage",
-        "description": "调用此工具通过 Gemini 2.5 NanoBanana 模型生成一张全新的图片。请在您的回复中，使用以下精确格式来请求图片生成，确保所有参数值都用「始」和「末」准确包裹：\n",
-        "example": "```text\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」NanoBananaGenOR「末」,\ncommand:「始」generate「末」,\nprompt:「始」A beautiful sunset over a mountain landscape with vibrant colors and dramatic clouds「末」\n<<<[END_TOOL_REQUEST]>>>\n```"
+        "description": "调用此工具通过 Gemini 2.5 NanoBanana 模型生成一张全新的图片。请在您的回复中，使用以下精确格式来请求图片生成，确保所有参数值都用「始」和「末」准确包裹：",
+        "example": "```text\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」NanoBananaGenOR「末」,\ncommand:「始」generate「末」,\nprompt:「始」A beautiful sunset over a mountain landscape with vibrant colors and dramatic clouds「末」\n<<<[END_TOOL_REQUEST]>>>\n```",
+        "invocation": {
+          "routeKey": "command",
+          "command": "generate",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "prompt"
+          ],
+          "properties": {
+            "prompt": {
+              "type": "string",
+              "description": "图像生成提示词"
+            }
+          }
+        },
+        "shortDescription": "通过 OpenRouter Gemini NanoBanana 模型生成全新图片",
+        "command": "generate"
       },
       {
         "commandIdentifier": "NanoBananaEditImage",
-        "description": "调用此工具通过 Gemini 2.5 NanoBanana 模型编辑一张现有的图片。请在您的回复中，使用以下精确格式来请求图片编辑，确保所有参数值都用「始」和「末」准确包裹：\n",
-        "example": "```text\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」NanoBananaGenOR「末」,\ncommand:「始」edit「末」,\nprompt:「始」Add a rainbow in the sky and make the colors more vibrant「末」,\nimage_url:「始」https://example.com/landscape.jpg「末」\n<<<[END_TOOL_REQUEST]>>>\n```"
+        "description": "调用此工具通过 Gemini 2.5 NanoBanana 模型编辑一张现有的图片。请在您的回复中，使用以下精确格式来请求图片编辑，确保所有参数值都用「始」和「末」准确包裹：",
+        "example": "```text\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」NanoBananaGenOR「末」,\ncommand:「始」edit「末」,\nprompt:「始」Add a rainbow in the sky and make the colors more vibrant「末」,\nimage_url:「始」https://example.com/landscape.jpg「末」\n<<<[END_TOOL_REQUEST]>>>\n```",
+        "invocation": {
+          "routeKey": "command",
+          "command": "edit",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "prompt",
+            "image_url"
+          ],
+          "properties": {
+            "prompt": {
+              "type": "string",
+              "description": "图像修改编辑指令"
+            },
+            "image_url": {
+              "type": "string",
+              "description": "待编辑的源图片 URL、file:// 路径或 data:image Base64"
+            },
+            "image_base64": {
+              "type": "string",
+              "description": "源图片 Base64 数据（可选，优先于 image_url）"
+            }
+          }
+        },
+        "shortDescription": "通过 OpenRouter Gemini NanoBanana 模型编辑修改现有图片",
+        "command": "edit"
       },
       {
         "commandIdentifier": "NanoBananaComposeImage",
-        "description": "调用此工具通过 Gemini 2.5 NanoBanana 模型合成多张图片，例如参考图1的背景，图2的角色等。请在您的回复中，使用以下精确格式来请求多图片合成，确保所有参数值都用「始」和「末」准确包裹：\n",
-        "example": "```text\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」NanoBananaGenOR「末」,\ncommand:「始」compose「末」,\nprompt:「始」Use the background from the first image and the character from the second image to create a fantasy scene where the character is standing in that landscape「末」,\nimage_url_1:「始」https://example.com/background.jpg「末」,\nimage_url_2:「始」https://example.com/character.png「末」\n<<<[END_TOOL_REQUEST]>>>\n```"
+        "description": "调用此工具通过 Gemini 2.5 NanoBanana 模型合成多张图片，例如参考图1的背景，图2的角色等。请在您的回复中，使用以下精确格式来请求多图片合成，确保所有参数值都用「始」和「末」准确包裹：",
+        "example": "```text\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」NanoBananaGenOR「末」,\ncommand:「始」compose「末」,\nprompt:「始」Use the background from the first image and the character from the second image to create a fantasy scene where the character is standing in that landscape「末」,\nimage_url_1:「始」https://example.com/background.jpg「末」,\nimage_url_2:「始」https://example.com/character.png「末」\n<<<[END_TOOL_REQUEST]>>>\n```",
+        "invocation": {
+          "routeKey": "command",
+          "command": "compose",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "prompt",
+            "image_url_1",
+            "image_url_2"
+          ],
+          "properties": {
+            "prompt": {
+              "type": "string",
+              "description": "多图合成描述指令（说明各参考图的角色、背景或风格分工）"
+            },
+            "image_url_1": {
+              "type": "string",
+              "description": "第 1 张参考图 URL、file:// 路径或 Base64"
+            },
+            "image_url_2": {
+              "type": "string",
+              "description": "第 2 张参考图 URL、file:// 路径或 Base64"
+            },
+            "image_url_3": {
+              "type": "string",
+              "description": "第 3 张参考图 URL、file:// 路径或 Base64（支持 image_url_N 递增）"
+            }
+          }
+        },
+        "shortDescription": "通过 OpenRouter Gemini NanoBanana 模型融合多张参考图片生成新图",
+        "command": "compose"
       }
     ]
-  }
+  },
+  "infDescription": "核心契约: 基于 OpenRouter Gemini NanoBanana 接口运行，3 个指令分别映射运行时 `command` 为 `generate / edit / compose`，生成图片自动保存至本地服务器并返回可访问 URL。"
 }

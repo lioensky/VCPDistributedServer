@@ -25,23 +25,144 @@
     "invocationCommands": [
       {
         "command": "bing_search",
-        "description": "使用Bing搜索引擎进行网页搜索。\n参数:\n- q/query/text (字符串, 必需): 需要搜索的关键词。\n- cc/location (字符串, 可选): 指定搜索的国家代码 (例如: US, CN)。\n调用格式:\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」SerpSearch「末」,\ncommand:「始」bing_search「末」,\nq:「始」今天的热点新闻「末」,\ncc:「始」US「末」\n<<<[END_TOOL_REQUEST]>>>",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SerpSearch「末」,\ncommand:「始」bing_search「末」,\nq:「始」最新的AI技术进展「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "使用Bing搜索引擎进行网页搜索。\n参数:\n- q/query/text (字符串, 必需): 需要搜索的关键词。\n- cc/location (字符串, 可选): 指定搜索的国家代码 (例如: US, CN)。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SerpSearch「末」,\ncommand:「始」bing_search「末」,\nq:「始」最新的AI技术进展「末」\n<<<[END_TOOL_REQUEST]>>>\n\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」SerpSearch「末」,\ncommand:「始」bing_search「末」,\nq:「始」今天的热点新闻「末」,\ncc:「始」US「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "bing_search",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "q"
+          ],
+          "properties": {
+            "q": {
+              "type": "string",
+              "description": "搜索查询关键词（兼容 query / text）"
+            },
+            "cc": {
+              "type": "string",
+              "description": "两位国家或地区代码（如 US, CN, JP；兼容 location）"
+            }
+          }
+        },
+        "shortDescription": "通过 SerpApi 调用 Bing 搜索引擎检索网页与摘要"
       },
       {
         "command": "duckduckgo_search",
-        "description": "使用DuckDuckGo搜索引擎进行网页搜索。\n参数:\n- q/query/text (字符串, 必需): 需要搜索的关键词。\n- kl (字符串, 可选): 指定搜索的区域和语言 (例如: us-en)。\n调用格式:\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」SerpSearch「末」,\ncommand:「始」duckduckgo_search「末」,\nq:「始」Apple「末」,\nkl:「始」us-en「末」\n<<<[END_TOOL_REQUEST]>>>",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SerpSearch「末」,\ncommand:「始」duckduckgo_search「末」,\nq:「始」Privacy focused search engines「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "使用DuckDuckGo搜索引擎进行网页搜索。\n参数:\n- q/query/text (字符串, 必需): 需要搜索的关键词。\n- kl (字符串, 可选): 指定搜索的区域和语言 (例如: us-en)。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SerpSearch「末」,\ncommand:「始」duckduckgo_search「末」,\nq:「始」Privacy focused search engines「末」\n<<<[END_TOOL_REQUEST]>>>\n\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」SerpSearch「末」,\ncommand:「始」duckduckgo_search「末」,\nq:「始」Apple「末」,\nkl:「始」us-en「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "duckduckgo_search",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "q"
+          ],
+          "properties": {
+            "q": {
+              "type": "string",
+              "description": "搜索查询关键词（兼容 query / text）"
+            },
+            "kl": {
+              "type": "string",
+              "description": "区域与语言代码（如 us-en, cn-zh）"
+            }
+          }
+        },
+        "shortDescription": "通过 SerpApi 调用 DuckDuckGo 搜索引擎执行隐私网页检索"
       },
       {
         "command": "google_scholar_search",
-        "description": "使用Google Scholar进行学术搜索。\n参数:\n- q/query/text (字符串): 搜索查询。\n- cites (字符串, 可选): 文章的唯一ID，用于查找引用该文章的文献。\n- as_ylo (数字, 可选): 起始年份。\n- as_yhi (数字, 可选): 结束年份。\n- scisbd (数字, 可选): 按日期排序 (1=仅摘要, 2=所有)。\n- cluster (字符串, 可选): 文章的唯一ID，用于查找所有版本。\n- hl (字符串, 可选): 界面语言 (例如: en, es, fr)。\n- lr (字符串, 可选): 限制搜索的语言 (例如: lang_fr|lang_de)。\n调用格式:\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」SerpSearch「末」,\ncommand:「始」google_scholar_search「末」,\nq:「始」biology「末」,\nas_ylo:「始」2020「末」\n<<<[END_TOOL_REQUEST]>>>",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SerpSearch「末」,\ncommand:「始」google_scholar_search「末」,\nq:「始」artificial intelligence in medicine「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "使用Google Scholar进行学术搜索。\n参数:\n- q/query/text (字符串): 搜索查询。\n- cites (字符串, 可选): 文章的唯一ID，用于查找引用该文章的文献。\n- as_ylo (数字, 可选): 起始年份。\n- as_yhi (数字, 可选): 结束年份。\n- scisbd (数字, 可选): 按日期排序 (1=仅摘要, 2=所有)。\n- cluster (字符串, 可选): 文章的唯一ID，用于查找所有版本。\n- hl (字符串, 可选): 界面语言 (例如: en, es, fr)。\n- lr (字符串, 可选): 限制搜索的语言 (例如: lang_fr|lang_de)。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SerpSearch「末」,\ncommand:「始」google_scholar_search「末」,\nq:「始」artificial intelligence in medicine「末」\n<<<[END_TOOL_REQUEST]>>>\n\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」SerpSearch「末」,\ncommand:「始」google_scholar_search「末」,\nq:「始」biology「末」,\nas_ylo:「始」2020「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "google_scholar_search",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "q": {
+              "type": "string",
+              "description": "学术检索关键词（与 cites / cluster 至少提供一项）"
+            },
+            "cites": {
+              "type": "string",
+              "description": "论文唯一引用 ID，查找引用该论文的全部施引文献"
+            },
+            "cluster": {
+              "type": "string",
+              "description": "论文簇唯一 ID，查找同一论文的所有馆藏版本"
+            },
+            "as_ylo": {
+              "type": "integer",
+              "description": "发表起始年份（如 2020）"
+            },
+            "as_yhi": {
+              "type": "integer",
+              "description": "发表结束年份（如 2026）"
+            },
+            "scisbd": {
+              "type": "integer",
+              "description": "按日期排序近期文献（1 仅摘要，2 全部类型）",
+              "enum": [
+                1,
+                2
+              ]
+            },
+            "hl": {
+              "type": "string",
+              "description": "界面语言代码（如 en, zh-CN）"
+            },
+            "lr": {
+              "type": "string",
+              "description": "限定文献语言（如 'lang_en|lang_zh-CN'）"
+            }
+          }
+        },
+        "shortDescription": "通过 SerpApi 调用 Google Scholar 检索学术论文、施引文献与版本簇"
       },
       {
         "command": "google_search",
-        "description": "使用Google搜索引擎进行网页搜索。\n参数:\n- q/query/text (字符串, 必需): 需要搜索的关键词。\n- location (字符串, 可选): 指定搜索的地理位置 (例如: Austin, Texas, United States)。\n- hl (字符串, 可选): 界面语言 (例如: en, es, fr)。\n- gl (字符串, 可选): 指定搜索的国家代码 (例如: us, cn)。\n调用格式:\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」SerpSearch「末」,\ncommand:「始」google_search「末」,\nq:「始」Coffee「末」,\nlocation:「始」Austin, Texas, United States「末」\n<<<[END_TOOL_REQUEST]>>>",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SerpSearch「末」,\ncommand:「始」google_search「末」,\nq:「始」AI news「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "使用Google搜索引擎进行网页搜索。\n参数:\n- q/query/text (字符串, 必需): 需要搜索的关键词。\n- location (字符串, 可选): 指定搜索的地理位置 (例如: Austin, Texas, United States)。\n- hl (字符串, 可选): 界面语言 (例如: en, es, fr)。\n- gl (字符串, 可选): 指定搜索的国家代码 (例如: us, cn)。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」SerpSearch「末」,\ncommand:「始」google_search「末」,\nq:「始」AI news「末」\n<<<[END_TOOL_REQUEST]>>>\n\n<<<[TOOL_REQUEST]>>>\ntool_name:「始」SerpSearch「末」,\ncommand:「始」google_search「末」,\nq:「始」Coffee「末」,\nlocation:「始」Austin, Texas, United States「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "google_search",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "q"
+          ],
+          "properties": {
+            "q": {
+              "type": "string",
+              "description": "搜索查询关键词（兼容 query / text）"
+            },
+            "location": {
+              "type": "string",
+              "description": "地理位置描述（如 'Austin, Texas, United States'）"
+            },
+            "hl": {
+              "type": "string",
+              "description": "界面语言代码（如 en, zh-CN, ja）"
+            },
+            "gl": {
+              "type": "string",
+              "description": "两位国家代码（如 us, cn, jp）"
+            }
+          }
+        },
+        "shortDescription": "通过 SerpApi 调用 Google 搜索引擎获取网页结果与 Answer Box"
       }
     ]
   }

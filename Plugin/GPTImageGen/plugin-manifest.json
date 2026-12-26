@@ -93,13 +93,213 @@
       {
         "commandIdentifier": "GPTGenerateImage",
         "description": "【GPT文生图】调用此工具通过 OpenAI 兼容 API（支持 GPT Image 2.6 / 2.5 模型族）生成高质量图像。\n\n命令名称：command 推荐填 \"GPTGenerateImage\"（也兼容 \"generate\"；无参考图时可省略 command）。\n\n参数说明：\n- prompt（必需）：图像生成的详细提示词，建议使用英文以获得最佳效果\n- model（可选）：单次调用切换模型（不限制白名单，任意自定义模型名原样透传）。默认 \"gpt-image-2.6-sunburst\"（2.6 旗舰高细节/一致修图）；可选 \"gpt-image-2.6-flare\"（简写 2.6-flare / flare，2.6 极速小模型）、\"gpt-image-2.5-sunburst\"（简写 2.5-sunburst，2.5 底座备选）等\n- size（可选）：图片尺寸，支持 \"auto\" 或 WIDTHxHEIGHT（最短边≥256，最长边≤3840；纯数字如 \"1024\" 自动转为 \"1024x1024\"）。常用值：\"auto\"、\"1024x1024\"、\"1536x1024\"、\"1024x1536\"、\"2048x2048\"、\"3840x2160\"（4K·Beta）。默认 \"1024x1024\"\n- quality（可选）：图片质量。\"low\" / \"medium\" / \"high\" / \"xhigh\" / \"max\" / \"auto\"。默认 \"auto\"\n- background（可选）：背景设置。\"transparent\"（透明底，2.5/2.6 均支持）、\"opaque\"（不透明）、\"auto\"（自动）。默认 \"auto\"\n- n（可选）：生成图片数量，1-10张，默认 1\n- complexity（可选）：细节复杂度 \"low\" / \"medium\" / \"high\"（仅明确传入时发送）\n- output_format（可选）：输出格式 \"png\" / \"jpeg\" / \"webp\" / \"svg\" / \"gif\"（仅明确传入时发送；插件按文件头魔数真实落盘）\n- output_compression（可选）：0-100 整数压缩率，仅随 jpeg/webp 发送\n- frame_count / frame_duration_ms（可选）：GIF 帧数（2-16）与每帧时长（≥20 ms），仅随 gif 发送\n- showbase64（可选）：布尔值，默认 false；多模态模型需直接看图验质时可设为 true（也兼容 showBase64 / show_base64；SVG 会自动跳过 image_url 防止上游 400）\n\n注意事项：\n1. 双协议兼容：同时支持原生 Function Calling（vcptools 直接传 JSON 字段，未使用可选参数可直接省略或传 null）与 VCP 文本协议块调用\n2. 多通道兼容防御：当负载渠道不支持某些扩展参数（HTTP 400）时会自动安全降级重试；但请求 svg/gif 被拒时不静默降级为 PNG，将直接明确报错提示\n3. 生成高质量图片可能需要 30-120 秒，插件已内置 429/503 自动重试\n\n重要提示给AI：\n执行完毕后本次图像任务即已完成，无需重复调用生图工具（除非用户明确要求重绘或修改），请直接使用返回结果中的 `<img>` 标签或图片 URL 展示给用户。",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」GPTImageGen「末」,\ncommand:「始」GPTGenerateImage「末」,\nprompt:「始」A cute cat wearing a tiny astronaut helmet, floating in space with stars and nebula in the background, digital art style「末」,\nmodel:「始」gpt-image-2.6-sunburst「末」,\nsize:「始」1024x1024「末」,\nquality:「始」high「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」GPTImageGen「末」,\ncommand:「始」GPTGenerateImage「末」,\nprompt:「始」A cute cat wearing a tiny astronaut helmet, floating in space with stars and nebula in the background, digital art style「末」,\nmodel:「始」gpt-image-2.6-sunburst「末」,\nsize:「始」1024x1024「末」,\nquality:「始」high「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "GPTGenerateImage",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "prompt"
+          ],
+          "properties": {
+            "prompt": {
+              "type": "string",
+              "description": "画面主体、构图、光影与风格描述提示词"
+            },
+            "model": {
+              "type": "string",
+              "default": "gpt-image-2.6-sunburst",
+              "description": "模型名称（gpt-image-2.6-sunburst / gpt-image-2.6-flare / gpt-image-2.5-sunburst 或自定义名）"
+            },
+            "size": {
+              "type": "string",
+              "default": "1024x1024",
+              "description": "输出尺寸：auto 或 WIDTHxHEIGHT（256~3840，如 1024x1024、1536x1024）"
+            },
+            "quality": {
+              "type": "string",
+              "enum": [
+                "auto",
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max"
+              ],
+              "default": "auto",
+              "description": "渲染质量档位"
+            },
+            "background": {
+              "type": "string",
+              "enum": [
+                "auto",
+                "transparent",
+                "opaque"
+              ],
+              "default": "auto",
+              "description": "背景透明度模式"
+            },
+            "n": {
+              "type": "integer",
+              "default": 1,
+              "description": "生成图片张数（1-10）"
+            },
+            "complexity": {
+              "type": "string",
+              "enum": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "description": "可选画面细节复杂度"
+            },
+            "output_format": {
+              "type": "string",
+              "enum": [
+                "png",
+                "jpeg",
+                "webp",
+                "svg",
+                "gif"
+              ],
+              "description": "可选输出文件格式（插件按文件头魔数落盘）"
+            },
+            "output_compression": {
+              "type": "integer",
+              "description": "0-100 压缩率（仅配合 jpeg/webp 使用）"
+            },
+            "frame_count": {
+              "type": "integer",
+              "description": "GIF 动图帧数（2-16，仅配合 output_format=\"gif\"）"
+            },
+            "frame_duration_ms": {
+              "type": "integer",
+              "description": "GIF 每帧毫秒时长（>=20，仅配合 output_format=\"gif\"）"
+            },
+            "showbase64": {
+              "type": "boolean",
+              "default": false,
+              "description": "是否在回执中附带多模态 Base64 供模型直接看图验质"
+            }
+          }
+        },
+        "shortDescription": "使用 GPT Image 2.6 / 2.5 模型根据文本提示词生成图像（支持透明背景、SVG 与 GIF 动图）",
+        "command": "GPTGenerateImage"
       },
       {
         "commandIdentifier": "GPTEditImage",
         "description": "【GPT图生图/垫图】调用此工具使用 GPT Image 2.6 / 2.5 模型对已有图片进行编辑、修改、透明底重绘或以多图参考生成新图。\n\n命令名称：command 推荐填 \"GPTEditImage\"（也兼容 \"edit\" / \"compose\" / \"edit_image\" / \"修图\"；在原生 Function Calling 中若携带 image/images 且省略 command，插件也会自动进入图生图模式）。\n\n参数说明：\n- prompt（必需）：描述希望如何修改图片的提示词，建议使用英文\n- image / images（必需）：原始图片来源（单张图片≤4MB，支持单图字符串、多图数组、image_1/image_2 等形式），支持：\n  1. HTTP/HTTPS URL（本机 VCP 图床 URL 自动优先本地磁盘直读）\n  2. base64 data URI（如 data:image/png;base64,...）\n  3. 本地文件路径或 file:/// URI（自动解码中文与空格）\n  4. 图片数组（可同时传入多张图片作为参考，最多16张）\n- model（可选）：单次调用切换模型（默认 \"gpt-image-2.6-sunburst\"，支持 \"gpt-image-2.6-flare\"、\"gpt-image-2.5-sunburst\" 或任意自定义模型名原样透传）\n- size（可选）：输出图片尺寸，支持 \"auto\" 或 WIDTHxHEIGHT（256~3840）。默认 \"1024x1024\"\n- quality（可选）：图片质量。\"low\" / \"medium\" / \"high\" / \"xhigh\" / \"max\" / \"auto\"。默认 \"auto\"\n- background（可选）：背景设置。\"transparent\"（2.5/2.6 均支持透明底编辑）、\"opaque\"、\"auto\"\n- n（可选）：生成张数 1-10，默认 1\n- complexity / output_format / output_compression / frame_count / frame_duration_ms / showbase64（可选）：与文生图一致，仅在明确传入时附带\n\n注意事项：\n1. 双协议兼容：同时支持原生 Function Calling（vcptools 直接传 JSON 字段，未使用可选参数可直接省略或传 null）与 VCP 文本协议块调用\n2. 单张输入图片大小不超过 4MB，超过会被拒绝\n3. 支持 PNG/JPEG/WebP/GIF/SVG 格式输入与魔数识别落盘；内置 429/503 重试与多通道 400 参数自动降级防御\n\n重要提示给AI：\n执行完毕后本次修图任务即已完成，无需重复调用生图工具（除非用户明确要求再次修改），请直接使用返回结果中的 `<img>` 标签或图片 URL 展示给用户。",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」GPTImageGen「末」,\ncommand:「始」GPTEditImage「末」,\nprompt:「始」Transform this photo into a Studio Ghibli anime style illustration with soft watercolor textures「末」,\nimage:「始」http://example.com/photo.png「末」,\nmodel:「始」gpt-image-2.6-sunburst「末」,\nsize:「始」1536x1024「末」,\nquality:「始」high「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」GPTImageGen「末」,\ncommand:「始」GPTEditImage「末」,\nprompt:「始」Transform this photo into a Studio Ghibli anime style illustration with soft watercolor textures「末」,\nimage:「始」http://example.com/photo.png「末」,\nmodel:「始」gpt-image-2.6-sunburst「末」,\nsize:「始」1536x1024「末」,\nquality:「始」high「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "GPTEditImage",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "prompt"
+          ],
+          "properties": {
+            "prompt": {
+              "type": "string",
+              "description": "描述如何修改或融合参考图的提示词"
+            },
+            "image": {
+              "type": "string",
+              "description": "单张输入图片来源（URL、本地路径、file:/// 或 data URI，与 images 二选一）"
+            },
+            "images": {
+              "type": [
+                "array",
+                "string"
+              ],
+              "description": "多张参考图列表（最多 16 张，单图 <=4MB）"
+            },
+            "model": {
+              "type": "string",
+              "default": "gpt-image-2.6-sunburst",
+              "description": "模型名称"
+            },
+            "size": {
+              "type": "string",
+              "default": "1024x1024",
+              "description": "输出尺寸（auto 或 WIDTHxHEIGHT）"
+            },
+            "quality": {
+              "type": "string",
+              "enum": [
+                "auto",
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max"
+              ],
+              "default": "auto",
+              "description": "渲染质量档位"
+            },
+            "background": {
+              "type": "string",
+              "enum": [
+                "auto",
+                "transparent",
+                "opaque"
+              ],
+              "default": "auto",
+              "description": "背景透明度模式"
+            },
+            "n": {
+              "type": "integer",
+              "default": 1,
+              "description": "生成张数（1-10）"
+            },
+            "complexity": {
+              "type": "string",
+              "enum": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "description": "可选细节复杂度"
+            },
+            "output_format": {
+              "type": "string",
+              "enum": [
+                "png",
+                "jpeg",
+                "webp",
+                "svg",
+                "gif"
+              ],
+              "description": "可选输出文件格式"
+            },
+            "output_compression": {
+              "type": "integer",
+              "description": "0-100 压缩率（jpeg/webp）"
+            },
+            "frame_count": {
+              "type": "integer",
+              "description": "GIF 帧数（2-16）"
+            },
+            "frame_duration_ms": {
+              "type": "integer",
+              "description": "GIF 每帧毫秒时长（>=20）"
+            },
+            "showbase64": {
+              "type": "boolean",
+              "default": false,
+              "description": "是否在回执中附带多模态 Base64"
+            }
+          }
+        },
+        "shortDescription": "基于单张或最多 16 张参考图进行局部重绘、风格转换、透明底抠图或多图融合编辑",
+        "command": "GPTEditImage"
       }
     ]
-  }
+  },
+  "infDescription": "核心契约: 文生图调 `GPTGenerateImage(prompt, ...)`，图生图或最多 16 张参考图融合编辑调 `GPTEditImage(prompt, image|images, ...)`（默认旗舰 `gpt-image-2.6-sunburst`，极速选 `gpt-image-2.6-flare`）；仅在明确需要特定格式或动图时显式传 `output_format`（`png/jpeg/webp/svg/gif`）及配套 `output_compression / frame_count / frame_duration_ms`。"
 }

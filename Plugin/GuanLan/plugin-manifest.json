@@ -47,58 +47,247 @@
       {
         "commandIdentifier": "harvest_judgments",
         "description": "[GuanLan 判断账本] 收割日记中的JUDGE判断块入judgments.jsonl账本。幂等: mtime水位线+内容指纹去重, 重复调用零副作用。返回五格收割报告。非零退出或非法报告返回外层status=error；有效报告仍须核对result.exit_code及业务字段。失败或超时不代表账本必然未写入，先核对状态再重试。无参数。",
-        "example": "tool_name: GuanLan, command: harvest_judgments (无参数)"
+        "example": "tool_name: GuanLan, command: harvest_judgments (无参数)",
+        "invocation": {
+          "routeKey": "command",
+          "command": "harvest_judgments",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "幂等扫描投研日记中的 JUDGE 判断块并归集写入本地判断账本",
+        "command": "harvest_judgments"
       },
       {
         "commandIdentifier": "funnel_daily",
         "description": "[GuanLan 全市场漏斗] V4.3.1异步化: 产物在→缓存秒回完整报告(source:cache); 产物不在→后台起跑+秒回running(约3分钟); 运行中→进度; 僵尸>10分钟→自愈重跑。产物文件是唯一事实源, 回执只报状态。params.date主入口(如date=20260910), command暗门兼容旧约(YYYYMMDD)。挂日报15:10自动跑。",
-        "example": "tool_name: GuanLan, command: funnel_daily (可选: params传date=YYYYMMDD补跑)"
+        "example": "tool_name: GuanLan, command: funnel_daily (可选: params传date=YYYYMMDD补跑)",
+        "invocation": {
+          "routeKey": "command",
+          "command": "funnel_daily",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "params": {
+              "type": "object",
+              "description": "可选参数对象，支持 date(YYYYMMDD) 指定目标交易日，省略时默认今日"
+            }
+          }
+        },
+        "shortDescription": "读取目标交易日全市场四层漏斗终池缓存或后台异步启动生成任务",
+        "command": "funnel_daily"
       },
       {
         "commandIdentifier": "position_size",
         "description": "[GuanLan 风控栈] ATR仓位计算器: 2%风险预算x市场系数(多头1.0/缠绕0.7/空头0.5, V4.2.1)÷(ATRx2.0)算建议股数, 一手取整, 四态verdict(OK/SKIP_SIGNAL/DOWNSIZE_CASH/SKIP_CASH)。建议仓位, 终裁在用户。参数: symbol必填; entry可选(缺省最新收盘)。",
-        "example": "tool_name: GuanLan, command: position_size, symbol: 601899"
+        "example": "tool_name: GuanLan, command: position_size, symbol: 601899",
+        "invocation": {
+          "routeKey": "command",
+          "command": "position_size",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "symbol"
+          ],
+          "properties": {
+            "symbol": {
+              "type": "string",
+              "description": "顶层六位证券代码"
+            },
+            "params": {
+              "type": "object",
+              "description": "可选算仓参数对象，支持 entry、entry_high、stop_loss、capital_override、cash_override、capital_tiers"
+            }
+          }
+        },
+        "shortDescription": "按 ATR 止损距离、单笔风险预算、市场系数与可用现金测算含费最大整手股数",
+        "command": "position_size"
       },
       {
         "commandIdentifier": "update_trailing_stops",
         "description": "[GuanLan 风控栈] V4.2吊灯止损巡检: 锚定持仓期最高价HWM(首次K线回溯回填, positions.json含hwm字段), 回撤分层倍数(<1xATR用3.0/1-2x用2.5/>2x用2.0, LeBeau吊灯A股宽版), 棘轮只上移。挂日报15:10自动执行, 亦可手动。无参数。",
-        "example": "tool_name: GuanLan, command: update_trailing_stops (无参数)"
+        "example": "tool_name: GuanLan, command: update_trailing_stops (无参数)",
+        "invocation": {
+          "routeKey": "command",
+          "command": "update_trailing_stops",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "按持仓最高水位与 ATR 分层倍数执行吊灯跟踪止损只上移巡检",
+        "command": "update_trailing_stops"
       },
       {
         "commandIdentifier": "risk_halt_reset",
         "description": "[GuanLan 风控栈] 连亏停手人工解除: 必须附evidence(复盘结论/日记指针), 解除仅对到指定日为止的连亏有效, 之后新亏损重新计数。设计为supervised使用(用户在场), 不进日报自动任务白名单。参数走params对象: cleared_until必填(YYYY-MM-DD); reset_by必填; evidence必填(无凭据拒绝解除)。",
-        "example": "tool_name: GuanLan, command: risk_halt_reset, params: {cleared_until: 2026-09-10, reset_by: 翔, evidence: 复盘结论}"
+        "example": "tool_name: GuanLan, command: risk_halt_reset, params: {cleared_until: 2026-09-10, reset_by: 翔, evidence: 复盘结论}",
+        "invocation": {
+          "routeKey": "command",
+          "command": "risk_halt_reset",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "params"
+          ],
+          "properties": {
+            "params": {
+              "type": "object",
+              "description": "解除凭证对象，必填 cleared_until(YYYY-MM-DD)、reset_by（授权人）与 evidence（复盘结论或日记依据）"
+            }
+          }
+        },
+        "shortDescription": "凭有效复盘依据人工解除指定日期及以前的连亏停手冷静期限制",
+        "command": "risk_halt_reset"
       },
       {
         "description": "[GuanLan 风控栈] 弱市豁免三证明单票查询: 板块庇护(申万一级动量uptrend/accelerating)+个股独立(20日涨幅跑赢沪深300+均线多头)+T+1资金续流(近2日主力合计为正且最新不流出)。三证明全过=空头市场可半预算试探。rotation数据滞后约2交易日, 结果带时点性。参数: symbol必填(六位代码)。batch_screen与闸内共用此函数(单一事实源)。",
         "commandIdentifier": "exemption_check",
-        "example": "tool_name: GuanLan, command: exemption_check, symbol: 601899"
+        "example": "tool_name: GuanLan, command: exemption_check, symbol: 601899",
+        "invocation": {
+          "routeKey": "command",
+          "command": "exemption_check",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "symbol"
+          ],
+          "properties": {
+            "symbol": {
+              "type": "string",
+              "description": "顶层六位证券代码"
+            }
+          }
+        },
+        "shortDescription": "核验单只标的弱市豁免三证明（板块庇护、个股独立走强与主力资金续流）",
+        "command": "exemption_check"
       },
       {
         "description": "[GuanLan 决策层] 批量三问: 循环调用stock_screen v4.1五风格内核本体(单一事实源), 输出摘要表+仅PASS股全字段明细。内核溯源: meta.framework_hash参数级指纹(34a修复2026-09-29换绑, 原误绑v3)。pacing 0.35s/票, 单票失败不阻塞, MAX_BATCH=30硬编码。P5哨兵: flow全灭或错误过半时data_quality警告。参数(推荐JSON形态, 参数须放params对象内): symbols必填(六位代码数组或逗号串, 如[601899,000807]); with_flow默认true; with_exemption默认false(rotation滞后2交易日, 弱市场景慎开)。k=v路径限制(M13修正2026-09-13): 多票须引号包裹, 裸逗号会被解析器拒绝; 布尔参数k=v传法失效, 必须JSON。#27三方会审+Nova r12三连实测产物。",
         "commandIdentifier": "batch_screen",
-        "example": "tool_name: GuanLan, command: batch_screen, params: {symbols: [601899, 000807]}"
+        "example": "tool_name: GuanLan, command: batch_screen, params: {symbols: [601899, 000807]}",
+        "invocation": {
+          "routeKey": "command",
+          "command": "batch_screen",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "params"
+          ],
+          "properties": {
+            "params": {
+              "type": "object",
+              "description": "批量筛选对象，必填 symbols（六位代码数组或逗号分隔串，最多 30 只），可选 with_flow（默认 true）、with_exemption（默认 false）、compact（默认 false）"
+            }
+          }
+        },
+        "shortDescription": "按五风格筛选内核批量评估最多 30 只候选标的并返回缓存或后台批号",
+        "command": "batch_screen"
       },
       {
         "commandIdentifier": "paper_buy",
         "description": "[GuanLan GL-JCL模拟盘] 虚拟建仓: 判断力训练场, 真实行情+费率+六道闸+制度等价(T+1/涨跌停/停牌/整手)。params必填: group(exp|ctrl_a|ctrl_b)/intent(受控枚举)/expectation/shares(100整数倍)/stop_loss/target; 可选conviction(带上写judgments行model_version=paper-v0)。触闸落rejected行。模拟成交仅限中国时区09:30至11:30、13:00至14:57（右端不含），不模拟集合竞价；须交易日历确认开市，源行情年龄不超过120秒、未来容差5秒。9:26可准备采样，不代表该时点允许成交。买卖可传稳定request_id；同ID不同业务参数拒绝，不要更换ID盲目重试。",
-        "example": "tool_name: GuanLan, command: paper_buy, symbol: 600674, params: {group: exp, intent: trend_follow, expectation: 板块轮动修复, shares: 100, stop_loss: 9.0, target: 11.0}"
+        "example": "tool_name: GuanLan, command: paper_buy, symbol: 600674, params: {group: exp, intent: trend_follow, expectation: 板块轮动修复, shares: 100, stop_loss: 9.0, target: 11.0}",
+        "invocation": {
+          "routeKey": "command",
+          "command": "paper_buy",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "symbol",
+            "params"
+          ],
+          "properties": {
+            "symbol": {
+              "type": "string",
+              "description": "顶层六位证券代码"
+            },
+            "params": {
+              "type": "object",
+              "description": "模拟建仓对象，必填 group(exp|ctrl_a|ctrl_b)、intent、expectation、shares（100 股整数倍）、stop_loss、target、request_id；可选 conviction、reason、proposal_id、judgment_id"
+            }
+          }
+        },
+        "shortDescription": "在连续竞价时段按实时行情、制度等价规则与风控门执行模拟盘建仓",
+        "command": "paper_buy"
       },
       {
         "commandIdentifier": "paper_sell",
         "description": "[GuanLan GL-JCL模拟盘] 虚拟平仓: params必填intent(stop_loss_hit/target_hit/logic_invalidated/time_expiry/discipline/partial_profit), 可选shares部分平仓(剩余成本原单价#36a)。同买入一样要求开市连续竞价时段及有效源行情。T+1当日止损登记deferred，一字跌停同顺延族；保留首次触发证据，后续调用满足条件时按该次有效报价执行，不保证自动捕获次日开盘首价。部分卖出保留剩余持仓的顺延记录。全平省略shares，显式数量须为正整数；稳定request_id用于防重复记账。",
-        "example": "tool_name: GuanLan, command: paper_sell, symbol: 600674, params: {intent: stop_loss_hit}"
+        "example": "tool_name: GuanLan, command: paper_sell, symbol: 600674, params: {intent: stop_loss_hit}",
+        "invocation": {
+          "routeKey": "command",
+          "command": "paper_sell",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "symbol",
+            "params"
+          ],
+          "properties": {
+            "symbol": {
+              "type": "string",
+              "description": "顶层六位证券代码"
+            },
+            "params": {
+              "type": "object",
+              "description": "模拟卖出对象，必填 intent(stop_loss_hit|target_hit|logic_invalidated|time_expiry|discipline|partial_profit)，可选 request_id、shares（省略为全平）、reason、judgment_id"
+            }
+          }
+        },
+        "shortDescription": "在连续竞价时段执行模拟盘整仓或分批卖出，自动遵守 T+1 与跌停顺延规则",
+        "command": "paper_sell"
       },
       {
         "commandIdentifier": "paper_portfolio",
         "description": "[GuanLan GL-JCL模拟盘] 虚拟盘总览(只读): paper持仓+实时盈亏+距止损/目标+分group统计+real对照+耗尽监控。无参数。",
-        "example": "tool_name: GuanLan, command: paper_portfolio (无参数)"
+        "example": "tool_name: GuanLan, command: paper_portfolio (无参数)",
+        "invocation": {
+          "routeKey": "command",
+          "command": "paper_portfolio",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "只读获取模拟盘持仓估值、分组统计、实盘对照与账本独立对账报告",
+        "command": "paper_portfolio"
       },
       {
         "commandIdentifier": "settle_results",
         "description": "[GuanLan 校准层] 到期判断自动结算: 扫judgments账本找time_window_end<=今日且未结算的判断, 拉判断日与窗口末日收盘价(本地kline库优先), 按口径结算(actual_direction含flat带±3.5%/涨跌幅/止损触发语义scan_stop_hit)写入results.jsonl。已结算跳过；止损扫描覆盖未知时挂起，不把缺行情当成未触止损。非零退出或非法报告返回error，失败后须先核对结果账本。无日期补跑参数；独立脚本支持--dry-run，插件入口不透传该选项。挂日报调用不等于所有判断必能当日结清。",
-        "example": "tool_name: GuanLan, command: settle_results (无参数)"
+        "example": "tool_name: GuanLan, command: settle_results (无参数)",
+        "invocation": {
+          "routeKey": "command",
+          "command": "settle_results",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "shortDescription": "扫描到期未结算判断并基于本地 K 线库核算实际涨跌方向与止损触发结果",
+        "command": "settle_results"
       }
     ]
-  }
+  },
+  "infDescription": "核心契约: 全市场异步漏斗调 `funnel_daily(params?)`（产物就绪秒回缓存，否则后台起跑）；五风格批量筛票调 `batch_screen(params)`，弱市豁免三证明查 `exemption_check(symbol)`；风控定仓与止损巡检使用 `position_size(symbol, entry?)`、`update_trailing_stops()`、`risk_halt_reset(params)`；GL-JCL 模拟盘在连续竞价开市时段使用 `paper_buy / paper_sell / paper_portfolio`（支持稳定 `request_id` 幂等防重）；判断收割与到期结算使用 `harvest_judgments()` 与 `settle_results()`。"
 }

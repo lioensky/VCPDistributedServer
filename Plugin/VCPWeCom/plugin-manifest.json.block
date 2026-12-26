@@ -18,8 +18,32 @@
     "invocationCommands": [
       {
         "commandIdentifier": "WeComSend",
-        "description": "[VCPWeCom 通讯工具] 向企微用户或群聊主动推送文本/Markdown 消息。\n参数:\n- command: 固定为 WeComSend。\n- target: 必填，企微 userid（单聊）或 chatid（群聊）。\n- content: 必填，消息内容，支持 Markdown。\n调用格式:\n",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」VCPWeCom「末」,\ncommand:「始」WeComSend「末」,\ntarget:「始」zhangsan「末」,\ncontent:「始」这是一条来自 VCP 的主动推送消息。「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "[VCPWeCom 通讯工具] 向企微用户或群聊主动推送文本/Markdown 消息。\n参数:\n- command: 固定为 WeComSend。\n- target: 必填，企微 userid（单聊）或 chatid（群聊）。\n- content: 必填，消息内容，支持 Markdown。\n调用格式:",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」VCPWeCom「末」,\ncommand:「始」WeComSend「末」,\ntarget:「始」zhangsan「末」,\ncontent:「始」这是一条来自 VCP 的主动推送消息。「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "WeComSend",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "target",
+            "content"
+          ],
+          "properties": {
+            "target": {
+              "type": "string",
+              "description": "接收方企业微信 userid（单聊）或 chatid（群聊）"
+            },
+            "content": {
+              "type": "string",
+              "description": "发送的文本或 Markdown 消息内容"
+            }
+          }
+        },
+        "shortDescription": "向指定企业微信单聊 userid 或群聊 chatid 主动推送文本与 Markdown 消息",
+        "command": "WeComSend"
       }
     ],
     "services": [

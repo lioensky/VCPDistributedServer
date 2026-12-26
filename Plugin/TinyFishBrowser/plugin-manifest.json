@@ -25,13 +25,97 @@
     "invocationCommands": [
       {
         "commandIdentifier": "TinyFishSearch",
-        "description": "使用 TinyFish Search API 进行网络搜索，返回结构化搜索结果（标题、摘要、URL）。\n\n参数:\n- q/query/text (字符串, 必需): 搜索关键词，最长2000字符。\n- location (字符串, 可选): 国家代码，用于地理定位搜索结果（如 US, CN, JP）。\n- language (字符串, 可选): 语言代码（如 en, zh, ja）。\n- page (数字, 可选, 默认0): 分页页码，从0开始，最大10。\n- thumbnails (布尔值, 可选, 默认false): 是否返回缩略图URL。\n\n调用格式:\n\n\n返回结果包含:\n- query: 原始搜索查询\n- results: 搜索结果数组，每个包含 position, title, snippet, url, site_name\n- total_results: 结果总数\n- page: 当前页码",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」TinyFishBrowser「末」,\ncommand:「始」TinyFishSearch「末」,\nq:「始」web automation tools「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "使用 TinyFish Search API 进行网络搜索，返回结构化搜索结果（标题、摘要、URL）。\n\n参数:\n- q/query/text (字符串, 必需): 搜索关键词，最长2000字符。\n- location (字符串, 可选): 国家代码，用于地理定位搜索结果（如 US, CN, JP）。\n- language (字符串, 可选): 语言代码（如 en, zh, ja）。\n- page (数字, 可选, 默认0): 分页页码，从0开始，最大10。\n- thumbnails (布尔值, 可选, 默认false): 是否返回缩略图URL。\n\n调用格式:\n\n返回结果包含:\n- query: 原始搜索查询\n- results: 搜索结果数组，每个包含 position, title, snippet, url, site_name\n- total_results: 结果总数\n- page: 当前页码",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」TinyFishBrowser「末」,\ncommand:「始」TinyFishSearch「末」,\nq:「始」web automation tools「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "TinyFishSearch",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "q"
+          ],
+          "properties": {
+            "q": {
+              "type": "string",
+              "description": "搜索关键词（最长 2000 字符，兼容 query / text）"
+            },
+            "location": {
+              "type": "string",
+              "description": "两位国家代码用于地理定位结果（如 US, CN, JP）"
+            },
+            "language": {
+              "type": "string",
+              "description": "搜索语言代码（如 en, zh, ja）"
+            },
+            "page": {
+              "type": "integer",
+              "description": "分页页码（0-10）",
+              "default": 0
+            },
+            "thumbnails": {
+              "type": "boolean",
+              "description": "是否返回结果缩略图 URL",
+              "default": false
+            }
+          }
+        },
+        "shortDescription": "调用 TinyFish Search API 执行多语种与地理定位网页检索",
+        "command": "TinyFishSearch"
       },
       {
         "commandIdentifier": "TinyFishFetch",
-        "description": "使用 TinyFish Fetch API 抓取网页内容。真实浏览器渲染，支持 JavaScript 重页面，返回干净的 Markdown/HTML/JSON 格式内容。\n\n参数:\n- urls (字符串或数组, 必需): 要抓取的 URL 列表，支持1-10个URL。可以是单个URL字符串或JSON数组。\n- format (字符串, 可选, 默认markdown): 输出格式。可选值: markdown（推荐LLM使用）, html（语义化HTML）, json（结构化文档树）。\n- links (布尔值, 可选, 默认false): 是否提取页面中的所有外链。\n- image_links (布尔值, 可选, 默认false): 是否提取页面中的所有图片链接。\n- include_html_head (布尔值, 可选, 默认false): 当format为html时，是否返回完整的HTML文档（含head和body）。\n\n调用格式:\n\n\n返回结果包含:\n- results: 成功抓取的URL结果数组，每个包含 url, title, description, text(内容), language, links(如请求), image_links(如请求)\n- errors: 抓取失败的URL列表",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」TinyFishBrowser「末」,\ncommand:「始」TinyFishFetch「末」,\nurls:「始」[\"https://docs.tinyfish.ai\"]「末」,\nformat:「始」markdown「末」\n<<<[END_TOOL_REQUEST]>>>"
+        "description": "使用 TinyFish Fetch API 抓取网页内容。真实浏览器渲染，支持 JavaScript 重页面，返回干净的 Markdown/HTML/JSON 格式内容。\n\n参数:\n- urls (字符串或数组, 必需): 要抓取的 URL 列表，支持1-10个URL。可以是单个URL字符串或JSON数组。\n- format (字符串, 可选, 默认markdown): 输出格式。可选值: markdown（推荐LLM使用）, html（语义化HTML）, json（结构化文档树）。\n- links (布尔值, 可选, 默认false): 是否提取页面中的所有外链。\n- image_links (布尔值, 可选, 默认false): 是否提取页面中的所有图片链接。\n- include_html_head (布尔值, 可选, 默认false): 当format为html时，是否返回完整的HTML文档（含head和body）。\n\n调用格式:\n\n返回结果包含:\n- results: 成功抓取的URL结果数组，每个包含 url, title, description, text(内容), language, links(如请求), image_links(如请求)\n- errors: 抓取失败的URL列表",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」TinyFishBrowser「末」,\ncommand:「始」TinyFishFetch「末」,\nurls:「始」[\"https://docs.tinyfish.ai\"]「末」,\nformat:「始」markdown「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "invocation": {
+          "routeKey": "command",
+          "command": "TinyFishFetch",
+          "injectCommand": true
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "urls"
+          ],
+          "properties": {
+            "urls": {
+              "type": "array",
+              "description": "待抓取的 1-10 个网页 URL 数组（亦支持传单个 URL 字符串）",
+              "items": {
+                "type": "string"
+              }
+            },
+            "format": {
+              "type": "string",
+              "description": "网页正文输出格式",
+              "enum": [
+                "markdown",
+                "html",
+                "json"
+              ],
+              "default": "markdown"
+            },
+            "links": {
+              "type": "boolean",
+              "description": "是否提取页面全部外链列表",
+              "default": false
+            },
+            "image_links": {
+              "type": "boolean",
+              "description": "是否提取页面全部图片链接列表",
+              "default": false
+            },
+            "include_html_head": {
+              "type": "boolean",
+              "description": "format='html' 时是否包含完整 head 标签内容",
+              "default": false
+            }
+          }
+        },
+        "shortDescription": "使用真实浏览器渲染抓取 1-10 个动态网页并提取干净的 Markdown、HTML 或结构树",
+        "command": "TinyFishFetch"
       }
     ]
   },
@@ -110,7 +194,13 @@
       {
         "commandIdentifier": "TinyFishSearch",
         "description": "使用 TinyFish 搜索网络并返回结构化结果",
-        "aliases": ["搜索", "网络搜索", "网页搜索", "检索", "搜网"],
+        "aliases": [
+          "搜索",
+          "网络搜索",
+          "网页搜索",
+          "检索",
+          "搜网"
+        ],
         "parameters": {
           "q": {
             "type": "text",
@@ -123,7 +213,11 @@
             "type": "text",
             "required": false,
             "source": "constraints",
-            "prefixes": ["国家", "地区", "位置"],
+            "prefixes": [
+              "国家",
+              "地区",
+              "位置"
+            ],
             "maxLength": 20,
             "description": "地理定位国家代码（如 CN, US, JP）"
           },
@@ -131,7 +225,9 @@
             "type": "text",
             "required": false,
             "source": "constraints",
-            "prefixes": ["语言"],
+            "prefixes": [
+              "语言"
+            ],
             "maxLength": 20,
             "description": "语言代码（如 zh, en, ja）"
           }
@@ -140,7 +236,14 @@
       {
         "commandIdentifier": "TinyFishFetch",
         "description": "使用真实浏览器渲染抓取 JS 动态页面并转为 Markdown 内容",
-        "aliases": ["抓取", "网页抓取", "动态抓取", "渲染抓取", "阅读网页", "抓网页"],
+        "aliases": [
+          "抓取",
+          "网页抓取",
+          "动态抓取",
+          "渲染抓取",
+          "阅读网页",
+          "抓网页"
+        ],
         "parameters": {
           "urls": {
             "type": "text",
@@ -159,9 +262,21 @@
               "json": "结构化文档树"
             },
             "aliases": {
-              "markdown": ["md", "markdown", "Markdown"],
-              "html": ["html", "HTML", "网页"],
-              "json": ["json", "JSON", "结构化"]
+              "markdown": [
+                "md",
+                "markdown",
+                "Markdown"
+              ],
+              "html": [
+                "html",
+                "HTML",
+                "网页"
+              ],
+              "json": [
+                "json",
+                "JSON",
+                "结构化"
+              ]
             },
             "default": "markdown"
           }
