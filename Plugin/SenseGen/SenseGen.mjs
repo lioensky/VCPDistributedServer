@@ -11,8 +11,16 @@ const PROJECT_BASE_PATH = process.env.PROJECT_BASE_PATH;
 const SERVER_PORT = process.env.SERVER_PORT;
 const IMAGESERVER_IMAGE_KEY = process.env.IMAGESERVER_IMAGE_KEY;
 const VAR_HTTP_URL = process.env.VarHttpUrl;
-const VAR_HTTPS_URL = process.env.VarHttpsUrl;
-const USE_PUBLIC_URL = process.env.USE_PUBLIC_URL === 'true' || process.env.USE_PUBLIC_URL === '1';
+const VAR_HTTPS_URL = process.env.VarHttpsUrl || '';
+const USE_PUBLIC_URL = ['true', '1'].includes(String(process.env.USE_PUBLIC_URL || 'false').trim().toLowerCase());
+
+function buildServerBaseUrl() {
+    if (USE_PUBLIC_URL) {
+        return String(VAR_HTTPS_URL || VAR_HTTP_URL || '').trim().replace(/\/+$/, '');
+    }
+    const localBase = String(VAR_HTTP_URL || '').trim().replace(/\/+$/, '');
+    return localBase && SERVER_PORT ? `${localBase}:${SERVER_PORT}` : '';
+}
 
 const API_ENDPOINT = 'https://token.sensenova.cn/v1/images/generations';
 const MODEL_NAME = 'sensenova-u1-fast';
@@ -95,17 +103,15 @@ function ensureEnvironment() {
     if (!PROJECT_BASE_PATH) {
         throw new Error('SenseGen Plugin Error: 缺少 PROJECT_BASE_PATH 环境变量。');
     }
-    if (!SERVER_PORT) {
-        throw new Error('SenseGen Plugin Error: 缺少 SERVER_PORT 环境变量。');
-    }
     if (!IMAGESERVER_IMAGE_KEY) {
         throw new Error('SenseGen Plugin Error: 缺少 IMAGESERVER_IMAGE_KEY 环境变量。');
     }
-    if (!VAR_HTTP_URL) {
-        throw new Error('SenseGen Plugin Error: 缺少 VarHttpUrl 环境变量。');
-    }
-    if (USE_PUBLIC_URL && !VAR_HTTPS_URL) {
-        throw new Error('SenseGen Plugin Error: USE_PUBLIC_URL=true 时必须提供 VarHttpsUrl。');
+    if (!buildServerBaseUrl()) {
+        throw new Error(
+            USE_PUBLIC_URL
+                ? 'SenseGen Plugin Error: USE_PUBLIC_URL=true 时必须提供 VarHttpsUrl 或 VarHttpUrl。'
+                : 'SenseGen Plugin Error: 缺少 SERVER_PORT 或 VarHttpUrl 环境变量。'
+        );
     }
 }
 
@@ -208,9 +214,7 @@ async function saveImageLocally(imageBuffer, extension) {
 
 function buildAccessibleImageUrl(fileName) {
     const relativePathForUrl = path.join('sensegen', fileName).replace(/\\/g, '/');
-    return USE_PUBLIC_URL
-        ? `${VAR_HTTPS_URL}/pw=${IMAGESERVER_IMAGE_KEY}/images/${relativePathForUrl}`
-        : `${VAR_HTTP_URL}:${SERVER_PORT}/pw=${IMAGESERVER_IMAGE_KEY}/images/${relativePathForUrl}`;
+    return `${buildServerBaseUrl()}/pw=${IMAGESERVER_IMAGE_KEY}/images/${relativePathForUrl}`;
 }
 
 async function generateDocumentImage(rawArgs) {

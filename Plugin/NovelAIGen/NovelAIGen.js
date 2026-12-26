@@ -52,6 +52,9 @@ const SERVER_PORT = env.SERVER_PORT || "";
 const IMAGESERVER_IMAGE_KEY = env.IMAGESERVER_IMAGE_KEY || "";
 const VAR_HTTP_URL = env.VarHttpUrl || "";
 const VAR_HTTPS_URL = env.VarHttpsUrl || "";
+const USE_PUBLIC_URL = ["true", "1"].includes(
+  String(env.USE_PUBLIC_URL || "false").trim().toLowerCase(),
+);
 
 // ==================== 段 02 · 常量表与枚举候选池 ====================
 const ENDPOINTS = Object.freeze({
@@ -892,10 +895,9 @@ function extensionForMime(mime) {
   );
 }
 function buildAccessibleUrl(relativePath) {
-  const base = (VAR_HTTPS_URL || `${VAR_HTTP_URL}:${SERVER_PORT}`).replace(
-    /\/$/,
-    "",
-  );
+  const base = USE_PUBLIC_URL
+    ? String(VAR_HTTPS_URL || VAR_HTTP_URL || "").trim().replace(/\/+$/, "")
+    : `${String(VAR_HTTP_URL || "").trim().replace(/\/+$/, "")}:${SERVER_PORT}`;
   return `${base}/pw=${IMAGESERVER_IMAGE_KEY}/images/${relativePath}`;
 }
 async function saveImages(images, subDir = "novelaigen") {

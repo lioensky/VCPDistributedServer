@@ -117,44 +117,74 @@
       },
       {
         "commandIdentifier": "validate_dsl_with_details",
-        "description": "验证DSL语法并返回详细的错误信息列表。\n参数:\n- dslContent (字符串, 必需): 需要验证的DSL内容\n调用格式:",
+        "description": "验证DSL语法并返回详细的错误信息列表。\n参数:\n- dslContent (字符串, 必需): 需要验证的DSL内容",
         "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」MIDITranslator「末」,\ncommand:「始」validate_dsl_with_details「末」,\ndslContent:「始」Timeline: [0-1920]120|4/4|TPB480\\nTrack0: [c4,0.0,100,ch0] [~c4,4.0,ch0]「末」\n<<<[END_TOOL_REQUEST]>>>",
         "invocation": {
-          "tutorialOnly": true
+          "routeKey": "command",
+          "command": "validate_dsl_with_details",
+          "injectCommand": true
         },
         "parameters": {
           "type": "object",
-          "properties": {}
+          "required": [
+            "dslContent"
+          ],
+          "properties": {
+            "dslContent": {
+              "type": "string",
+              "description": "待深度校验的音乐 DSL 内容"
+            }
+          }
         },
-        "shortDescription": "详细 DSL 校验预留卡（当前运行时请使用 validate_dsl）"
+        "shortDescription": "校验音乐 DSL 语法并返回详细错误诊断列表",
+        "command": "validate_dsl_with_details"
       },
       {
         "commandIdentifier": "extract_events",
-        "description": "从DSL中提取特定类型的事件。\n参数:\n- dslContent (字符串, 必需): DSL内容\n- eventType (字符串, 必需): 事件类型，如\"note_on\", \"lyric\", \"cc\"等\n调用格式:",
+        "description": "从DSL中提取特定类型的事件。\n参数:\n- dslContent (字符串, 必需): DSL内容\n- eventType (字符串, 必需): 事件类型，如\"note_on\", \"lyric\", \"cc\"等",
         "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」MIDITranslator「末」,\ncommand:「始」extract_events「末」,\ndslContent:「始」Timeline: [0-1920]120|4/4|TPB480\\nTrack0: [c4,0.0,100,ch0] [~c4,4.0,ch0] [lyric,2.0,\"hello\"]「末」,\neventType:「始」lyric「末」\n<<<[END_TOOL_REQUEST]>>>",
         "invocation": {
-          "tutorialOnly": true
+          "routeKey": "command",
+          "command": "extract_events",
+          "injectCommand": true
         },
         "parameters": {
           "type": "object",
-          "properties": {}
+          "required": [
+            "dslContent",
+            "eventType"
+          ],
+          "properties": {
+            "dslContent": {
+              "type": "string",
+              "description": "源音乐 DSL 内容"
+            },
+            "eventType": {
+              "type": "string",
+              "description": "待提取的事件类型（如 note_on、note_off、lyric、cc、pb）"
+            }
+          }
         },
-        "shortDescription": "DSL 事件提取预留卡（当前运行时请使用 parse_midi 读取完整 DSL）"
+        "shortDescription": "从音乐 DSL 文本中按类型提取音符、歌词、控制器或弯音事件列表",
+        "command": "extract_events"
       },
       {
         "commandIdentifier": "list_output_files",
-        "description": "列出midi-output目录中所有已生成的MIDI文件。\n参数:\n- maidname (字符串, 可选): 调用此插件的AI女仆的署名。\n调用格式:",
-        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」MIDITranslator「末」,\ncommand:「始」list_output_files「末」,\nmaidname:「始」AI-Assistant「末」\n<<<[END_TOOL_REQUEST]>>>",
+        "description": "列出midi-output目录中所有已生成的MIDI文件。",
+        "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」MIDITranslator「末」,\ncommand:「始」list_output_files「末」\n<<<[END_TOOL_REQUEST]>>>",
         "invocation": {
-          "tutorialOnly": true
+          "routeKey": "command",
+          "command": "list_output_files",
+          "injectCommand": true
         },
         "parameters": {
           "type": "object",
           "properties": {}
         },
-        "shortDescription": "输出目录枚举预留卡"
+        "shortDescription": "列出输出目录中已生成的全部 MIDI 文件",
+        "command": "list_output_files"
       }
     ]
   },
-  "infDescription": "核心契约: 读取 `midi-input` 目录可用文件调 `list_midi_files()`，将 MIDI 文件或十六进制流解析为结构化乐谱 DSL 调 `parse_midi(fileName?, hexData?)`，校验 DSL 语法调 `validate_dsl(dslContent)`，将 DSL 编译落盘为 `.mid` 文件调 `generate_midi(dslContent, outputFileName?)`。"
+  "infDescription": "核心契约: 浏览输入/输出目录调 `list_midi_files()` 与 `list_output_files()`；将 MIDI 文件或十六进制流解析为结构化乐谱 DSL 调 `parse_midi(fileName?, hexData?)`；语法校验与明细排错使用 `validate_dsl(dslContent)` 或 `validate_dsl_with_details(dslContent)`（歌词与音符事件须分属不同 Track）；专项提取事件调 `extract_events(dslContent, eventType)`；编译落盘 `.mid` 文件调 `generate_midi(dslContent, outputFileName?)`。"
 }

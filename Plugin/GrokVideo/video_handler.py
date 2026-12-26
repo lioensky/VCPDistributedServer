@@ -565,43 +565,44 @@ def main():
 
         # 3. 如果通过JSON或SSE获取到了内容，提取其中的URL
         if content and not video_url:
-            # 修改1: 主提取 - 只找 .mp4
+            # 修改1: 主提取 - 找视频后缀或grok文件托管链接
             url_match = re.search(
-                r'(https?://[^\s<>"\']+\.mp4[^\s<>"\']*)',
+                r'(https?://[^\s<>"\']+(?:\.(?:mp4|webm|avi|mov)|\/files\/|id=)[^\s<>"\']*)',
                 content, re.IGNORECASE
             )
             if url_match:
                 video_url = url_match.group(1)
             
             if not video_url:
-                # 修改2: HTML标签提取 - 只找 .mp4
+                # 修改2: HTML标签提取 - 找视频后缀或grok文件托管链接
                 html_match = re.search(
-                    r'src=["\']([^"\'>]+\.mp4[^"\'>]*)["\']',
+                    r'src=["\']([^"\'>]+(?:\.(?:mp4|webm|avi|mov)|\/files\/|id=)[^"\'>]*)["\']',
                     content, re.IGNORECASE
                 )
                 if html_match:
                     video_url = html_match.group(1)
                     
             if not video_url:
-                # 修改3: Markdown提取 - 只找 .mp4
+                # 修改3: Markdown提取 - 找视频后缀或grok文件托管链接
                 md_match = re.search(
-                    r'!?\[[^\]]*\]\(([^\)]+\.mp4[^\)]*)\)',
+                    r'!?\[[^\]]*\]\(([^\)]+(?:\.(?:mp4|webm|avi|mov)|\/files\/|id=)[^\)]*)\)',
                     content, re.IGNORECASE
                 )
                 if md_match:
                     video_url = md_match.group(1)
 
-        # 4. 最后一道防线：对整个原始文本进行暴力正则提取 (修改4: 也只找 .mp4)
+        # 4. 最后一道防线：对整个原始文本进行暴力正则提取 (修改4: 也只找视频或grok文件)
         if not video_url:
             log_event("info", f"[{task_id}] Fallback to regex extraction directly from response text")
             url_match = re.search(
-                r'(https?://[^\s<>"\']+\.mp4[^\s<>"\']*)',
+                r'(https?://[^\s<>"\']+(?:\.(?:mp4|webm|avi|mov)|\/files\/|id=)[^\s<>"\']*)',
                 response_text, re.IGNORECASE
             )
             if url_match:
                 video_url = url_match.group(1)
 
         if video_url:
+            video_url = video_url.rstrip(')')
             log_event("success", f"[{task_id}] Video URL obtained: {video_url}")
             
             # 4. 同步下载并转化为本地 URL
