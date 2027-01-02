@@ -24,3 +24,8 @@ reports/
 # OS
 .DS_Store
 Thumbs.db
+google_health_tokens.json
+google_health_tokens.json.tmp
+
+.health-oauth-*.tmp
+client_secret*.json

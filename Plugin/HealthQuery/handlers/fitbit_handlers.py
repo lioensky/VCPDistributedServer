@@ -1,20 +1,46 @@
 # -*- coding: utf-8 -*-
-from fitbit_manager import FitbitManager
 import json
 import os
 import sys
 from datetime import datetime, timedelta
 
-# Global manager instance
-manager = FitbitManager()
+from google_health_manager import SCOPES, today_str as _today_str
+from health_timezone import vcp_timezone
+
+# 2026-11-21: the legacy Fitbit Web API was shut down by Google. HEALTH_BACKEND selects the
+# data source: google_health (default, Google Health API v4) or fitbit (legacy, kept for reference).
+HEALTH_BACKEND = (os.environ.get('HEALTH_BACKEND') or 'google_health').strip().lower()
+if HEALTH_BACKEND == 'fitbit':
+    from fitbit_manager import FitbitManager
+    manager = FitbitManager()
+else:
+    from google_health_manager import GoogleHealthManager
+    manager = GoogleHealthManager()
+
+def _resolve_date(date):
+    # 'today' follows HEALTH_TIMEZONE / DEFAULT_TIMEZONE (Asia/Shanghai), not the Windows clock.
+    if not date or str(date).strip().lower() == 'today':
+        return _today_str()
+    if str(date).strip().lower() == 'yesterday':
+        return (datetime.strptime(_today_str(), '%Y-%m-%d') - timedelta(days=1)).strftime('%Y-%m-%d')
+    return str(date).strip()
+
+
+def _attach_partial_errors(filtered, data):
+    errs = data.get('_errors') if isinstance(data, dict) else None
+    if errs:
+        filtered['partial_errors'] = [str(e)[:200] for e in errs[:6]]
+    return filtered
 LOG_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'logs')
 
 
 def _log_quality_filter(field, value, reason, context=None):
+    if os.environ.get('DEBUG_MODE', 'false').lower() != 'true':
+        return
     try:
         os.makedirs(LOG_DIR, exist_ok=True)
-        today = datetime.now().strftime('%Y-%m-%d')
-        timestamp = datetime.now().isoformat()
+        today = datetime.now(vcp_timezone('HEALTH_TIMEZONE')).strftime('%Y-%m-%d')
+        timestamp = datetime.now(vcp_timezone('HEALTH_TIMEZONE')).isoformat()
         context_text = f" context={json.dumps(context, ensure_ascii=False)}" if context else ""
         message = (
             f"[{timestamp}] [INFO] HealthQuery filtered abnormal data: "
@@ -217,6 +243,11 @@ def check_auth_status(config, **kwargs):
         # Try a lightweight call to verify token validity if it exists
         if is_auth:
             try:
+                if HEALTH_BACKEND == 'google_health':
+                    granted = set((manager.tokens.get('scope') or '').split())
+                    if granted and granted != set(SCOPES):
+                        return {'success': True, 'data': {'authenticated': False,
+                                'status': 'Grant the four Google Health read-only scopes again.'}}
                 manager.get_profile()
                 return {'success': True, 'data': {'authenticated': True, 'status': 'Token Valid'}}
             except Exception as e:
@@ -229,8 +260,18 @@ def check_auth_status(config, **kwargs):
 def trigger_auth(config, **kwargs):
     """Trigger the auth flow (opens browser)."""
     try:
+        if HEALTH_BACKEND != 'fitbit':
+            # The plugin call is limited to 60 s, so run the browser flow in a detached process.
+            import subprocess
+            plugin_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            flags = getattr(subprocess, 'DETACHED_PROCESS', 0) | getattr(subprocess, 'CREATE_NEW_PROCESS_GROUP', 0)
+            subprocess.Popen([sys.executable, os.path.join(plugin_dir, 'google_health_manager.py'), 'authorize'],
+                             cwd=plugin_dir, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, creationflags=flags)
+            return {'success': True, 'data': {'message': 'Google authorization page opened on the server PC. '
+                    'Ask the user to sign in and allow access within 10 minutes, then call auth_status.',
+                    'backend': HEALTH_BACKEND}}
         manager.authorize()
-        return {'success': True, 'data': {'message': 'Authorization successful. Tokens saved.'}}
+        return {'success': True, 'data': {'message': 'Authorization successful. Tokens saved.', 'backend': HEALTH_BACKEND}}
     except Exception as e:
         return _handle_api_error(e)
 
@@ -251,10 +292,7 @@ def query_daily_summary(config, date=None, **kwargs):
     Query daily activity summary.
     params: date (YYYY-MM-DD), default 'today'
     """
-    if not date or date == 'today':
-        target_date = datetime.now().strftime('%Y-%m-%d')
-    else:
-        target_date = date
+    target_date = _resolve_date(date)
     try:
         data = manager.get_daily_activity_summary(target_date)
         # Extract key metrics to match expected output format generally
@@ -328,7 +366,7 @@ def query_daily_summary(config, date=None, **kwargs):
                 if (key == 'steps' and 'steps' in filtered) or (key == 'calories' and 'calories_out' in filtered)
             }
         _maybe_set(filtered, 'raw_summary', result['raw_summary'], _is_enabled(config, 'RETURN_DAILY_RAW_SUMMARY', False))
-        return {'success': True, 'data': filtered}
+        return {'success': True, 'data': _attach_partial_errors(filtered, data)}
     except Exception as e:
         return _handle_api_error(e)
 
@@ -337,10 +375,7 @@ def query_heart_rate_trend(config, days=1, date=None, **kwargs):
     Query heart rate data.
     params: date (YYYY-MM-DD), days (int)
     """
-    if not date or date == 'today':
-        target_date = datetime.now().strftime('%Y-%m-%d')
-    else:
-        target_date = date
+    target_date = _resolve_date(date)
     # Fitbit API allows querying by date range or specific date.
     # For now, let's implement single day detailed view or range summary.
     # If 'days' > 1, maybe we fetch multiple days?
@@ -368,12 +403,13 @@ def query_heart_rate_trend(config, days=1, date=None, **kwargs):
 
         avg_hr = int(sum_hr / count) if count > 0 else 0
         if min_hr == 1000: min_hr = 0
+        backend_stats = data.get('_stats')
 
         summary = {
             'date': target_date,
             'resting_heart_rate': activities_heart[0].get('value', {}).get('restingHeartRate', 'N/A') if activities_heart else 'N/A',
             'zones': activities_heart[0].get('value', {}).get('heartRateZones', []) if activities_heart else [],
-            'stats': {
+            'stats': backend_stats or {
                 'min': min_hr,
                 'max': max_hr,
                 'avg': avg_hr,
@@ -382,7 +418,7 @@ def query_heart_rate_trend(config, days=1, date=None, **kwargs):
             # Return a subset of intraday to avoid token explosion, or full if requested?
             # VCP usually handles text. Too much data might be bad.
             # Let's just return stats and zones for now, maybe sampled intraday.
-            'intraday_samples_hourly': [x for i, x in enumerate(intraday) if i % 60 == 0] # Every hour
+            'intraday_samples_hourly': intraday if backend_stats else [x for i, x in enumerate(intraday) if i % 60 == 0] # Every hour
         }
         filtered = {}
         _maybe_set(filtered, 'date', summary['date'], _is_enabled(config, 'RETURN_HEART_DATE', True))
@@ -415,7 +451,7 @@ def query_heart_rate_trend(config, days=1, date=None, **kwargs):
                 filtered['intraday_samples_hourly'] = summary['intraday_samples_hourly']
             else:
                 _log_quality_filter('intraday_samples_hourly', [], 'no_heart_rate_samples', context)
-        return {'success': True, 'data': filtered}
+        return {'success': True, 'data': _attach_partial_errors(filtered, data)}
     except Exception as e:
         return _handle_api_error(e)
 
@@ -423,10 +459,7 @@ def query_sleep_analysis(config, date=None, **kwargs):
     """
     Query sleep data.
     """
-    if not date or date == 'today':
-        target_date = datetime.now().strftime('%Y-%m-%d')
-    else:
-        target_date = date
+    target_date = _resolve_date(date)
     try:
         data = manager.get_sleep_log(target_date)
         sleep_logs = data.get('sleep', [])
@@ -468,7 +501,7 @@ def query_sleep_analysis(config, date=None, **kwargs):
         )
         if _is_enabled(config, 'RETURN_SLEEP_STAGES_BREAKDOWN', True) and result['stages_breakdown']:
             filtered['stages_breakdown'] = result['stages_breakdown']
-        return {'success': True, 'data': filtered}
+        return {'success': True, 'data': _attach_partial_errors(filtered, data)}
     except Exception as e:
         return _handle_api_error(e)
 

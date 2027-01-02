@@ -1,9 +1,9 @@
 {
   "manifestVersion": "1.0.0",
   "name": "HealthQuery",
-  "version": "2.1.0",
-  "displayName": "HealthQuery (Fitbit)",
-  "description": "Integrated Google Fitbit health data query tool. Supports Steps, Heart Rate, Sleep analysis via Fitbit Web API.",
+  "version": "3.1.0",
+  "displayName": "HealthQuery (Google Health / Fitbit)",
+  "description": "Health data query tool for a Fitbit device via the Google Health API v4 (the legacy Fitbit Web API was shut down in 2026). Supports steps, calories, distance, floors, active minutes, resting heart rate, heart-rate zones/hourly stats and sleep stages.",
   "author": "VCP Developer",
   "pluginType": "synchronous",
   "entryPoint": {
@@ -12,16 +12,16 @@
   },
   "communication": {
     "protocol": "stdio",
-    "timeout": 60000
+    "timeout": 120000
   },
   "configSchema": {
     "CLIENT_ID": {
       "type": "string",
-      "description": "Fitbit OAuth2 Client ID"
+      "description": "Legacy Fitbit OAuth2 Client ID (only for HEALTH_BACKEND=fitbit)"
     },
     "CLIENT_SECRET": {
       "type": "string",
-      "description": "Fitbit OAuth2 Client Secret"
+      "description": "Legacy Fitbit OAuth2 Client Secret (only for HEALTH_BACKEND=fitbit)"
     },
     "REDIRECT_URI": {
       "type": "string",
@@ -40,13 +40,44 @@
       "type": "boolean",
       "description": "Enable local debug logging of health query activity.",
       "default": false
+    },
+    "HEALTH_BACKEND": {
+      "type": "string",
+      "description": "google_health (default) or fitbit (legacy, shut down).",
+      "default": "google_health"
+    },
+    "GOOGLE_HEALTH_CLIENT_SECRET_FILE": {
+      "type": "string",
+      "description": "Path to a Google Desktop OAuth client JSON (installed app)."
+    },
+    "GOOGLE_HEALTH_CLIENT_ID": {
+      "type": "string",
+      "description": "Optional Google OAuth client ID (overrides the client JSON)."
+    },
+    "GOOGLE_HEALTH_CLIENT_SECRET": {
+      "type": "string",
+      "description": "Optional Google OAuth client secret (overrides the client JSON)."
+    },
+    "GOOGLE_HEALTH_REDIRECT_URI": {
+      "type": "string",
+      "description": "Loopback redirect URI for the OAuth flow.",
+      "default": "http://localhost:8129/"
+    },
+    "GOOGLE_HEALTH_TOKEN_FILE": {
+      "type": "string",
+      "description": "Token file name or absolute path.",
+      "default": "google_health_tokens.json"
+    },
+    "HEALTH_TIMEZONE": {
+      "type": "string",
+      "description": "Timezone for today and day boundaries."
     }
   },
   "capabilities": {
     "invocationCommands": [
       {
         "command": "auth_status",
-        "description": "Check if the Fitbit API authorization is valid.\nReturns authentication status.",
+        "description": "Check whether the Google Health authorization is valid.\nReturns authentication status.",
         "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」HealthQuery「末」,\ncommand:「始」auth_status「末」\n<<<[END_TOOL_REQUEST]>>>",
         "invocation": {
           "routeKey": "command",
@@ -57,11 +88,11 @@
           "type": "object",
           "properties": {}
         },
-        "shortDescription": "检查本地 Fitbit OAuth2 授权令牌是否有效"
+        "shortDescription": "检查本地 Google Health OAuth 授权令牌是否有效"
       },
       {
         "command": "trigger_auth",
-        "description": "Trigger the Fitbit OAuth2 authorization flow. Opens a browser window for the user to log in.\nUse this if 'auth_status' returns false or invalid.",
+        "description": "Start the Google OAuth authorization flow (opens a browser on the server PC and waits up to 10 minutes). Prefer asking the user to run authorize_google_health.bat. Only use this if auth_status returns authenticated=false.",
         "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」HealthQuery「末」,\ncommand:「始」trigger_auth「末」\n<<<[END_TOOL_REQUEST]>>>",
         "invocation": {
           "routeKey": "command",
@@ -72,11 +103,11 @@
           "type": "object",
           "properties": {}
         },
-        "shortDescription": "拉起浏览器执行 Fitbit OAuth2 登录授权流程"
+        "shortDescription": "拉起浏览器执行 Google Health OAuth 登录授权流程"
       },
       {
         "command": "query_daily_summary",
-        "description": "Get daily activity summary (Steps, Calories, Distance, Active Minutes).\nParams:\n- date (string, optional): 'YYYY-MM-DD' or 'today'. Default 'today'.",
+        "description": "Get daily activity summary (Steps, Calories, Distance, Active Minutes).\nParams:\n- date (string, optional): 'YYYY-MM-DD', 'today', or 'yesterday'. Default 'today'.",
         "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」HealthQuery「末」,\ncommand:「始」query_daily_summary「末」,\ndate:「始」today「末」\n<<<[END_TOOL_REQUEST]>>>",
         "invocation": {
           "routeKey": "command",
@@ -89,7 +120,7 @@
             "date": {
               "type": "string",
               "default": "today",
-              "description": "目标日期（YYYY-MM-DD 或 today）"
+              "description": "目标日期（YYYY-MM-DD、today 或 yesterday）"
             }
           }
         },
@@ -97,7 +128,7 @@
       },
       {
         "command": "query_heart_rate_trend",
-        "description": "Get heart rate data including Resting HR, Zones, and detailed stats.\nParams:\n- date (string, optional): 'YYYY-MM-DD' or 'today'. Default 'today'.",
+        "description": "Get heart rate data including Resting HR, Zones, and detailed stats.\nParams:\n- date (string, optional): 'YYYY-MM-DD', 'today', or 'yesterday'. Default 'today'.",
         "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」HealthQuery「末」,\ncommand:「始」query_heart_rate_trend「末」,\ndate:「始」today「末」\n<<<[END_TOOL_REQUEST]>>>",
         "invocation": {
           "routeKey": "command",
@@ -110,7 +141,7 @@
             "date": {
               "type": "string",
               "default": "today",
-              "description": "目标日期（YYYY-MM-DD 或 today）"
+              "description": "目标日期（YYYY-MM-DD、today 或 yesterday）"
             }
           }
         },
@@ -118,7 +149,7 @@
       },
       {
         "command": "query_sleep_analysis",
-        "description": "Get sleep logs and stage analysis (Deep, Light, REM, Awake).\nParams:\n- date (string, optional): 'YYYY-MM-DD' or 'today'. Default 'today'.",
+        "description": "Get sleep logs and stage analysis (Deep, Light, REM, Awake).\nParams:\n- date (string, optional): 'YYYY-MM-DD', 'today', or 'yesterday'. Default 'today'.",
         "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」HealthQuery「末」,\ncommand:「始」query_sleep_analysis「末」,\ndate:「始」today「末」\n<<<[END_TOOL_REQUEST]>>>",
         "invocation": {
           "routeKey": "command",
@@ -131,7 +162,7 @@
             "date": {
               "type": "string",
               "default": "today",
-              "description": "目标日期（YYYY-MM-DD 或 today）"
+              "description": "目标日期（YYYY-MM-DD、today 或 yesterday）"
             }
           }
         },
@@ -139,5 +170,5 @@
       }
     ]
   },
-  "infDescription": "核心契约: 首次查询先调 `auth_status()` 核验 Fitbit OAuth2 令牌状态（未授权时调 `trigger_auth()` 引导登录）；授权就绪后按 `date`（`YYYY-MM-DD` 或 `today`）调用 `query_daily_summary`、`query_heart_rate_trend` 或 `query_sleep_analysis`。"
+  "infDescription": "核心契约: 首次查询先调 `auth_status()` 核验 Google Health OAuth 令牌状态（未授权时调 `trigger_auth()` 引导登录）；授权就绪后按 `date`（`YYYY-MM-DD` 或 `today`）调用 `query_daily_summary`、`query_heart_rate_trend` 或 `query_sleep_analysis`。"
 }
